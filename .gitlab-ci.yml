@@ -60,7 +60,6 @@ deploy-public:
   script:
     - echo "Publishing rendered website to public repository.."
     - git clone https://oauth2:$ACCESS_TOKEN@git.rwth-aachen.de/mbd_student/projects.git
-    - cp -r  $PROJECT_NAME
     - mv _output-public $PROJECT_NAME
     - mv $PROJECT_NAME projects/projects/
     - git add -A  
