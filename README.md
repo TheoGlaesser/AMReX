@@ -14,7 +14,7 @@ This is a template comes with the following features:
 ## Todos before publishing this project
 
 ### Mandetory
-- [ ] fork this template to make your own project. This will be the main project to work with.
+- [ ] fork this template to make your own project.
 - [ ] Create a `student_offer.pdf` (`mbd_sciebo/students/ProjectCalls/templates/student_offer_with_qr.docx`) and copy the pdf into `docs/student_offer.pdf`. Make sure to update the QR code as well. Word has a build in function for that. The link to the new public webpage will be `https://mbd_student.pages.rwth-aachen.de/projects/<your_new_git_repo_name>`, where you need to replace `<your_new_git_repo_name>`.
 
 ### Optional
