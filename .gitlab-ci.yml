@@ -1,6 +1,6 @@
 variables:
-  PROJECT_NAME: student_project_template
-  ACCESS_TOKEN: glpat-wcQxnyjGzNPj7CQkPztk
+  PROJECT_NAME: student_template
+  ACCESS_TOKEN: glpat-CtUSUnNFVbRobGsefGd_
   BASE_IMAGE: ubuntu:latest
   QUARTO_VERSION: 1.4.506
 
@@ -59,10 +59,10 @@ deploy-public:
   
   script:
     - echo "Publishing rendered website to public repository.."
-    - git clone https://oauth2:$ACCESS_TOKEN@git.rwth-aachen.de/mbd_student/$PROJECT_NAME.git
-    - cd $PROJECT_NAME
-    - rm -rf public
-    - mv ../_output-public public
+    - git clone https://oauth2:$ACCESS_TOKEN@git.rwth-aachen.de/mbd_student/projects.git
+    - cp -r  $PROJECT_NAME
+    - mv _output-public $PROJECT_NAME
+    - mv $PROJECT_NAME projects/projects/
     - git add -A  
     - git commit -m "Update Website"
     - git push --force
