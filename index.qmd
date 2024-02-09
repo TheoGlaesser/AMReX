@@ -1,0 +1,21 @@
+---
+title: "Project title"
+nocite: |
+  @*
+---
+
+![](/docs/images/FVM_CU.gif){fig-align="center" width="4in"}
+
+## Abstract
+
+
+## Getting started
+
+Have a look at our [wiki](/docs/wiki/index.qmd).
+
+
+### References
+
+::: {#refs}
+:::
+

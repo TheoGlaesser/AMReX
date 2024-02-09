@@ -1,0 +1,43 @@
+project:
+  output-dir: _output-private
+
+website:
+  navbar:
+    left:
+      - text: "Student Offer"
+        file: docs/student_offer/student_offer.qmd
+      - text: "Organization"
+        file: docs/orga/organization.qmd
+      - text: "Documentation"
+        file: docs/report/00_intro.qmd
+      - text: "Presentation"
+        file: _output-presentation/presentation.html
+      - text: "Wiki"
+        file: docs/wiki/index.qmd
+      - text: "public website"
+        file: _output-public/index.html
+  sidebar: 
+    - title: "Documentation"
+      contents:
+        - docs/report/00_intro.qmd
+        - docs/report/10_milestone1.ipynb
+        - docs/report/11_milestone2.qmd
+        - docs/report/12_milestone3.qmd
+        - docs/report/20_conclusion.qmd
+        - docs/report/30_references.qmd
+    - title: "Organization"
+      contents:
+        - docs/org/organization.qmd
+        - docs/org/milestones.qmd
+        - docs/org/tasklist.qmd
+        - docs/org/meeting1.qmd
+        - docs/org/meeting2.qmd
+    - title: "Wiki"
+      contents:
+        - docs/wiki/index.qmd
+        - docs/student_offer/qr_code_generator.ipynb
+    
+
+
+
+

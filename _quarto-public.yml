@@ -1,0 +1,23 @@
+project:
+  output-dir: _output-public
+
+website:
+  navbar:
+    left:
+      - text: "Student Offer"
+        file: docs/student_offer/student_offer.qmd
+      - text: "Organization"
+        file: docs/orga/organization.qmd
+  sidebar: 
+    - title: "Organization"
+      contents:
+        - docs/orga/organization.qmd
+        - docs/orga/milestones.qmd
+        - docs/orga/tasklist.qmd
+        - docs/orga/meeting1.qmd
+        - docs/orga/meeting2.qmd
+
+
+
+
+
