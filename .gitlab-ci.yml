@@ -10,7 +10,7 @@ stages:
   - deploy_public_version
   
 
-deploy_private:
+pages:
   stage: build_all_and_deploy_private_version
 
   before_script:
@@ -49,7 +49,7 @@ deploy_private:
 deploy-public:      
   stage: deploy_public_version
   dependencies:
-    - deploy_private
+    - pages
   before_script:
     - echo "Setup Git"
     - apt-get update -qq
