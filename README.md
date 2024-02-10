@@ -18,6 +18,8 @@ This is a template comes with the following features:
 - [ ] Create a `student_offer.pdf` (`mbd_sciebo/students/ProjectCalls/templates/student_offer_with_qr.docx`) and copy the pdf into `docs/student_offer.pdf`. Make sure to update the QR code as well. Word has a build in function for that. The link to the new public webpage will be `https://mbd_student.pages.rwth-aachen.de/projects/<your_new_git_repo_name>`, where you need to replace `<your_new_git_repo_name>`.
 
 ### Optional
+- [ ] Disable *Unique domain* name to simplify the web adrress: *Deploy > Pages > disable Unique domain*.
+- [ ] remove the fork relationship. This can be done under *Settings > General > Expand Advanced > Remove fork relationship*. (If you want to create a custom template, I would recommand not removing the fork relationship, so you can still pull changes in case this template improves in the future).
 - [ ] update the landing page of the project `index.qmd`
 - [ ] update `docs/orga/tasklist.qmd`
 - [ ] update `docs/orga/organization.qmd`

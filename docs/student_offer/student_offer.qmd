@@ -1,1 +1,5 @@
-<embed src="student_offer.pdf" width=100% height=200% border=none />
+---
+sidebar: false
+---
+
+<embed src="student_offer.pdf" width=100% height=100% border=none />

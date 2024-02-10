@@ -9,7 +9,8 @@ website:
       - text: "Organization"
         file: docs/orga/organization.qmd
   sidebar: 
-    - title: "Organization"
+    - id: organization
+      title: "Organization"
       contents:
         - docs/orga/organization.qmd
         - docs/orga/milestones.qmd

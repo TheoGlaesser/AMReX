@@ -2,6 +2,7 @@
 title: "Project title"
 nocite: |
   @*
+sidebar: false
 ---
 
 ![](/docs/images/FVM_CU.gif){fig-align="center" width="4in"}
