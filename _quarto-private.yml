@@ -29,11 +29,11 @@ website:
     - id: organization
       title: "Organization"
       contents:
-        - docs/org/organization.qmd
-        - docs/org/milestones.qmd
-        - docs/org/tasklist.qmd
-        - docs/org/meeting1.qmd
-        - docs/org/meeting2.qmd
+        - docs/orga/organization.qmd
+        - docs/orga/milestones.qmd
+        - docs/orga/tasklist.qmd
+        - docs/orga/meeting1.qmd
+        - docs/orga/meeting2.qmd
     - id: wiki
       title: "Wiki"
       contents:
