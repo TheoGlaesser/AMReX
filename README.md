@@ -56,7 +56,7 @@ Please add anything that needs to be changes in this template here, if you do no
 ## FAQ:
 
 ### Where are the links to the webpage?
-    - private page (showing the content of `_quarto-private.yml`) -> https://<group>.pages.rwth-aachen.de/<project_name>/ (if you disable the *Unique domain* option.). Otherwise, check *Deploy > Pages*  
-    - public page (showing the content of `_quarto-public.yml`) -> https://mbd_web.pages.rwth-aachen.de/projects/<project_name>
+- private page (showing the content of `_quarto-private.yml`): https://<group>.pages.rwth-aachen.de/<project_name> (if you disable the *Unique domain* option.). Otherwise, check *Deploy > Pages*  
+- public page (showing the content of `_quarto-public.yml`)" https://mbd_web.pages.rwth-aachen.de/projects/<project_name>
 
 
