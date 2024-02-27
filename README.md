@@ -27,7 +27,7 @@ This is a template comes with the following features:
 ## Todos before publishing this project
 
 ### Mandetory
-- [ ] fork this template to make your own project. Make sure to use select an appropriate group, e.g. student projects -> `mbd_student`.
+- [ ] fork this template to make your own project. Make sure to use select an appropriate group, e.g. student projects -> `mbd_student`. (TODO: a list of available groups and their usage should be posted here.)
 - [ ] your make a first commit/push to trigger the pipeline to generate the webpage
 
 ### Optional
@@ -51,6 +51,7 @@ Please add anything that needs to be changes in this template here, if you do no
     - [ ] report: proper title page (maybe truly latex imported?)
     - [ ] report template: more structure (e.g. for thesis) - like a latex template
 - [ ] automatic option to disable *unique domain*
+- [ ] add groups for use-cases and describe above in readme
 
 
 ## FAQ:
