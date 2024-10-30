@@ -1,5 +1,5 @@
 variables:
-  BASE_IMAGE: steldermann/quarto
+  BASE_IMAGE: steldermann/quarto:latest
 
 image: $BASE_IMAGE
 
