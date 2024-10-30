@@ -7,3 +7,8 @@ _output
 _output*
 _freeze
 *.vscode*
+.conda-env
+_html
+.jupyter_cache
+presentation/.jupyter_cache
+docs/presentation/.jupyter_cache

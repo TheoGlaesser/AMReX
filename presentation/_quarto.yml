@@ -1,6 +1,6 @@
 project:
   title: "Automatic model discovery using symbolic regression"
-  output-dir: ./../../_output-presentation
+  output-dir: ../_html/_presentation
 
 
 

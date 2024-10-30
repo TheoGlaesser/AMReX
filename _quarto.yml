@@ -1,22 +1,48 @@
-profile:
-  default: private
-  group: 
-    - [private, public]
-
 project:
   type: website
+  output-dir: _html
 
-bibliography: docs/references.bib
+bibliography: bibliography.bib
 
 website:
   navbar:
-    logo: "docs/images/logo_mbd.png"
-    logo-href: /index.qmd
+    left:
+      - text: "Organization"
+        file: orga/organization.qmd
+      - text: "Documentation"
+        file: docs/00_tutorial.ipynb
+      - text: "Thesis"
+        file: _thesis/index.html
+      - text: "Presentation"
+        file: _presentation/presentation.html
+      - text: "Wiki"
+        file: wiki/index.qmd
+
+  sidebar: 
+    - id: organization
+      title: "Organization"
+      contents:
+        - orga/organization.qmd
+        - orga/milestones.qmd
+        - orga/tasklist.qmd
+        - orga/meeting1.qmd
+        - orga/meeting2.qmd
+    - id: documentation
+      title: "Documentation"
+      contents:
+        - docs/00_tutorial.ipynb
+    - id: wiki
+      title: "Wiki"
+      contents:
+        - wiki/index.qmd
+    
+
+
   page-footer:
     background: light
     border: true
-    left: "Contact : [**Alan Correa**](mailto:correa@mbd.rwth-aachen.de), [**Ingo Steldermann**](mailto:steldermann@mbd.rwth-aachen.de)"
-    right: "[![](/docs/images/logo_mbd.png){width=200px fig-alt=MBD  }](https://www.mbd.rwth-aachen.de)" 
+    left: "Contact : [**Ingo Steldermann**](mailto:steldermann@mbd.rwth-aachen.de)"
+    right: "[![](/images/logo_mbd.png){width=200px fig-alt=MBD  }](https://www.mbd.rwth-aachen.de)" 
 
 format:
   html:
