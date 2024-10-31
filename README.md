@@ -11,7 +11,10 @@ This is a template comes with the following features:
 - automatic publishing to public/private webpage (requires tasks from the task list below)
 - basic wiki for general intallation tips/guidelines
 
-If you only want some of the features, just delete the folders with with the features that you do not want!
+If you only want some of the features, just 
+- delete the folders with the features that you do not want!
+- delete the corresponding section in the `_quarto.yml` file
+
 
 # Usecases
 - student projects
@@ -20,7 +23,7 @@ If you only want some of the features, just delete the folders with with the fea
 
 ## Todos before publishing this project
 
-### Mandetory
+### Mandatory
 - [ ] fork this template to make your own project. Make sure to use select an appropriate group, e.g. student projects -> `mbd_student`. 
 - [ ] your make a first commit/push to trigger the pipeline to generate the webpage
 
@@ -40,7 +43,7 @@ If you only want some of the features, just delete the folders with with the fea
     conda env create -f environment.yml --prefix ./.conda-env    
     ```
 
-- [ ] add any other requirements into the install script `scripts/install.sh`
+- [ ] add any other requirements into the installation script `scripts/install.sh`
 - [ ] change the contact information in the `_quarto.yml` file
 
 ## FAQ:
