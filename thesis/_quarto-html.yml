@@ -9,6 +9,17 @@ book:
   appendices:
     - appendix/a1.qmd
 
+website:
+  favicon: "../images/logo_mbd.png"
+  repo-actions: [edit, issue]
+  repo-link-target: "_blank"
+  search: 
+    location: navbar
+    type: overlay
+
+
 format:
   html:
     theme: cosmo
+
+format-links: [pdf]
