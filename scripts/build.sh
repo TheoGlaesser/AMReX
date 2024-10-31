@@ -3,6 +3,7 @@
 cd ..
 rm -rf _html
 rm -rf _pdf
+eval "$(micromamba shell hook --shell bash)"
 micromamba activate .conda-env
 
 echo "BUILD outer webpage"
