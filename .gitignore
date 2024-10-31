@@ -12,3 +12,4 @@ _html
 .jupyter_cache
 presentation/.jupyter_cache
 docs/presentation/.jupyter_cache
+_pdf
