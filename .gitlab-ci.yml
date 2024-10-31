@@ -13,6 +13,7 @@ pages:
   script:
     - cd ./scripts
     - bash ./install.sh
+    - export PATH=/root/miniforge3/bin:$PATH
     - bash ./build.sh
     - cd ..
     - mv _html public
