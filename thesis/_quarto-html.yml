@@ -14,7 +14,7 @@ book:
   navbar:
     title: false
     logo: "../images/logo_mbd.png"
-    logo-href: ../index.qmd
+    logo-href: ../index.html
   search: 
     location: navbar
     type: overlay
@@ -23,7 +23,7 @@ book:
     background: light
     border: true
     left: "Contact : [**Ingo Steldermann**](mailto:steldermann@mbd.rwth-aachen.de)"
-    right: "[![](/images/logo_mbd.png){width=200px fig-alt=MBD  }](https://www.mbd.rwth-aachen.de)" 
+    right: "[![](../images/logo_mbd.png){width=200px fig-alt=MBD  }](https://www.mbd.rwth-aachen.de)" 
 
 
 format:
