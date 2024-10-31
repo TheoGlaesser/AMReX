@@ -1,0 +1,69 @@
+\pagenumbering{arabic}
+
+# Introduction
+
+## Quick start
+
+Run 
+
+```
+quarto render --profile web
+```
+
+to build the html web version.
+
+Run 
+
+```
+quarto render --profile print
+```
+
+to build the pdf version.
+
+Check out the [Quarto](www.quarto.org) website for more information.
+
+:::{.callout-warning}
+In order to ensure a correct page numbering, make sure to update the line 2 in `index.qmd` 
+
+```
+\setcounter{page}{10}
+```
+
+with the appropriate page counter!
+
+:::
+
+:::{.callout-warning}
+Be careful not to change `index.qmd` or move it, unless you are sure what you are doing. It is needed for *quarto* to build the project.
+:::
+
+Most parts of the thesis can be written in Markdown using quarto. Some pdf related things are handled in tex. For these files, check out the `tex/` folder.
+
+
+## Testing acronyms
+
+The \acr{SWE} and the \acr{SME} are both shallow flow models.
+
+The \acr{SWE} and the \acr{SME} are both shallow flow models.
+
+
+## Testing citations
+
+A reference from default bib: @knuth84
+
+## Testing math
+
+$$
+\partial_t \mathbf{Q} + \nabla \cdot \mathbf{F}(\mathbf{Q}) = 0
+$${#eq-test}
+
+Reference to @eq-test
+
+## Todos
+
+- [ ] page headers
+- [ ] automatic page numbering (not manual in `index.qmd`)
+- [ ] beautify the html page
+
+
+

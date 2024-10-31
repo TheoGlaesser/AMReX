@@ -1,0 +1,33 @@
+project:
+  output-dir: ../_pdf/_thesis/
+
+book:
+  chapters:
+    - index.qmd
+    - chapters/00_intro.qmd
+    - chapters/references.qmd
+  appendices:
+    - appendix/a1.qmd
+
+format:
+  pdf:
+    filters:
+      - delete_default_titlepage
+
+    documentclass: scrbook
+    classoption: ["oneside", "open=any", "listof=totoc"]
+    margin-left: "1in"
+    margin-right: "1in"
+    margin-top: "1in"
+    margin-bottom: "1in" 
+    linestretch: 1
+    include-before-body: 
+      - file: "tex/titlepage.tex"
+      - file: "tex/emptypage.tex"
+      - file: "tex/preface.tex"
+      - file: "tex/abstract.tex"
+      - file: "tex/acknowledgements.tex"
+    toc: true
+    toc-depth: 3
+    lot: true
+    lof: true

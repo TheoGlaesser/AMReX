@@ -1,0 +1,14 @@
+project:
+  output-dir: ../_html/_thesis/
+book:
+  chapters:
+    - mainpage.qmd
+    - index.qmd
+    - chapters/00_intro.qmd
+    - chapters/references.qmd
+  appendices:
+    - appendix/a1.qmd
+
+format:
+  html:
+    theme: cosmo

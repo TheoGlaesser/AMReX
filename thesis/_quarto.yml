@@ -1,0 +1,36 @@
+project:
+  type: book
+  execute-dir: project
+
+execute:
+  echo: true
+  warning: true
+  message: true
+
+filters:
+  - acronyms
+
+acronyms:
+  loa_title: ""
+  include_unused: true
+  insert_loa: false
+  fromfile:
+    - abbreviations.yml
+
+
+book:
+  title: "Thesis"
+  author: "Ingo Steldermann"
+  date: "9/30/2024"
+
+bibliography: 
+  - ../bibliography.bib
+cls: apa.csl
+
+
+profile:
+  group:
+    - [web, print]
+
+
+

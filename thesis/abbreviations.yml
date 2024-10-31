@@ -1,0 +1,14 @@
+---
+acronyms:
+  keys:
+    - shortname: SWE
+      longname: Shallow Water Equations
+    - shortname: SME
+      longname: Shallow Moment Equations
+    - shortname: SSF
+      longname: Shear Shallow Flow
+    - shortname: NS
+      longname: Navier-Stokes
+
+---
+
