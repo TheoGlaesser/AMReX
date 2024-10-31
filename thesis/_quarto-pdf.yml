@@ -24,7 +24,7 @@ format:
     include-before-body: 
       - file: "tex/titlepage.tex"
       - file: "tex/emptypage.tex"
-      - file: "tex/preface.tex"
+      # - file: "tex/preface.tex"
       - file: "tex/abstract.tex"
       - file: "tex/acknowledgements.tex"
     toc: true
