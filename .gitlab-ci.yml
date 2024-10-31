@@ -12,8 +12,8 @@ pages:
 
   script:
     - cd ./scripts
-    - source ./install.sh
-    - source ./build.sh
+    - cat install.sh | /bin/bash 
+    - cat build.sh | /bin/bash
     - cd ..
     - mv _html public
   artifacts:
