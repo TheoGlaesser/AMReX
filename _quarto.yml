@@ -22,6 +22,7 @@ website:
         file: _thesis/mainpage.html
       - text: "Presentation"
         file: _presentation/presentation.html
+        target: "_blank"
       - text: "Wiki"
         file: wiki/index.qmd
 
