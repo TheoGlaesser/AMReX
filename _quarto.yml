@@ -6,8 +6,6 @@ bibliography: bibliography.bib
 
 website:
   favicon: "images/logo_mbd.png"
-  repo-actions: [edit, issue]
-  repo-link-target: "_blank"
   search: 
     location: navbar
     type: overlay
@@ -44,9 +42,6 @@ website:
       title: "Wiki"
       contents:
         - wiki/index.qmd
-
-    
-
 
   page-footer:
     background: light
