@@ -12,6 +12,9 @@ website:
     location: navbar
     type: overlay
   navbar:
+    title: false
+    logo: "images/logo_mbd.png"
+    logo-href: /index.qmd
     left:
       - text: "Organization"
         file: orga/organization.qmd
