@@ -9,7 +9,6 @@ book:
   appendices:
     - appendix/a1.qmd
 
-book:
   favicon: "../images/logo_mbd.png"
   downloads: [pdf]
   navbar:
