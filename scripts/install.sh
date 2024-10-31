@@ -6,6 +6,7 @@ curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Mi
 bash Miniforge3-$(uname)-$(uname -m).sh -b
 
 export PATH=/root/miniforge3/bin:$PATH
+conda init
 conda env create -f environment.yml --prefix ./.conda-env
 
 
