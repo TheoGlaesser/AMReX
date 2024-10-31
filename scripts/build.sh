@@ -3,7 +3,7 @@
 cd ..
 rm -rf _html
 rm -rf _pdf
-conda activate .conda-env
+micromamba activate .conda-env
 
 echo "BUILD outer webpage"
 quarto render

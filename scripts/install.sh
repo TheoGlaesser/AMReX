@@ -1,6 +1,6 @@
 #!/bin/bash
 
 cd ..
-conda env create -f environment.yml --prefix ./.conda-env
+micromamba env create -f environment.yml --prefix ./.conda-env
 
 
