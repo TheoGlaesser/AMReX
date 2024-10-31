@@ -12,9 +12,8 @@ pages:
 
   script:
     - cd ./scripts
-    - bash ./install.sh
-    - export PATH=/root/miniforge3/bin:$PATH
-    - bash ./build.sh
+    - source ./install.sh
+    - source ./build.sh
     - cd ..
     - mv _html public
   artifacts:
