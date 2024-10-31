@@ -2,25 +2,6 @@
 
 # Introduction
 
-## Quick start
-
-Run 
-
-```
-quarto render --profile web
-```
-
-to build the html web version.
-
-Run 
-
-```
-quarto render --profile print
-```
-
-to build the pdf version.
-
-Check out the [Quarto](www.quarto.org) website for more information.
 
 :::{.callout-warning}
 In order to ensure a correct page numbering, make sure to update the line 2 in `index.qmd` 
@@ -37,7 +18,33 @@ with the appropriate page counter!
 Be careful not to change `index.qmd` or move it, unless you are sure what you are doing. It is needed for *quarto* to build the project.
 :::
 
-Most parts of the thesis can be written in Markdown using quarto. Some pdf related things are handled in tex. For these files, check out the `tex/` folder.
+## Quick start
+
+Most parts of the thesis can be written in Markdown using quarto. These files are located in `chapters`. Some pdf related things are handled in tex and are only visible in the pdf verson of the document. For these files, check out the `tex/` folder.
+
+
+### Build locally
+
+Move to the `thesis` folder. Run 
+
+```
+quarto render --profile html
+```
+
+to build the html web version.
+
+Run 
+
+```
+quarto render --profile pdf
+```
+
+to build the pdf version.
+
+### Authoring
+
+Check out the [Quarto](www.quarto.org) website for more information.
+
 
 
 ## Testing acronyms
