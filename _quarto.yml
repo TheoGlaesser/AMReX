@@ -50,9 +50,14 @@ website:
     left: "Contact : [**Ingo Steldermann**](mailto:steldermann@mbd.rwth-aachen.de)"
     right: "[![](/images/logo_mbd.png){width=200px fig-alt=MBD  }](https://www.mbd.rwth-aachen.de)" 
 
+  repo-url: https://git.rwth-aachen.de/mbd/quarto_project_template/
+  repo-actions: [edit]
+  repo-branch: main
+  repo-link-target: "_blank"
+
 format:
   html:
-    theme: [cosmo, mbd.scss]
+    theme: [cosmo]
     css: styles.css
     toc: true
     code-block-bg: true
