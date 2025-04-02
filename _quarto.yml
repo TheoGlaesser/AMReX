@@ -2,6 +2,9 @@ project:
   type: website
   output-dir: _html
 
+execute:
+  freeze: true
+
 bibliography: bibliography.bib
 
 website:
