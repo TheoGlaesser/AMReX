@@ -35,7 +35,6 @@ website:
       contents:
         - orga/organization.qmd
         - orga/milestones.qmd
-        - orga/tasklist.qmd
         - orga/meeting1.qmd
         - orga/meeting2.qmd
     - id: documentation
