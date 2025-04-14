@@ -58,6 +58,9 @@ website:
   repo-branch: main
   repo-link-target: "_blank"
 
+  comments: 
+    hypothesis: true
+
 format:
   html:
     theme: [cosmo]
