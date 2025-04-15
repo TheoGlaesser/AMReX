@@ -1,19 +1,202 @@
 ## Milestones
 
-We plan with ~20% buffer. You are responsible for the time management. Get in tough if specific tasks seem to require more work than anticipated.
+We plan with \~20% buffer. You are responsible for the time management. Get in tough if specific tasks seem to require more work than anticipated.
 
-### Getting Started -- 40 hours
+Here, a week is planned as \~40h of work.
 
-### Milestone 1 -- 80 hours
+### Getting Started - 1 week
 
-### Milestone 2 -- 120 hours
+-   [ ] prepare the ZPA form sheet for the registration and hand it to Ingo
 
-### Milestone 3 -- 80 hours
+-   [ ] set up Zotero
 
-### Prep preserntation -- 20 hours
+-   [ ] set up the Git repository on the cluster
 
-### Prep report -- 100 -- hours
+-   [ ] install [Quarto](https://quarto.org/) for writing and make your first minimal commit with Quarto
+
+    1.  assign your name to a 'sub-group' milestone
+    2.  Change the title page teaser image
+    3.  Write your name on the title page
+    4.  Change the title page of the thesis with your name and the title of your project (`thesis/tex/titlepage.tex`)
+
+-   [ ] install [VS-Code](https://code.visualstudio.com/) for writing
+
+-   [ ] (optional) test out the [VS-Code visual mode for Quarto](https://quarto.org/docs/visual-editor/vscode/)
+
+-   [ ] (optional) set up the [Connect Quarto, VS-Code and Zotero](https://quarto.org/docs/visual-editor/vscode/index.html#zotero-citations)
+
+-   [ ] Run the [ElectrostaticPIC test case](https://github.com/AMReX-Codes/amrex-tutorials/tree/main/ExampleCodes/Particles/ElectrostaticPIC) ([Docu](https://amrex-codes.github.io/amrex/tutorials_html/Particles_Tutorial.html#electrostaticpic))
+
+-   [ ] Scan the given literature. Which resource can go where?
+
+-   [ ] What are the main loops of an MPM code (pseudocode)
+
+-   [ ] Summarize different approaches on MPM in the literature and their applications
+
+    -   implicit vs explicit time stepping,
+    -   stabilization,
+    -   which fields are solved for (differentiate beteen particle and grip properties)
+    -   formulations based on the strong and weak form
+
+-   [ ] Write a first **draft** of your thesis outline based on your current knowledge
+
+### Milestone 1 (group) -- MPM for large deformations in AMReX -- 4 weeks
+
+-   Phase 1: Literature review and pseudocoding -- 1
+    -   How are typical MPM codes implemented? (Many pseudocodes and codes exist). However, they their numerical scheme is often application dependent! Compare e.g. a fluid and structural code
+    -   Which components do we need and how do they interact (extend existing pseudocode with components that we need. Which components are already provided?)
+        -   Node based grid
+        -   Particles
+        -   How do you want to handle boundary conditions?
+        -   Explicit vs implicit? -\> Linear system or not?
+        -   Basis function
+-   Phase 2: Implementing the MPM in AMReX -- 2
+    -   Which components does AMReX provide already? What you you need to compute?
+-   Phase 3: Documentation -- 1
+
+### Milestone 2 (subgroup) -- MPM for fluids -- 2 weeks
+
+-   Phase 1: Literature review and pseudocoding -- 0.5
+-   Phase 2: Implementation fluid MPM in AMRex-- 1
+-   Phase 3: Documentation -- 0.5
+
+### Milestone 3 (subgroup) -- Crack propagation with MPM -- 2 weeks
+
+-   Phase 1: Literature review and pseudocoding -- 0.5
+-   Phase 2: Implementation fluid MPM in AMRex -- 1
+-   Phase 3: Documentation -- 0.5
+
+### Report writing -- 2 week
+
+### Presentation -- 1 weeks
+
+### Buffer -- 3 weeks
+
+## Literature overview
+
+### Introduction
+
+@ceccato2024 : Nice overview of where MPM is used and references to existing work
+
+@welcome : Must have to learn the basics of MPM in 1D
+
+@material2025 : Wikipedia is always a good start
+
+@coombs2020 : A MPM Learning Environment (AMPLE)
+
+@solowski2021 : A nice source of references
+
+@devaucorbeil2020 : A nice source of references
+
+### Advanced
+
+@bardenhagen2004 : GIMP
+
+@charlton2017: GIMP
+
+### Fluids
+
+@chandra2024 : incompressible flow
+
+### MPM Code
+
+@wyser2020 : Matlab code + Intro paper
+
+@coombs2025 : Git repo of AMPLE
+
+@nairnmpm : A larger MPM research code (maybe it is worth to check out how they structure their code)
+
+### AMReX
+
+@amrex-co : AMReX Main page
+
+@thepart : Particles
+
+### Writing
+
+@howtow : How to write an abstract
+
+## How to be quick aka the best tip I ever got regarding writing
+
+When I talk about writing (until the the 'Report writing' milestone), I mean sketching. The best advice regarding writing and sketching I ever got from any supervisor is so simple, I can easily share it here.
+
+To be efficient, do the following in the exact order:
+
+1.  Think about how/why your your project/work/task makes sense for the community you want to address. This is your red line. If anything that you work on does not fit in the red line, don't do it. I you are unsure about the red line, clarification is critical (check your project proposal, literature or task to your team/supervisor)
+2.  What are the figures that I need from the resources I have (or will generate in the future) to communicate this red line? Snipping tool and hand drawn figures are the aim at this stage.
+3.  What are the equations I need to support my red line.
+4.  What other information couldn't I communicate better with images/equations before and I need to write as text. Bullet points are fine.
+
+And two personal tips I always regret when I mess it up:
+
+-   Always place a citation/link when I copy an image/equation/text from a resource. Looking for it later is a pain.
+-   Usually we generate a lot of figures while working and only a small subset goes into the thesis. Usually, we also want to recreate these figures in the last phase in order to adjust axis-labels, fonts, etc... This makes reproducibility critical. Think about:
+    -   Using Jupyter notebooks for plotting (E.g. [see here](https://mbd.pages.rwth-aachen.de/sms/sm-amrex/Doc/testcases/00_dam_break.html) -- ask Ingo if you want to do the same)
+    -   Associate the commit hash of git with the figure you create and put into an intermediate report.
+
+## Original proposal form mail (31.01.2025)
+
+### Milestone 1 (shared goal): Implementation of a 3d MPM method for a single phase Newtonian fluid (water).
+
+      
+This is the code base shared between all of you.
+Main goal: Implement most simple version of MPM for one test case (flow around a cylinder?). Most simple will probably mean
+
+* explicit time stepping
+
+* 
+* simple interpolation techniques
+Literature: e.g. start with https://www.geoelements.org/LearnMPM/mpm.html
+(Thesis): Introduction to MPM. How does it work. 
 
 
+### Milestone 2 a) (individual goal for one participant): MPM for landslides:
+
+        
+Modify the code and implement a complex material (e.g. debris).
+Goal: Reproduce a test case for a debris flow in the literature
+Literature, e.g. start with https://www.sciencedirect.com/science/article/pii/S001379522400214X 
 
 
+### Milestone 2 b) (individual goal for one participant): Advanded numerics for MPM
+
+       
+Improve upon the basic numerical implementation in one/two/… aspects of the following:
+
+* time stepping (e.g. implicit) 
+
+* parallelization techniques (HPC)
+
+* interpolation techniques
+
+* challenges of MPM, e.g. particle relocation, moving grid, boundary conditions
+* 
+Goal: Show the problem of the simple implementation, the solution approaches in the literature and demonstrate the performance of the new implmenetation 
+
+
+### Milestone 2 c) (individual goal for one participant): MPM for Fluid-Structure Interaction
+
+       
+Think of the deformation a stream of water can cause or a boat floating in water. I am not sure what the most basic approach will be. But I think this is doable for some simple test case.
+Requires potentially Milestone 2 d) 
+
+
+### Milestone 2 d) (individual goal for one participant): MPM for structural problems
+        
+What are the difference when we solve MPM for a fluid like water and a metal beam? Can we use the same method?
+E.g solve the beam bending problem for large deformations using MPM
+E.g. solve a complicated material (eloasto-plastic material?) with MPM 
+
+
+### Milestone 2 e) (individual goal for one participant): Multi phase fluid flow
+
+        
+Can we solve e.g. water air flow problems with surface tension?
+Can we solve a melting ice (ice, water, watery-ice) (simple case: called the Stefan problem) with MPM? This would require to solve the energy equation as well. Sounds complicated, but cool. 
+
+
+### Milestone 3: (group goal):
+
+       
+(Thesis): How can we integrate all of these different topic on one solver? Limitations?
+(Thesis): final conclusion 
