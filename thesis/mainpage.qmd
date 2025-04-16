@@ -3,3 +3,7 @@
 Cool project teaser with relevant info
 
 ![](images/paste-1.png)
+
+variants of MPM
+
+![Pseudocode for Multigrid MPM using Amrex library (for good scalability)](images/paste-4.png)
