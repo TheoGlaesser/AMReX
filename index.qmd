@@ -5,22 +5,21 @@ nocite: |
 sidebar: false
 ---
 
+![](images/paste-1.gif)
+
 ![](/images/FVM_CU.gif){fig-align="center" width="4in"}
 
 ## Authors
-Leif Nelissen
-Lukas Beuscher
+
+Leif Nelissen Lukas Beuscher
 
 ## Abstract
-
 
 ## Getting started
 
 Have a look at our [wiki](/wiki/index.qmd).
 
-
 ### References
 
 ::: {#refs}
 :::
-
