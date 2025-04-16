@@ -2,15 +2,20 @@ cpp_files = $(wildcard src/*.cpp)
 hpp_files = $(wildcard src/*.hpp)
 o_files = $(cpp_files:src/%.cpp=build/%.o)
 
-cflags = -L../amrex/tmp_install_dir/lib -lamrex -I../amrex/tmp_install_dir/include
+cflags = 	-L../amrex/tmp_install_dir/lib \
+		-lamrex \
+		-lpthread \
+		-lgfortran \
+		-I../amrex/tmp_install_dir/include
+CC = mpic++
 
-build/prog: $(o_files) ../amrex/tmp_install_dir/lib/libamrex.a:
+build/prog: $(o_files) ../amrex/tmp_install_dir/lib/libamrex.a
 	@mkdir -p build
-	g++ $+ $(cflags) -o $@
+	$(CC) $+ $(cflags) -o $@
 
 build/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
-	g++ -c $< $(cflags) -o $@
+	$(CC) -c $< $(cflags) -o $@
 
 ../amrex/tmp_install_dir/lib/libamrex.a:
 	cd ../amrex && ./configure
