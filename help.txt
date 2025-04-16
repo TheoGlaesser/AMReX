@@ -6,7 +6,7 @@ execute python script/program: python iga.datei
 execute Quarto (.qmd) file: quarto preview
 
 Git:
-git clone https//...(ssh key aus git(code))
+git clone https//...(ssh link aus git(code))
 git pull
 git add datei.txt oder . (alle)
 git commit -m "commit message"
@@ -20,3 +20,18 @@ vim dateiname (to make changes)
 
 vim:
 :wq (to close and save)
+:/name (search for name) (go to next with n)
+i (insert)
+dd (delete line)
+d15d (deletes 15 lines from current line)
+yy (copy line)
+y15y (copies 15 lines from current line)
+u (undo)
+$ (jump to end of the line)
+0 (jump to start of the line)
+9k (move up 9 lines)
+:6 (jumps to line 5)
+gg (jump to start of the file)
+G (jump to the end of the file)
+
+
