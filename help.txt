@@ -17,11 +17,12 @@ start Cisco VPN anyconnect
 in terminal eingeben: ssh jy753214@login23-1.hpc.itc.rwth-aachen.de ->(danach) code eingeben
 make (in folder: code)(to execute)
 vim dateiname (to make changes)
+exit (to exit the cluster)
 
 vim:
 :wq (to close and save)
 :/name (search for name) (go to next with n)
-i (insert)
+i oder a (insert/append)
 dd (delete line)
 d15d (deletes 15 lines from current line)
 yy (copy line)
@@ -33,5 +34,6 @@ $ (jump to end of the line)
 :6 (jumps to line 5)
 gg (jump to start of the file)
 G (jump to the end of the file)
+.vimrc (in source/root)(change settings for vim files)
 
 
