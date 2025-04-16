@@ -22,10 +22,6 @@ variants of MPM
 
 stabilization techniques
 
-![](images/paste-9.png)
-
-![storage of which data in grid or particle](images/paste-9.png){alt="storage of which data in grid or particle"}
-
 ![storage of which data in grid or particle](images/paste-9.png){alt="storage of which data in grid or particle"}
 
 ![](images/paste-10.png)
