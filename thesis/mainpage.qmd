@@ -7,3 +7,9 @@ Cool project teaser with relevant info
 variants of MPM
 
 ![Pseudocode for Multigrid MPM using Amrex library (for good scalability)](images/paste-4.png)
+
+![Idea and advantages of multigrids](images/paste-5.png)
+
+![different interpolation methods](images/paste-6.png)
+
+@

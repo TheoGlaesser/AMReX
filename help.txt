@@ -1,0 +1,4 @@
+start env: conda activate myenv
+install package into env: conda install numpy
+execute program: python iga.datei
+execute Quarto (.qmd) file: quarto preview
