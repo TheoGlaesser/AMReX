@@ -22,7 +22,7 @@ variants of MPM
 
 stabilization techniques
 
-![storage of which data in grid or particle](images/paste-9.png){alt="storage of which data in grid or particle"}
+![storage of which data in grid or particle](images/paste-9.png)
 
 ![](images/paste-10.png)
 
@@ -33,3 +33,55 @@ comparison of strong vs weak formulations:
 ![](images/paste-12.png)
 
 summary of advantages and disadvantages of strong vs weak form and explicit and implicit form
+
+-\> our ideas:
+
+maybe use:
+
+-    implicit timestepping (large timesteps, higher accuracy, unconditionally stable, higher stability, for complex materials, but explicit better for fluid dynamics? and slower)
+
+-    weak formulation (higher stability, better material nonlinearity handling, good with multigrid or GIMP and implicit form, good boundary conditions, have to solve linear system)
+
+and maybe:
+
+-    multigrid (good scaling for solid deformations, faster solving by reducing errors on different scales at once)
+
+or
+
+-   GIMP (for large deformations, for multiphase flow, smooth interpolation, reduced numerical dissipation, higher accuracy)
+
+but combining all of these might be too complex and will take too much time very likely
+
+## General MPM Steps
+
+1.  Initial condition for every particle
+
+2.  position, velocities, mass, momentum, stress/deformation for every particle
+
+3.  particle to grid transfer to calculate gradients and forces in order to calculate the acceleration at every necessary grid point
+
+4.  grid to particle transfer to calculate the new velocities, momentum dependend on the acceleration on the grid points
+
+5.  calculate new positions and deformations/stress with the new values
+
+-   different interpolations (e.g. GIMP) possible for step 3 and 4
+
+-   timestepping method for the calculation of the new velocities depending on the old velocities and the forces/acceleration and calculation of the new position and deformation
+
+### Formulas:
+
+![](images/paste-13.png)
+
+force from velocity
+
+![](images/paste-14.png)
+
+velocity from old velocity and force (explicit)(implicit would use fi+1)
+
+![](images/paste-16.png)
+
+position from old position and velocity (impicit)(explicit would use vn)
+
+![](images/paste-19.png)
+
+deformation from old deformation and velocity gradient
