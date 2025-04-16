@@ -10,6 +10,8 @@ variants of MPM
 
 ![Idea and advantages of multigrids](images/paste-5.png)
 
+@amrex_Mulitgrid_github
+
 ![different interpolation methods](images/paste-6.png)
 
-@
+@AMReX_Bspline_Article
