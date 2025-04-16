@@ -1,5 +1,5 @@
 ---
-title: "Project title"
+title: "MPM for Fluid Dynamics and Crack Propagation"
 nocite: |
   @*
 sidebar: false
