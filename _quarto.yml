@@ -22,7 +22,7 @@ website:
       - text: "Documentation"
         file: docs/00_tutorial.ipynb
       - text: "Thesis"
-        file: _thesis/mainpage.html
+        file: thesis/mainpage.html
       - text: "Presentation"
         file: _presentation/presentation.html
         target: "_blank"
