@@ -13,3 +13,4 @@ _html
 presentation/.jupyter_cache
 docs/presentation/.jupyter_cache
 _pdf
+amrex/Makefile
