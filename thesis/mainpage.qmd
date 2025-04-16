@@ -2,3 +2,4 @@
 
 Cool project teaser with relevant info
 
+![](images/paste-1.png)
