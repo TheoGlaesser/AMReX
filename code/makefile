@@ -9,7 +9,7 @@ cflags = 	-L../amrex/tmp_install_dir/lib \
 		-I../amrex/tmp_install_dir/include
 CC = mpic++
 
-build/prog: $(o_files) ../amrex/tmp_install_dir/lib/libamrex.a
+build/prog: ../amrex/tmp_install_dir/lib/libamrex.a $(o_files) 
 	@mkdir -p build
 	$(CC) $+ $(cflags) -o $@
 
