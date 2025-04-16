@@ -1,6 +1,6 @@
 # Project {.unnumbered}
 
-Cool project teaser with relevant info
+## Overview over different MPM Methods and specialisations or approaches:
 
 ![](images/paste-1.png)
 
@@ -15,3 +15,25 @@ variants of MPM
 ![different interpolation methods](images/paste-6.png)
 
 @AMReX_Bspline_Article
+
+![implicit vs explicit timestepping methods](images/paste-7.png)
+
+![](images/paste-8.png)
+
+stabilization techniques
+
+![](images/paste-9.png)
+
+![storage of which data in grid or particle](images/paste-9.png){alt="storage of which data in grid or particle"}
+
+![storage of which data in grid or particle](images/paste-9.png){alt="storage of which data in grid or particle"}
+
+![](images/paste-10.png)
+
+comparison of strong vs weak formulations:
+
+![uses and applications of different MPM Variants](images/paste-11.png)
+
+![](images/paste-12.png)
+
+summary of advantages and disadvantages of strong vs weak form and explicit and implicit form
