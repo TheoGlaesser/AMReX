@@ -9,6 +9,7 @@ sidebar: false
 
 ## Authors
 Leif Nelissen
+Lukas Beuscher
 
 ## Abstract
 
