@@ -5,9 +5,7 @@ nocite: |
 sidebar: false
 ---
 
-![](images/paste-1.gif)
-
-![](/images/FVM_CU.gif){fig-align="center" width="4in"}
+![](images/paste-1.png){width="582"}
 
 ## Authors
 
