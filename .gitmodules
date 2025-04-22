@@ -1,3 +1,6 @@
 [submodule "amrex"]
 	path = amrex
 	url = https://github.com/AMReX-Codes/amrex.git
+[submodule "code/amrex-tutorials"]
+	path = code/amrex-tutorials
+	url = https://github.com/AMReX-Codes/amrex-tutorials.git
