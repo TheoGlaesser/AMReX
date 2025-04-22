@@ -14,4 +14,9 @@ presentation/.jupyter_cache
 docs/presentation/.jupyter_cache
 _pdf
 amrex/Makefile
-GNUmakefile
+*.ex
+tmp*
+Back*
+core*
+*.vtp
+particles*
