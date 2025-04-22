@@ -9,7 +9,7 @@ sidebar: false
 
 ## Authors
 
-Leif Nelissen Lukas Beuscher
+Leif Nelissen Lukas Beuscher Theo Gläßer
 
 ## Abstract
 

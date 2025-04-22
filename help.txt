@@ -36,4 +36,7 @@ gg (jump to start of the file)
 G (jump to the end of the file)
 .vimrc (in source/root)(change settings for vim files)
 
-
+######################################################
+#####COPY DIRECTORY FROM CLUSTER TO LOCAL MACHINE#####
+######################################################
+scp -r pw410675@login23-1.hpc.itc.rwth-aachen.de:<PATH>/<DIRECTORY> .
