@@ -16,7 +16,7 @@ our goals:
 
     -   understand/ program grid to particle (add pseudocode and idea to thesis)
 
--   execute and understand Example Particle
+-   execute and understand Example Grid
 
     -   visualize with ParaView (in Cluster?)
 
