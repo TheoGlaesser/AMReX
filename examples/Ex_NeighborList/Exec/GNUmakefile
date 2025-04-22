@@ -1,4 +1,4 @@
-AMREX_HOME ?= ../../../amrex
+AMREX_HOME ?= $(AMREX_INSTALL_DIR)
 
 DEBUG	= FALSE
 

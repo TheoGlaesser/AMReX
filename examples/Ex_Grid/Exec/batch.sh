@@ -12,4 +12,4 @@
 module purge
 module load foss
 
-$MPIEXEC $FLAGS_MPI_BATCH ./main3d.gnu.MPI.ex inputs_dam_break
+$MPIEXEC $FLAGS_MPI_BATCH ./main3d.gnu.MPI.ex inputs

@@ -6,7 +6,7 @@ using namespace amrex;
 void
 write_plotfiles_2d (const int identifier, const int step, MultiFab const& solution, Geometry const& geom, const Real time)
 {
-    const std::string& pltfile = amrex::Concatenate(amrex::Concatenate("plt_2d_", identifier),step,5);
+    const std::string& pltfile = amrex::Concatenate(amrex::Concatenate("plt/plt_2d_", identifier),step,5);
 
     int ncomp = solution.nComp();
     //
@@ -65,7 +65,7 @@ write_plotfiles_2d (const int identifier, const int step, MultiFab const& soluti
 void
 write_plotfiles_3d (const int identifier, const int step, MultiFab const& solution, Geometry const& geom, const Real time)
 {
-    const std::string& pltfile = amrex::Concatenate(amrex::Concatenate("plt_3d_", identifier),step,5);
+    const std::string& pltfile = amrex::Concatenate(amrex::Concatenate("plt/plt_3d_", identifier),step,5);
 
     int ifac = 8;
     Real fac = static_cast<Real>(ifac);

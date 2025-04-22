@@ -4,3 +4,4 @@ rm -r plt*
 rm output*.txt
 rm Backtrace*
 rm particles*
+rm core*

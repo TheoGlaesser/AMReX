@@ -1,5 +1,6 @@
 # AMREX_HOME defines the directory in which we will find all the AMReX code.
-AMREX_HOME ?= ../../../amrex
+AMREX_HOME ?= $(AMREX_INSTALL_DIR)
+
 
 DEBUG        = FALSE
 USE_MPI      = TRUE
