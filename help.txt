@@ -40,3 +40,8 @@ G (jump to the end of the file)
 .vimrc (in source/root)(change settings for vim files)
 :tag funktionsname (geht zu definition der Funktion): mit strg+o zurueck und mit strg+i wieder zur erklaerung
 
+
+######################################################
+#####COPY DIRECTORY FROM CLUSTER TO LOCAL MACHINE#####
+######################################################
+scp -r pw410675@login23-1.hpc.itc.rwth-aachen.de:<PATH>/<DIRECTORY> .
