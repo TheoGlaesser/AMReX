@@ -1,5 +1,5 @@
 # AMREX_HOME defines the directory in which we will find all the AMReX code.
-AMREX_HOME ?= /home/is086873/MBD/Git/amrex
+AMREX_HOME ?= ../../../amrex
 
 DEBUG        = FALSE
 USE_MPI      = TRUE

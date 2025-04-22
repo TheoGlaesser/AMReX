@@ -1,0 +1,115 @@
+#include <AMReX.H>
+#include <AMReX_Particles.H>
+#include <AMReX_MultiFab.H>
+#include <AMReX_Print.H>
+
+
+int main(int argc, char* argv[])
+{
+    amrex::Initialize(argc, argv); //initializes amrex runtime
+    {
+        int n_cell = 16; //number of grid-cells per dimension or direction
+        int max_grid_size = 16;
+        int ncomp = 1; // number of components per grid cell
+        int ngrow = 0; //number of ghost cells on/ at the boundary
+
+        // 1. Geometrie
+        amrex::Box domain(amrex::IntVect(0), amrex::IntVect(n_cell-1)); //defines the cells/cellnumbers e.g. from (0,0) to (n_cell-1,n_cell-1) in 2D 
+        amrex::RealBox real_box({0.0, 0.0}, {1.0, 1.0}); //physical space describes/ dicretized by the grid e.g. from (0.0,0.0) to (1.0,1.0)
+        amrex::Array<int,2> is_periodic{0, 0};
+        amrex::Geometry geom(domain, &real_box, amrex::CoordSys::cartesian, is_periodic.data()); //connects gridcells to physical space and defines coordinate system and  boundary conditions //&real_box //.data()
+
+        // 2. Gitter-Boxen und Verteilung
+        amrex::BoxArray ba(domain); //creates boxes and distributes the grid into boxes
+        ba.maxSize(max_grid_size); //defines the max box size which should be created
+        amrex::DistributionMapping dm(ba); //tells amrex how to distribute the boxes onto processors or threads for parallelisation
+
+        // 3. Gitter-Daten (MultiFab)
+        amrex::MultiFab grid_data(ba, dm, ncomp, ngrow); //creates a MultiFab Grid with ncomp variables per grid cell using the boxes and domains from before
+        grid_data.setVal(0.0); //sets all initial values to 0.0
+
+        // 4. Partikel-Typ und Container
+        constexpr int NReal = 1; // real attributes like mass of a cell
+        constexpr int NInt = 0; //int attributes of a cell
+/*
+        amrex::ParticleContainer<NReal, NInt> particles(ba, dm, geom); //creates a container for particles with NReal real and NInt int attributes
+
+        // 5. Partikel erzeugen
+        for (amrex::MFIter mfi(grid_data); mfi.isValid(); ++mfi) //Amrex specific interator: iterates over every box in the grid
+        {
+            const amrex::Box& bx = mfi.validbox(); // ???
+            amrex::IntVect lower = amrex::lbound(bx);
+            amrex::IntVect upper = amrex::ubound(bx);
+
+            for (int i = lower[0]; i <= upper[0]; ++i) {
+                for (int j = lower[1]; j <= upper[1]; ++j) {
+                    amrex::Particle<NReal, NInt> p; //creates particle
+                    amrex::ParticleBase<amrex::Particle<NReal, NInt>> pb; //###
+                    p.id() = amrex::ParticleBase::NextID(); //defines unique id for every particle 
+                    p.cpu() = amrex::ParallelDescriptor::MyProc(); //defines the mpi rank of a particle 
+
+                    // Position (Mitte der Zelle)
+                    p.pos(0) = (i + 0.5) / static_cast<double>(n_cell); //position in x direction
+                    p.pos(1) = (j + 0.5) / static_cast<double>(n_cell); //position in y direction
+
+                    // Attribut: Masse
+                    p.rdata(0) = 1.0; //defines first attribute of the particle
+
+                    particles.InsertParticle(p); //inserts particle into the particles container
+                }
+            }
+        }
+
+        // 6. Partikel verteilen (MPI-kompatibel)
+        particles.Redistribute(); //distributes the particles (containers) onto the different processes/ threads
+
+        //welche Interpolation? // ???
+        // 7. P2G – Partikelmasse auf Grid projizieren
+        for (amrex::ParIter<0, 1, 0, 0> pti(particles, 0); pti.isValid(); ++pti) //iterates over all particles in a box //nur eine box ???
+        {
+            const amrex::Particle<1,0>* part_array = pti.GetArrayOfStructs().data();
+            int num_particles = pti.numParticles();
+
+            amrex::FArrayBox& fab = grid_data[pti]; //accesses the grid data of this box 
+            amrex::Array4<amrex::Real> fab_array = fab.array(); //Array4?? // ???
+
+            const amrex::Geometry& g = geom;
+
+            for (int i = 0; i < num_particles; ++i)
+            {
+                const amrex::Particle<1,0>& p = part_array[i];
+
+                amrex::Real x = p.pos(0);
+                amrex::Real y = p.pos(1);
+
+                // Umrechnen in Zellen-Index
+                int ix = static_cast<int>((x - g.ProbLo(0)) / g.CellSize(0));
+                int iy = static_cast<int>((y - g.ProbLo(1)) / g.CellSize(1));
+
+                amrex::IntVect cell(ix, iy);
+                if (fab.box().contains(cell)) {
+                    fab_array(ix, iy, 0) += p.rdata(0); //adds the particles attribute (e.g. mass) to the attribute of the grid cell (here: mass of/ in a grid cell)
+                }
+            }
+        }
+
+        // 8. Ergebnisse anzeigen
+        for (amrex::MFIter mfi(grid_data); mfi.isValid(); ++mfi) //iterates over every box in the grid
+        {
+            const amrex::Box& box = mfi.validbox();
+            amrex::Array4<const amrex::Real> arr = grid_data.array(mfi);
+
+            for (int i = box.smallEnd(0); i <= box.bigEnd(0); ++i) {
+                for (int j = box.smallEnd(1); j <= box.bigEnd(1); ++j) {
+                    if (arr(i, j, 0) > 0.0) { //returns the attribute (here: mass) for every gridcell (if the attribute is greater than 0)
+                        amrex::Print() << "Grid[" << i << "," << j << "] = "
+                                       << arr(i, j, 0) << "\n";
+                    }
+                }
+            }
+        }
+    */
+    }
+    amrex::Finalize(); //finalizes amrex runtime
+    return 0;
+}

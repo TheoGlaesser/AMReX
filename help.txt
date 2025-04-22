@@ -38,5 +38,5 @@ $ (jump to end of the line)
 gg (jump to start of the file)
 G (jump to the end of the file)
 .vimrc (in source/root)(change settings for vim files)
-
+:tag funktionsname (geht zu definition der Funktion): mit strg+o zurueck und mit strg+i wieder zur erklaerung
 
