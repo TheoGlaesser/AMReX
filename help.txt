@@ -13,11 +13,14 @@ git commit -m "commit message"
 git push
 
 start HPC Cluster and execute:
-start Cisco VPN anyconnect
-in terminal eingeben: ssh jy753214@login23-1.hpc.itc.rwth-aachen.de ->(danach) code eingeben
-make (in folder: code)(to execute)
-vim dateiname (to make changes)
-exit (to exit the cluster)
+1) start Cisco VPN anyconnect
+2) in terminal eingeben: ssh jy753214@login23-1.hpc.itc.rwth-aachen.de ->(danach) code eingeben
+oder 2) in vscode unten links auf blauen knopf >< dann Connect to Host dann jy753214@login23-3.hpc.itc.rwth-aachen.de auswählen
+3) make (in folder: code)(to execute)
+oder 4) start a job/ calculation: sbatch batch.sh (oder anderer Job Name: Datei batch.sh definiert den Job und wie er ausgefuehrt wird) 
+4) vim dateiname (to make changes)
+5) module load Python (lädt Python Modul fuer einen auf den Cluster)
+6) exit (to exit the cluster)
 
 vim:
 :wq (to close and save)
