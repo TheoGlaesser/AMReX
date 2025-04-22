@@ -1,3 +1,27 @@
----
-title: "Meeting 2"
----
+-   <div>
+
+    ---
+    title: "Meeting 2"
+    ---
+
+    </div>
+
+our goals:
+
+-   understand data types Multifab and Particle
+
+    -   initialise one Particle Group and a grid (add descritpion and classification to thesis)
+
+    -   understand/ program particle to grid (add pseudocode and idea to thesis)
+
+    -   understand/ program grid to particle (add pseudocode and idea to thesis)
+
+-   execute and understand Example Particle
+
+    -   visualize with ParaView (in Cluster?)
+
+-   execute and understand Example Particle
+
+    -   visualize with ParaView (in Cluster?)
+
+-   optional: electrostatic (combined) Testcase
