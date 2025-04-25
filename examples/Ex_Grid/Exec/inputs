@@ -1,5 +1,5 @@
-n_cell_x = 32
-n_cell_y = 32
+n_cell_x = 10
+n_cell_y = 10
 
 test_case = 0
 identifier = 0
@@ -9,8 +9,8 @@ phy_bb_y0 = 0.
 phy_bb_x1 = 1.
 phy_bb_y1 = 1.
 
-max_grid_size_x = 16
-max_grid_size_y = 16
+max_grid_size_x = 2
+max_grid_size_y = 2
 
 nsteps = 100
 plot_int = 100

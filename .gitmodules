@@ -7,3 +7,6 @@
 [submodule "Amrvis"]
 	path = Amrvis
 	url = https://github.com/AMReX-Codes/Amrvis
+[submodule "volpack"]
+	path = volpack
+	url = https://ccse.lbl.gov/pub/Downloads/volpack.git

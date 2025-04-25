@@ -45,3 +45,19 @@ G (jump to the end of the file)
 #####COPY DIRECTORY FROM CLUSTER TO LOCAL MACHINE#####
 ######################################################
 scp -r pw410675@login23-1.hpc.itc.rwth-aachen.de:<PATH>/<DIRECTORY> .
+
+SUBMODULE UPDATE: git submodule update --init --recursive
+
+################AMRVIS###################
+first you need to compile amrvis(remember to update submodules if folder is empty) with make in the Amrvis director 
+with either DIM=2 or DIM=3 as command line argument. Depending on what you choose you will get a different executable. 
+For our purposes I think once compiling with DIM=3 is sufficent.
+
+make an alias to for easy access to executable tool amrvis put this into prompt in home directory:
+  "echo "alias amrvis3d='$HOME/pw_mpm/Armvis/amrvis3d.gnu.ex'" >> ~/.bashrc
+  source ~/.bashrc"
+
+now to run amrvis you have to type in the propmt "amrvis3d plt_0000***" plt_000*** is a folder which serves as a
+command line argument.
+
+
