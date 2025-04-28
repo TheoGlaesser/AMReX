@@ -1,9 +1,12 @@
 #include <AMReX.H>
-#include <AMReX_Print.H>
+#include <AMReX_Particles.H>
 
 int main(int argc, char **argv) {
   amrex::Initialize(argc, argv);
-  amrex::Print() << "Hello from amrex the big t-rex with version " << amrex::Version() << "\n";
+
+  amrex::Particle<4, 0> particle;
+  amrex::ParticleContainer<4, 0, 0, 0> container;
+
   amrex::Finalize();
   return 0;
 }

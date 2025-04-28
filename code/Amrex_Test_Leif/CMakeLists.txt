@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.18)
 project(MyAMReXProject LANGUAGES C CXX Fortran)
 
+execute_process(COMMAND module load OpenMPI)
 
 # Compile AMReX if not already compiled
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../amrex/installdir/lib/cmake/AMReX/AMReXConfig.cmake")
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../../amrex/installdir/lib/cmake/AMReX/AMReXConfig.cmake")
 	message(STATUS "AMReX not found — configuring and building AMReX...")
 	execute_process(COMMAND ${CMAKE_COMMAND} -S ${CMAKE_SOURCE_DIR}/../amrex -B ${CMAKE_SOURCE_DIR}/../amrex/build
                     -DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/../amrex/installdir
@@ -23,7 +24,7 @@ if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../amrex/installdir/lib/cmake/AMReX/AMReXConf
 endif()
 
 # Set AMReX_DIR to point to the AMReX install path
-set(AMReX_DIR "../amrex/installdir/lib/cmake/AMReX")
+set(AMReX_DIR "../../amrex/installdir/lib/cmake/AMReX")
 
 find_package(AMReX REQUIRED)
 
