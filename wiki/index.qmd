@@ -3,18 +3,17 @@ title: Wiki
 number-sections: true
 ---
 
-## FAQ{#sec-wiki-faq}
+## FAQ {#sec-wiki-faq}
 
 ### Cluster usage
 
-* [Must read docu](https://help.itc.rwth-aachen.de/service/rhr4fjjutttf/article/b7221149cca349e196cc0a28fcba8cc9/)
-* [FastX docu](https://help.itc.rwth-aachen.de/service/rhr4fjjutttf/article/25f576374f984c888bb2a01487fef193/)
+-   [Must read docu](https://help.itc.rwth-aachen.de/service/rhr4fjjutttf/article/b7221149cca349e196cc0a28fcba8cc9/)
+-   [FastX docu](https://help.itc.rwth-aachen.de/service/rhr4fjjutttf/article/25f576374f984c888bb2a01487fef193/)
 
-::: {.callout-warning title='Recommendation'}
-
+::: {.callout-warning title="Recommendation"}
 To avoid issues of your executables and the execution on the frontend or backend of the cluster, start each session/shell with the sme environment. E.g. use
 
-```
+```         
 module purge;
 module load foss
 ```
@@ -23,23 +22,22 @@ each time you start a new session. If you don't want to do this each time, type
 
 If `echo $SHELL` ends with 'zsh'
 
-```
+```         
 echo 'module purge; module load foss' >> ~/.zshrc
 ```
 
 If `echo $SHELL` ends with 'bash'
 
-```
+```         
 echo 'module purge; module load foss' >> ~/.bashrc
 ```
-
 :::
 
 ### Install Amrex
 
 On the cluster, navigate to your preferred location where you want to install amrex. You can also use your home directory. Download amrex
 
-```
+```         
 git clone https://github.com/AMReX-Codes/amrex.git
 ```
 
@@ -47,42 +45,40 @@ Now, we need to write the directory where you are placed amrex into into an envi
 
 First, navigate into the `amrex` folder
 
-```
+```         
 cd amrex
 ```
 
 Now, type:
 
-
 If `echo $SHELL` ends with 'zsh'
 
-```
+```         
 echo "export AMREX_INSTALL_DIR=$PWD" >> ~/.zshrc
-
 ```
 
 If `echo $SHELL` ends with 'bash'
 
-```
+```         
 echo "export AMREX_INSTALL_DIR=$PWD" >> ~/.bashrc
 ```
 
 ## Run a first test case
 
-::: {.callout-note}
+::: callout-note
 The following setup works for all testcases in the Examples folder.
 :::
 
 After cloning our git repository, nagivate and build
 
-```
+```         
 cd examples/Ex-NeighborList/Exec
 make
 ```
 
 Then you can run the example with one of the following commands
 
-```
+```         
 ./main3d.gnu.TPROF.MPI.ex inputs
 mpiexec -np 4 ./main3d.gnu.TPROF.MPI.ex inputs
 sbatch < batch.sh
@@ -90,17 +86,17 @@ sbatch < batch.sh
 
 The first one is the serial execution. The second one uses MPI with 4 processors and the last one uses a batch job on the cluster. For the batch jobs, you can see the status with
 
-```
+```         
 squeue --me
 ```
 
 After running the testcase, convert the particle data to a format compatible with paraview with
 
-```
+```         
 python3 convert_particles <prefix>
 ```
 
-where `<prefix>=particles` in this case. 
+where `<prefix>=particles` in this case.
 
 Now you can open the `*.vtp` files with Paraview.
 
@@ -110,7 +106,7 @@ Log into FastX, e.g. using your browser and log into https://login23-x-1.hpc.itc
 
 You need to load the necessary modules, e.g.
 
-```
+```         
 module purge;
 module load GCC/12.3.0;
 module load OpenMPI/4.1.5;
@@ -118,16 +114,8 @@ module load ParaView/5.11.2
 paraview
 ```
 
-Then just open the files you want to visualize.
-For particle data, make sure to select 'Gaussian Point'. For grid data, use e.g. 'Surface'.
+Then just open the files you want to visualize. For particle data, make sure to select 'Gaussian Point'. For grid data, use e.g. 'Surface'.
 
+### Debugging with Totalview
 
-
-
-
-
-
-
-
-
-
+![Totalview ](images/paste-1.gif)
