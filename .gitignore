@@ -21,3 +21,6 @@ core*
 *.vtp
 particles*
 plt
+tmp*
+
+
