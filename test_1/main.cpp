@@ -31,8 +31,8 @@ int main(int argc, char* argv[])
         // 4. Partikel-Typ und Container
         constexpr int NReal = 1; // real attributes like mass of a cell
         constexpr int NInt = 0; //int attributes of a cell
-/*
         amrex::ParticleContainer<NReal, NInt> particles(ba, dm, geom); //creates a container for particles with NReal real and NInt int attributes
+/*
 
         // 5. Partikel erzeugen
         for (amrex::MFIter mfi(grid_data); mfi.isValid(); ++mfi) //Amrex specific interator: iterates over every box in the grid

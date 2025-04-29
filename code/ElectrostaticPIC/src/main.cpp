@@ -124,6 +124,12 @@ void run_espic ()
     auto masks = FieldSolver::getLevelMasks(grids, dm, geom);
     auto gather_masks = FieldSolver::getLevelMasks(grids, dm, geom, n_buffer + 1); // convert from num nodes to num cells
 
+/*
+masks        = wo rechne ich?
+gather_masks = wo sammeln Partikel ihr E-Feld? (mit etwas extra Platz)
+n_buffer     = wie viel extra Platz für die Partikel?
+*/
+
     // define and initialize particles
     ElectrostaticParticleContainer myPC(geom, dm, grids, rr);
     myPC.InitParticles();
@@ -155,3 +161,17 @@ void run_espic ()
         myPC.Redistribute();
     }
 }
+/*
+Box    = "Hier ist ein Rechteck, leer."
+FArrayBox = "Hier ist ein Rechteck + Zahlen drin."
+MultiFab = "Viele FArrayBoxes, die zusammen dein Gebiet abdecken."
+*/
+
+/*
+Evolve()	Aktualisiert Geschwindigkeit und Position der Partikel (physikalische Bewegung).
+Redistribute()	Sortiert Partikel neu ein, falls sie in andere Grid-Boxen (oder CPUs) gewandert sind.
+*/
+
+/*
+rhs --(Poisson Lösung)--> phi --(Gradient)--> eField
+*/
