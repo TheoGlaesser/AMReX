@@ -1,0 +1,29 @@
+n_cell_x = 100
+n_cell_y = 100
+
+test_case = 0
+identifier = 0
+
+phy_bb_x0 = 0.
+phy_bb_y0 = 0.
+phy_bb_x1 = 1.
+phy_bb_y1 = 1.
+
+max_grid_size_x = 20
+max_grid_size_y = 20
+
+nsteps = 100
+plot_int = 100
+dt = 1.e-3
+
+integration.type = RungeKutta
+
+## Native AMReX Explicit Runge-Kutta parameters
+#
+## integration.rk.type can take the following values:
+### 0 = User-specified Butcher Tableau
+### 1 = Forward Euler
+### 2 = Trapezoid Method
+### 3 = SSPRK3 Method
+### 4 = RK4 Method
+integration.rk.type = 1
