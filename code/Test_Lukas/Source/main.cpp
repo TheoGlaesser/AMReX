@@ -16,7 +16,17 @@ int main(int argc, char* argv[])
 
         // 1. Geometrie
         amrex::Box domain(amrex::IntVect(0,0,0), amrex::IntVect(n_cell-1,n_cell-1,n_cell-1)); //defines the cells/cellnumbers e.g. from (0,0) to (n_cell-1,n_cell-1) in 2D 
-        amrex::RealBox real_box({0.0, 0.0,0.0}, {1.0, 1.0,1.0}); //physical space describes/ dicretized by the grid e.g. from (0.0,0.0) to (1.0,1.0) 
+        float x_min=0.0;
+        float x_max=1.0;
+        float x_dist = x_max - x_min;
+        float y_min=0.0;
+        float y_max=1.0;
+        float y_dist = y_max - y_min;
+        float z_min=0.0;
+        float z_max=1.0;
+        float z_dist = z_max - z_min;
+        
+        amrex::RealBox real_box({x_min, y_min,z_min}, {x_max,y_max,z_max}); //physical space describes/ dicretized by the grid e.g. from (0.0,0.0) to (1.0,1.0) 
         amrex::Array<int,3> is_periodic{0, 0, 0};
         amrex::Geometry geom(domain, &real_box, amrex::CoordSys::cartesian, is_periodic.data()); //connects gridcells to physical space and defines coordinate system and  boundary conditions //&real_box //.data()
 
@@ -88,10 +98,9 @@ int main(int argc, char* argv[])
                         p.cpu() = amrex::ParallelDescriptor::MyProc(); //defines the mpi rank of a particle 
                         
                         // Position (Mitte der Zelle)
-                        p.pos(0) = (i + 0.5) / static_cast<double>(n_cell); //position in x direction
-                        p.pos(1) = (j + 0.5) / static_cast<double>(n_cell); //position in y direction
-                        p.pos(2) = (k + 0.5) / static_cast<double>(n_cell); //position in z direction
-
+                        p.pos(0) = ((i + 0.5)*x_dist) / static_cast<double>(n_cell); //position in x direction //mit x_dist multiplizieren
+                        p.pos(1) = ((j + 0.5)*y_dist) / static_cast<double>(n_cell); //position in y direction //mit y_dist multiplizieren
+                        p.pos(2) = ((k + 0.5)*z_dist) / static_cast<double>(n_cell); //position in z direction //mit z_dist multiplizieren
 
                         // Attribut: Masse
                         p.rdata(0) = (1.0)*i; //defines first attribute of the particlei (real data)
@@ -109,16 +118,20 @@ int main(int argc, char* argv[])
 
         // 6. Partikel verteilen (MPI-kompatibel)
         particles.Redistribute(); //distributes the particles (containers) onto the different processes/ threads
-/*
+
+
+        particles.WriteAsciiFile("particles00000");
+
         //welche Interpolation? // ???
-        // 7. P2G – Partikelmasse auf Grid projizieren
-        for (amrex::ParIter<0, 1, 0, 0> pti(particles, 0); pti.isValid(); ++pti) //iterates over all particles in a box //nur eine box ???
+        // 7. P2G – Partikelmasse auf Grid projizieren   
+        for (amrex::ParIter<1, 0> pti(particles, 0); pti.isValid(); ++pti)
+        //for (amrex::ParIter<0, 1, 0, 0> pti(particles, 0); pti.isValid(); ++pti) //iterates over all particles in a box //nur eine box ???
         {
             const amrex::Particle<1,0>* part_array = pti.GetArrayOfStructs().data();
             int num_particles = pti.numParticles();
 
             amrex::FArrayBox& fab = grid_data[pti]; //accesses the grid data of this box 
-            amrex::Array4<amrex::Real> fab_array = fab.array(); //Array4?? // ???
+            amrex::Array4<amrex::Real> fab_array = fab.array(); //referenz &???
 
             const amrex::Geometry& g = geom;
 
@@ -128,18 +141,26 @@ int main(int argc, char* argv[])
 
                 amrex::Real x = p.pos(0);
                 amrex::Real y = p.pos(1);
+                amrex::Real z = p.pos(2);
+
+
 
                 // Umrechnen in Zellen-Index
                 int ix = static_cast<int>((x - g.ProbLo(0)) / g.CellSize(0));
                 int iy = static_cast<int>((y - g.ProbLo(1)) / g.CellSize(1));
+                int iz = static_cast<int>((z - g.ProbLo(2)) / g.CellSize(2));
 
-                amrex::IntVect cell(ix, iy);
+
+                amrex::IntVect cell(ix, iy,iz);
                 if (fab.box().contains(cell)) {
-                    fab_array(ix, iy, 0) += p.rdata(0); //adds the particles attribute (e.g. mass) to the attribute of the grid cell (here: mass of/ in a grid cell)
+                    fab_array(ix, iy, iz, 0) += p.rdata(0); //adds the particles attribute (e.g. mass) to the attribute of the grid cell (here: mass of/ in a grid cell)
                 }
             }
         }
+         amrex::WriteSingleLevelPlotfile("plt002", grid_data, {"comp0", "comp1"}, geom, 0., 0);
 
+        
+/*
         // 8. Ergebnisse anzeigen
         for (amrex::MFIter mfi(grid_data); mfi.isValid(); ++mfi) //iterates over every box in the grid
         {

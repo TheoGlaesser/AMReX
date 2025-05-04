@@ -1,0 +1,16 @@
+
+execution:
+make -j
+./main...
+
+particles visualisation:
+python3 convert_particles.py particles00000
+paraview (.vpt Datei einfuegen)
+apply druecken ... Glyphs auswaehlen(oben), sphere als Typ(unten) und groesse evtl(unten) und nochmal apply
+
+grid visualisation:
+paraview
+oeffnen mit grid reader
+Daten zum visualisieren unten waehlen/anklicken(unten) und apply druecken
+statt solid colour datentyp auswaehlen zum visualisieren (oben links)
+surface mit edges evtl auswaehlen
