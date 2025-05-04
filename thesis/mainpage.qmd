@@ -38,13 +38,13 @@ summary of advantages and disadvantages of strong vs weak form and explicit and 
 
 maybe use:
 
--    implicit timestepping (large timesteps, higher accuracy, unconditionally stable, higher stability, for complex materials, but explicit better for fluid dynamics? and slower)
+-   implicit timestepping (large timesteps, higher accuracy, unconditionally stable, higher stability, for complex materials, but explicit better for fluid dynamics? and slower)
 
--    weak formulation (higher stability, better material nonlinearity handling, good with multigrid or GIMP and implicit form, good boundary conditions, have to solve linear system)
+-   weak formulation (higher stability, better material nonlinearity handling, good with multigrid or GIMP and implicit form, good boundary conditions, have to solve linear system)
 
 and maybe:
 
--    multigrid (good scaling for solid deformations, faster solving by reducing errors on different scales at once)
+-   multigrid (good scaling for solid deformations, faster solving by reducing errors on different scales at once)
 
 or
 
@@ -85,3 +85,27 @@ position from old position and velocity (impicit)(explicit would use vn)
 ![](images/paste-19.png)
 
 deformation from old deformation and velocity gradient
+
+### first own code and visualizations with AMReX and ParaView in C++:
+
+![](images/Visualization_own_grid_paraview.png)
+
+first visualization coarse grid in 3D from our own code (distance from one axis)
+
+![](images/Visualization_own_grid_paraview_no_mesh.png)
+
+smaller grid cells (distance to one axis)
+
+![](images/Visualization_own_grid_paraview_finer.png)
+
+smaller grid cells with mesh visualized (x-coordniate)
+
+![](images/Visualization_own_particles_paraview.png)
+
+first visualization of particles from our own code
+
+Explain DataStructures and Code structure ?
+
+### Particle to Grid:
+
+visualization looks similar until now. but works
