@@ -31,35 +31,46 @@ int main(int argc, char* argv[])
         // 4. Partikel-Typ und Container
         constexpr int NReal = 1; // real attributes like mass of a cell
         constexpr int NInt = 0; //int attributes of a cell
-        amrex::ParticleContainer<NReal, NInt> particles(ba, dm, geom); //creates a container for particles with NReal real and NInt int attributes
-/*
+        amrex::ParticleContainer<NReal, NInt> particles(geom,dm,ba); //creates a container for particles with NReal real and NInt int attributes
+
 
         // 5. Partikel erzeugen
         for (amrex::MFIter mfi(grid_data); mfi.isValid(); ++mfi) //Amrex specific interator: iterates over every box in the grid
         {
             const amrex::Box& bx = mfi.validbox(); // ???
-            amrex::IntVect lower = amrex::lbound(bx);
-            amrex::IntVect upper = amrex::ubound(bx);
+            //amrex::IntVect lower = amrex::lbound(bx);
+            //amrex::IntVect upper = amrex::ubound(bx);
+            amrex::Dim3 lo = amrex::lbound(bx);
+            amrex::IntVect lower(AMREX_D_DECL(lo.x, lo.y, lo.z));
+            amrex::Dim3 hi = amrex::ubound(bx);
+            amrex::IntVect upper(AMREX_D_DECL(hi.x, hi.y, hi.z));
 
             for (int i = lower[0]; i <= upper[0]; ++i) {
                 for (int j = lower[1]; j <= upper[1]; ++j) {
+                    //const int num_data=1; //number of data stored per particle //redundant
                     amrex::Particle<NReal, NInt> p; //creates particle
-                    amrex::ParticleBase<amrex::Particle<NReal, NInt>> pb; //###
-                    p.id() = amrex::ParticleBase::NextID(); //defines unique id for every particle 
+                    amrex::ParticleBase<amrex::Particle<NReal, NInt>,NInt,NReal> pb; //###
+                    
+                    p.id() = amrex::ParticleContainer<NReal, NInt>::ParticleType::NextID();
+                    
+                    //p.id() = amrex::ParticleBase<amrex::Particle<NReal, NInt>,NInt,NReal>::NextID(); //defines unique id for every particle 
                     p.cpu() = amrex::ParallelDescriptor::MyProc(); //defines the mpi rank of a particle 
-
+                    
                     // Position (Mitte der Zelle)
                     p.pos(0) = (i + 0.5) / static_cast<double>(n_cell); //position in x direction
                     p.pos(1) = (j + 0.5) / static_cast<double>(n_cell); //position in y direction
 
                     // Attribut: Masse
                     p.rdata(0) = 1.0; //defines first attribute of the particle
-
-                    particles.InsertParticle(p); //inserts particle into the particles container
+                    //particles.addParticles(p);
+                    //particles.InsertParticle(p); //inserts particle into the particles container
+                    //amrex::ParticleContainer<NReal, NInt>
+                    //particles.AddParticlesAtLevel(p,0);
                 }
             }
+            
         }
-
+/*
         // 6. Partikel verteilen (MPI-kompatibel)
         particles.Redistribute(); //distributes the particles (containers) onto the different processes/ threads
 
