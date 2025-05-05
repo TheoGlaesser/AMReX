@@ -16,8 +16,14 @@ include ../Source/Make.package
 VPATH_LOCATIONS  += ../Source
 INCLUDE_LOCATIONS += ../Source
 
+include ../Source/particles/Make.package
+VPATH_LOCATIONS  += ../Source/particles
+INCLUDE_LOCATIONS += ../Source/particles
+
+
 include $(AMREX_HOME)/Src/Base/Make.package
 include $(AMREX_HOME)/Src/Particle/Make.package
+
 
 include $(AMREX_HOME)/Tools/GNUMake/Make.rules
 

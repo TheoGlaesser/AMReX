@@ -1,3 +1,3 @@
 #/bin/bash
-rm -rf grid* particle*
+rm -rf plt*
 rm -f main3d.gnu.MPI.ex

@@ -1,8 +1,8 @@
 #include <AMReX.H>
 #include <AMReX_MultiFab.H>
 #include <AMReX_PlotFileUtil.H>
-#include <AMReX_Particles.H>
-#include <AMReX_NeighborParticles.H>
+
+#include "particles/MPMParticleContainer.H"
 
 int main (int argc, char* argv[])
 {
@@ -61,28 +61,14 @@ int main (int argc, char* argv[])
 
 
     // Create Particles
-    amrex::ParticleContainer<number_of_particle_components, 0> particle_container(geometry, distribution_mapping, box_array);
-    auto& particle_tile = particle_container.GetParticles(0)[std::pair<int, int>(0, 0)];
-    for(int i = 0; i < number_of_particles; i++)
-    {
-      amrex::ParticleContainer<number_of_particle_components, 0>::ParticleType p;
-      p.id() = amrex::ParticleContainer<number_of_particle_components, 0>::ParticleType::NextID();
-      p.pos(0) = amrex::Random()*2.0-1.0;
-      p.pos(1) = amrex::Random()*2.0-1.0;
-      p.pos(2) = amrex::Random()*2.0-1.0;
-
-      p.rdata(0) = amrex::RandomNormal(0.0, 0.1);
-      p.rdata(1) = amrex::RandomNormal(0.0, 0.1);
-      p.rdata(2) = amrex::RandomNormal(0.0, 0.1);
-	
-      particle_tile.push_back(p);
-    }
-    particle_container.Redistribute();
+    MPMParticleContainer container(geometry, distribution_mapping, box_array);
+    container.InitParticles();
+    container.GridToParticle(multi_fab);
 
 
-    // Save Multifab to disk
+    // Save Stuff to disk
     amrex::WriteSingleLevelPlotfile(output_file_name, multi_fab, {"x_force", "y_force", "z_force"}, geometry, 0., 0);
-    particle_container.WriteAsciiFile(output_file_name_particle);
+    container.writeParticles(0);
   }
   amrex::Finalize();
   return 0;
