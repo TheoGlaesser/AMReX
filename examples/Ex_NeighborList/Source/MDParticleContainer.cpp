@@ -252,11 +252,10 @@ void MDParticleContainer::moveParticles(const amrex::Real& dt)
 void MDParticleContainer::writeParticles(const int n)
 {
     BL_PROFILE("MDParticleContainer::writeParticles");
-    const std::string& pltfile = amrex::Concatenate("particles", n, 5);
-     WriteAsciiFile(pltfile);
-
-    // Tests from Ingo. This is WIP
-    // WritePlotFile("plt", pltfile);
+    //const std::string& pltfile = amrex::Concatenate("particles", n, 5);
+    //WriteAsciiFile(pltfile);
+    const std::string& pltfile = amrex::Concatenate("plt", n, 5);
+    this->WritePlotFile(pltfile, "particles");
 
 
 }
