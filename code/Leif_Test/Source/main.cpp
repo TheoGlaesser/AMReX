@@ -11,8 +11,8 @@ int main (int argc, char* argv[])
     std::string output_file_name = "grid00000";
     std::string output_file_name_particle = "particles00000";
     int number_of_cells = 100;
-    int box_array_max_size = 10;
-    int number_of_particles = 1000*1000;
+    int box_array_max_size = 25;
+    int number_of_particles = std::pow(number_of_cells, 3) * 10;
 
 
     int const number_of_components = 3;

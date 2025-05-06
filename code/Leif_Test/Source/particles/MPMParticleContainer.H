@@ -46,7 +46,7 @@ public:
         { }
 
     void InitParticles (int number_of_particles);
-    void GridToParticle (const amrex::MultiFab &mf);
+    void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);
 };
