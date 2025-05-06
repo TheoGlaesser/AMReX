@@ -12,12 +12,12 @@ int main (int argc, char* argv[])
     std::string output_file_name_particle = "particles00000";
     int number_of_cells = 100;
     int box_array_max_size = 10;
-    int number_of_particles = 1000;
+    int number_of_particles = 1000*1000;
 
 
     int const number_of_components = 3;
     int const number_of_particle_components = 4;
-    int const number_of_ghost_cells = 0;
+    int const number_of_ghost_cells = 1;
 
 
     amrex::IntVect lower_domain_bounds(0, 0, 0);
@@ -48,26 +48,27 @@ int main (int argc, char* argv[])
       const amrex::Array4<amrex::Real>& mf_array = multi_fab.array(mfi);
 
       amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
-        amrex::Real x = i * cell_sizes[0] - 1.0;
-        amrex::Real y = j * cell_sizes[1] - 1.0;
-        amrex::Real z = k * cell_sizes[2] - 1.0;
-	amrex::Real sqrdst = x*x+y*y+z*z;
-
-	mf_array(i, j, k, 0) = 1.0 + std::exp(-sqrdst);
-	mf_array(i, j, k, 1) = x;
-	mf_array(i, j, k, 2) = y + z;
+      amrex::Real x = i * cell_sizes[0] - 1.0;
+      amrex::Real y = j * cell_sizes[1] - 1.0;
+      amrex::Real z = k * cell_sizes[2] - 1.0;
+	    amrex::Real sqrdst = x*x+y*y+z*z;
+          
+	    mf_array(i, j, k, 0) = 1.0 + std::exp(-sqrdst);
+	    mf_array(i, j, k, 1) = 0;//x;
+	    mf_array(i, j, k, 2) = y + z;
       });
     }
 
 
     // Create Particles
     MPMParticleContainer container(geometry, distribution_mapping, box_array);
-    container.InitParticles();
+    container.InitParticles(number_of_particles);
     container.GridToParticle(multi_fab);
+    container.ParticleToGrid(multi_fab);
 
 
     // Save Stuff to disk
-    amrex::WriteSingleLevelPlotfile(output_file_name, multi_fab, {"x_force", "y_force", "z_force"}, geometry, 0., 0);
+    amrex::WriteSingleLevelPlotfile(output_file_name, multi_fab, {"comp0", "comp1", "comp2"}, geometry, 0., 0);
     container.writeParticles(0);
   }
   amrex::Finalize();
