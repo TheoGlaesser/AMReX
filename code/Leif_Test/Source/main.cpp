@@ -10,9 +10,9 @@ int main (int argc, char* argv[])
   {
     std::string output_file_name = "grid00000";
     std::string output_file_name_particle = "particles00000";
-    int number_of_cells = 100;
-    int box_array_max_size = 25;
-    int number_of_particles = std::pow(number_of_cells, 3) * 10;
+    int number_of_cells = 20;
+    int box_array_max_size = 5;
+    int number_of_particles = std::pow(number_of_cells, 3) * 100;
 
 
     int const number_of_components = 3;
@@ -36,7 +36,8 @@ int main (int argc, char* argv[])
 
     
     amrex::RealBox real_box({-1, -1, -1}, {1, 1, 1});
-    amrex::Geometry geometry(domain, &real_box);
+    amrex::Array<int,3> is_periodic{1, 1, 1};
+    amrex::Geometry geometry(domain, &real_box, amrex::CoordSys::cartesian, is_periodic.data());
 
 	
     amrex::GpuArray<amrex::Real, 3> cell_sizes = geometry.CellSizeArray();

@@ -125,8 +125,7 @@ void
 MPMParticleContainer::
 GridToParticle (amrex::MultiFab &mf) {
     const Geometry& gm = m_gdb->Geom(0); // Get Geometry
-    mf.SumBoundary(gm.periodicity());
-    mf.OverrideSync(gm.periodicity());
+    mf.FillBoundary(gm.periodicity());
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> inv_cell_sizes = gm.InvCellSizeArray();
 

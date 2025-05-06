@@ -104,8 +104,26 @@ smaller grid cells with mesh visualized (x-coordniate)
 
 first visualization of particles from our own code
 
+![](images/ParticleAndStreamline.png)
+Kein echtes ergebnis, nur random Daten die Schön visualisiert sind.
+Damit können wir aber in zukunft unsere echten ergebnisse visualisieren.
+
+
+### Particle to Grid / Grid to Particle:
+
+![](images/ScanLinesPartikel.png)
+![](images/MitScanLines.png)
+![](images/ScanLinesFixed.png)
+
+Wir haben die Linien gefixed, indem wir Ghost zellen hinzugefügt haben
+und dann die Randbedingungen auf periodisch gestellt haben,
+damit unser code wenn er index i+1 in den Boxen aufruft nicht daten aus dem "Nichts"
+lädt. Das ist nur eine Temporäre lösung und muss noch richtig behandelt werden.
+Da wir aber keine ahnung haben was Amrex im Hitergrund macht ist das ganze echt schwer
+zu diagnostizieren..
+
+Das ergebnis der Frage könnte in der These beantwortet werden:
 Explain DataStructures and Code structure ?
-
-### Particle to Grid:
-
-visualization looks similar until now. but works
+(Doofe frage weil Amrex Spezifisch?)
+(Aber wenn wir code erklären damit ander ihn benutzen können maybe okay,
+für die leute die unsere Ausarbeitung lesen)
