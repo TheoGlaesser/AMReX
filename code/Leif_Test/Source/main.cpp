@@ -9,15 +9,19 @@ int main (int argc, char* argv[])
   amrex::Initialize(argc,argv);
   {
     std::string output_file_name = "grid00000";
-    std::string output_file_name_particle = "particles00000";
     int number_of_cells = 20;
     int box_array_max_size = 5;
-    int number_of_particles = std::pow(number_of_cells, 3) * 100;
-
+    int number_of_particles = 10;
 
     int const number_of_components = 3;
     int const number_of_particle_components = 4;
     int const number_of_ghost_cells = 1;
+
+    amrex::ParmParse pp;
+    pp.get("number_of_cells", number_of_cells);
+    pp.get("box_array_max_size", box_array_max_size);
+    pp.get("number_of_particles", number_of_particles);
+    pp.query("output_file_name", output_file_name);
 
 
     amrex::IntVect lower_domain_bounds(0, 0, 0);
@@ -69,7 +73,7 @@ int main (int argc, char* argv[])
 
 
     // Save Stuff to disk
-    amrex::WriteSingleLevelPlotfile(output_file_name, multi_fab, {"comp0", "comp1", "comp2"}, geometry, 0., 0);
+    amrex::WriteSingleLevelPlotfile("grid00000", multi_fab, {"comp0", "comp1", "comp2"}, geometry, 0., 0);
     container.writeParticles(0);
   }
   amrex::Finalize();
