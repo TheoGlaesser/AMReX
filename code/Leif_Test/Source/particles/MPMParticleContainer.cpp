@@ -168,7 +168,7 @@ ParticleToGrid (amrex::MultiFab &mf) {
               mf_array, domain_coords_low, cell_sizes, linear_hat_function_3D);
         });
     }
-    mf.SumBoundary(gm.periodicity());
+    mf.SumBoundary(1, 1, gm.periodicity());
 }
 
 void MPMParticleContainer::writeParticles(const int n)                                                                                         
