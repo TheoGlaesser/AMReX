@@ -1,15 +1,20 @@
 #include "particles/MPMParticleContainer.H"
+#include "HatFunction.h"
 
 #include <iomanip>
 
 using namespace amrex;
+//using HatFunction = std::function<amrex::Real(const amrex::Real&, const amrex::Real&, const amrex::Real&)>;
+typedef amrex::Real (* HatFunction)(const amrex::Real&, const amrex::Real&, const amrex::Real&);
 
 template <typename P>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-void interpolate_grid_to_particle (P const& p, amrex::Real& particle_data,
-                      amrex::Array4<amrex::Real const> const& mf_array,
-                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low,
-                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& inv_cell_sizes)
+void interpolate_grid_to_particle (P const& p, 
+                      amrex::Real& particle_data, 
+                      amrex::Array4<amrex::Real const> const& mf_array,    
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low, 
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM>const& inv_cell_sizes,
+                      HatFunction hat_function)
 {
     amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
     amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
@@ -25,10 +30,10 @@ void interpolate_grid_to_particle (P const& p, amrex::Real& particle_data,
     amrex::Real wx_lo = amrex::Real(1.0) - wx_hi;
     amrex::Real wy_lo = amrex::Real(1.0) - wy_hi;
 
-    particle_data = wx_lo*wy_lo*mf_array(i,   j  ,k,0) +
-                    wx_lo*wy_hi*mf_array(i,   j+1,k,0) +
-                    wx_hi*wy_lo*mf_array(i+1, j  ,k,0) +
-                    wx_hi*wy_hi*mf_array(i+1, j+1,k,0);
+    particle_data = hat_function(wx_lo,wy_lo,1)*mf_array(i,   j  ,k,0) +
+                    hat_function(wx_lo,wy_hi,1)*mf_array(i,   j+1,k,0) +
+                    hat_function(wx_hi,wy_lo,1)*mf_array(i+1, j  ,k,0) +
+                    hat_function(wx_hi,wy_hi,1)*mf_array(i+1, j+1,k,0);
 }
 
 template <typename P>
@@ -36,7 +41,8 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
                       amrex::Array4<amrex::Real> const& mf_array,
                       amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low,
-                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& inv_cell_sizes)
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& inv_cell_sizes,
+                      HatFunction hat_function)
 {
     amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
     amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
@@ -55,14 +61,14 @@ void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
     amrex::Real wz_lo = amrex::Real(1.0) - wz_hi;
 
     amrex::Real w[8] = {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0}; 
-    w[0] = wx_lo * wy_lo * wz_lo;   // Index i,k,j = low, Index i+1,k+1,j+1 = high
-    w[1] = wx_hi * wy_lo * wz_lo;
-    w[2] = wx_lo * wy_hi * wz_lo;
-    w[3] = wx_hi * wy_hi * wz_lo;
-    w[4] = wx_lo * wy_lo * wz_hi;
-    w[5] = wx_hi * wy_lo * wz_hi;
-    w[6] = wx_lo * wy_hi * wz_hi;
-    w[7] = wx_hi * wy_hi * wz_hi;
+    w[0] = hat_function(wx_lo, wy_lo, wz_lo);   // Index i,k,j = low, Index i+1,k+1,j+1 = high
+    w[1] = hat_function(wx_hi, wy_lo, wz_lo);
+    w[2] = hat_function(wx_lo, wy_hi, wz_lo);
+    w[3] = hat_function(wx_hi, wy_hi, wz_lo);
+    w[4] = hat_function(wx_lo, wy_lo, wz_hi);
+    w[5] = hat_function(wx_hi, wy_lo, wz_hi);
+    w[6] = hat_function(wx_lo, wy_hi, wz_hi);
+    w[7] = hat_function(wx_hi, wy_hi, wz_hi);
 
     mf_array(i, j, k, 1) += w[0] * particle_data;      //      1 ----- 3   Cell corners at k= k
     mf_array(i+1, j, k, 1) += w[1] * particle_data;    //      |\      |\ 
@@ -127,8 +133,8 @@ GridToParticle (const amrex::MultiFab &mf) {
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array[i],
-                                        mf_array, domain_coords_low, inv_cell_sizes);
-                                });
+                                        mf_array, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+        });
     }
 }
 
@@ -150,9 +156,9 @@ ParticleToGrid (amrex::MultiFab &mf) {
         const auto& mf_array = mf[pti].array();
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
-                                    interpolate_particle_to_grid(p_ptr[i], particle_data_array[i],
-                                        mf_array, domain_coords_low, cell_sizes);
-                                });
+              interpolate_particle_to_grid(p_ptr[i], particle_data_array[i],
+              mf_array, domain_coords_low, cell_sizes, linear_hat_function_3D);
+        });
     }
     // mf.SumBoundary(gm.periodicity());
 }
