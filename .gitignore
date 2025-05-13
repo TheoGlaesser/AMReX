@@ -21,5 +21,6 @@ core*
 *.vtp
 plt
 tmp*
+plt*
 
 
