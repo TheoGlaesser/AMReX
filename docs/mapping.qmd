@@ -31,7 +31,7 @@ The output is as shown in the image below.
 
 ### Regarding the node based grid
 
-![](/docs/images/mapping.png)
+![](/docs/images/mapping.jpg)
 
 
 ### Tasks
