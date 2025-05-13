@@ -1,0 +1,52 @@
+#include <AMReX_MultiFab.H>
+#include <AMReX_MultiFabUtil.H>
+#include <AMReX_ParticleContainer.H>
+
+struct PIdx
+{
+    enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
+          m = 0,
+          vx, vy, vz,
+          nattribs
+    };
+};
+
+class MPMParIter
+    : public amrex::ParIter<0, 0, PIdx::nattribs>
+{
+public:
+    using amrex::ParIter<0, 0, PIdx::nattribs>::ParIter;
+    using RealVector = amrex::ParIter<0, 0, PIdx::nattribs>::ContainerType::RealVector;
+
+    const std::array<RealVector, PIdx::nattribs>& GetAttribs () const {
+        return GetStructOfArrays().GetRealData();
+    }
+
+    std::array<RealVector, PIdx::nattribs>& GetAttribs () {
+        return GetStructOfArrays().GetRealData();
+    }
+
+    const RealVector& GetAttribs (int comp) const {
+        return GetStructOfArrays().GetRealData(comp);
+    }
+
+    RealVector& GetAttribs (int comp) {
+        return GetStructOfArrays().GetRealData(comp);
+    }
+};
+
+class MPMParticleContainer
+    : public amrex::ParticleContainer<0, 0, PIdx::nattribs>
+{
+public:
+    MPMParticleContainer (const amrex::Geometry                      & geom,
+                                    const amrex::DistributionMapping & dmap,
+                                    const amrex::BoxArray            & ba)
+        : amrex::ParticleContainer<0, 0, PIdx::nattribs> (geom, dmap, ba)
+        { }
+
+    void InitParticles (int number_of_particles);
+    void GridToParticle (amrex::MultiFab &mf);
+    void ParticleToGrid(amrex::MultiFab &mf);
+    void writeParticles(const int n);
+};

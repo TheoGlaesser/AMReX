@@ -1,0 +1,251 @@
+#include "particles/MPMParticleContainer.H"
+#include "HatFunction.h"
+
+#include <iomanip>
+
+using namespace amrex;
+//using HatFunction = std::function<amrex::Real(const amrex::Real&, const amrex::Real&, const amrex::Real&)>;
+typedef amrex::Real (* HatFunction)(const amrex::Real&, const amrex::Real&, const amrex::Real&);
+
+template <typename P>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+void interpolate_grid_to_particle (P const& p, 
+                      amrex::Real& particle_data, 
+                      amrex::Array4<amrex::Real const> const& mf_array,
+                      int comp,
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low, 
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM>const& inv_cell_sizes,
+                      HatFunction hat_function)
+{
+    amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
+    amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
+    amrex::Real lz = (p.pos(2) - domain_coords_low[2]) * inv_cell_sizes[2];
+
+    int i = static_cast<int>(amrex::Math::floor(lx));
+    int j = static_cast<int>(amrex::Math::floor(ly));
+    int k = static_cast<int>(amrex::Math::floor(lz));
+
+    amrex::Real wx_hi = lx - i;
+    amrex::Real wy_hi = ly - j;
+    amrex::Real wz_hi = lz - k;
+
+    amrex::Real wx_lo = amrex::Real(1.0) - wx_hi;
+    amrex::Real wy_lo = amrex::Real(1.0) - wy_hi;
+    amrex::Real wz_lo = amrex::Real(1.0) - wz_hi;
+
+    particle_data = hat_function(wx_lo,wy_lo,wz_lo)*mf_array(i,   j  ,k,comp) +
+                    hat_function(wx_lo,wy_hi,wz_lo)*mf_array(i,   j+1,k,comp) +
+                    hat_function(wx_hi,wy_lo,wz_lo)*mf_array(i+1, j  ,k,comp) +
+                    hat_function(wx_hi,wy_hi,wz_lo)*mf_array(i+1, j+1,k,comp) +
+
+                    hat_function(wx_lo,wy_lo,wz_hi)*mf_array(i,   j  ,k+1, comp) +
+                    hat_function(wx_lo,wy_hi,wz_hi)*mf_array(i,   j+1,k+1, comp) +
+                    hat_function(wx_hi,wy_lo,wz_hi)*mf_array(i+1, j  ,k+1, comp) +
+                    hat_function(wx_hi,wy_hi,wz_hi)*mf_array(i+1, j+1,k+1, comp);
+}
+
+template <typename P>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
+                      amrex::Array4<amrex::Real> const& mf_array,
+                      int comp,
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low,
+                      amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& inv_cell_sizes,
+                      HatFunction hat_function)
+{
+    amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
+    amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
+    amrex::Real lz = (p.pos(2) - domain_coords_low[2]) * inv_cell_sizes[2];
+
+    int i = static_cast<int>(amrex::Math::floor(lx));
+    int j = static_cast<int>(amrex::Math::floor(ly));
+    int k = static_cast<int>(amrex::Math::floor(lz));
+
+    //amrex::Real wx_hi = lx - i;
+    //amrex::Real wy_hi = ly - j;
+    //amrex::Real wz_hi = lz - k;
+
+    //amrex::Real wx_lo = amrex::Real(1.0) - wx_hi;
+    //amrex::Real wy_lo = amrex::Real(1.0) - wy_hi;
+    //amrex::Real wz_lo = amrex::Real(1.0) - wz_hi;
+
+    //amrex::Real w[8] = {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0}; 
+    //w[0] = hat_function(wx_lo, wy_lo, wz_lo);   // Index i,k,j = low, Index i+1,k+1,j+1 = high
+    //w[1] = hat_function(wx_hi, wy_lo, wz_lo);
+    //w[2] = hat_function(wx_lo, wy_hi, wz_lo);
+    //w[3] = hat_function(wx_hi, wy_hi, wz_lo);
+    //w[4] = hat_function(wx_lo, wy_lo, wz_hi);
+    //w[5] = hat_function(wx_hi, wy_lo, wz_hi);
+    //w[6] = hat_function(wx_lo, wy_hi, wz_hi);
+    //w[7] = hat_function(wx_hi, wy_hi, wz_hi);
+
+    //mf_array(i, j, k, comp) += w[0] * particle_data;      //      1 ----- 3   Cell corners at k= k
+    //mf_array(i+1, j, k, comp) += w[1] * particle_data;    //      |\      |\ 
+    //mf_array(i, j+1, k, comp) += w[2] * particle_data;    //      | \     | \ 
+    //mf_array(i+1, j+1, k, comp) += w[3] * particle_data;  //      2 -\--- 4  \ 
+    //                                                     //     \  \    \  \ 
+    //mf_array(i, j, k+1, comp) += w[4] * particle_data;      //      \  5 ---\- 7   Cell corners k = k+1
+    //mf_array(i+1, j, k+1, comp) += w[5] * particle_data;    //       \ |     \ |
+    //mf_array(i, j+1, k+1, comp) += w[6] * particle_data;    //        \|      \|
+    //mf_array(i+1, j+1, k+1, comp) += w[7] * particle_data;  //         6 ----- 8
+
+    mf_array(i, j, k, comp) += 1.;
+    mf_array(i+1, j, k, comp) += 2.;
+    mf_array(i, j+1, k, comp) += 3.;
+    mf_array(i+1, j+1, k, comp) += 4.;
+    mf_array(i, j, k+1, comp) += 5.;
+    mf_array(i+1, j, k+1, comp) += 6.;
+    mf_array(i, j+1, k+1, comp) += 7.;
+    mf_array(i+1, j+1, k+1, comp) += 8.;
+}
+
+void MPMParticleContainer::InitParticles (int number_of_particles) {
+
+    if ( ParallelDescriptor::MyProc() == ParallelDescriptor::IOProcessorNumber() ) {
+
+        ParticleType p;
+
+        p.id()   = ParticleType::NextID();
+        p.cpu()  = ParallelDescriptor::MyProc();
+
+        p.pos(0) = 0.1;
+        p.pos(1) = 0.1;
+        p.pos(2) = 0.1;
+
+        std::array<ParticleReal,PIdx::nattribs> attribs;
+        attribs[PIdx::m]  = 1.;
+        attribs[PIdx::vx] = 0.;
+        attribs[PIdx::vy] = 1.;
+        attribs[PIdx::vz] = -1.;
+
+        // Add to level 0, grid 0, and tile 0
+        // Redistribute() will move it to the proper place.
+        std::pair<int,int> key {0,0};
+        ParticleTileType& particle_tile = GetParticles(0)[key];
+
+        particle_tile.push_back(p);
+        particle_tile.push_back_real(attribs);
+
+        p.pos(0) = -0.1;
+        p.pos(1) = -0.1;
+        p.pos(2) = 0.1;
+
+        attribs[PIdx::m]  = 1.;
+        attribs[PIdx::vx] = 0.;
+        attribs[PIdx::vy] = 1.;
+        attribs[PIdx::vz] = -1.;
+
+        particle_tile.push_back(p);
+        particle_tile.push_back_real(attribs);
+
+        for(int i = 0; i < number_of_particles; i++) {
+            ParticleType p;
+
+            p.id()   = ParticleType::NextID();
+            p.cpu()  = ParallelDescriptor::MyProc();
+
+            p.pos(0) = (Random()  - 0.5) * 2;
+            p.pos(1) =  (Random()  - 0.5) * 2;
+            p.pos(2) = (Random() - 0.5) * 2;
+
+            std::array<ParticleReal,PIdx::nattribs> attribs;
+            attribs[PIdx::m]  = 1;
+            attribs[PIdx::vx] = RandomNormal(0.0, 0.25);
+            attribs[PIdx::vy] = RandomNormal(0.0, 0.25);
+            attribs[PIdx::vz] = RandomNormal(0.0, 0.25);
+
+            // Add to level 0, grid 0, and tile 0
+            // Redistribute() will move it to the proper place.
+            std::pair<int,int> key {0,0};
+            ParticleTileType& particle_tile = GetParticles(0)[key];
+
+            particle_tile.push_back(p);
+            particle_tile.push_back_real(attribs);
+        }
+    }
+
+    Redistribute();
+}
+
+void
+MPMParticleContainer::
+GridToParticle (amrex::MultiFab &mf) {
+    const Geometry& gm = m_gdb->Geom(0); // Get Geometry
+    mf.FillBoundary(gm.periodicity());
+    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
+    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> inv_cell_sizes = gm.InvCellSizeArray();
+
+    for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
+        auto& particles = pti.GetArrayOfStructs();
+        auto p_ptr = particles().data();
+        const Long np  = pti.numParticles();
+
+        auto& attribs = pti.GetAttribs();
+        auto particle_mass_array = attribs[PIdx::m].data();
+        auto particle_vx_array = attribs[PIdx::vx].data();
+        auto particle_vy_array = attribs[PIdx::vy].data();
+        auto particle_vz_array = attribs[PIdx::vz].data();
+
+        const auto& mf_array = mf[pti].array();
+
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+                                    interpolate_grid_to_particle(p_ptr[i], particle_vx_array[i],
+                                        mf_array, 1, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+        });
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+                                    interpolate_grid_to_particle(p_ptr[i], particle_vy_array[i],
+                                        mf_array, 2, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+        });
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+                                    interpolate_grid_to_particle(p_ptr[i], particle_vz_array[i],
+                                        mf_array, 3, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+        });
+    }
+}
+
+void
+MPMParticleContainer::
+ParticleToGrid (amrex::MultiFab &mf) {
+    const Geometry& gm = m_gdb->Geom(0); // Get Geometry
+    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
+    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = gm.InvCellSizeArray();
+
+    for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
+        auto& particles = pti.GetArrayOfStructs();
+        auto p_ptr = particles().data();
+        const Long np  = pti.numParticles();
+
+        auto& attribs = pti.GetAttribs();
+        auto particle_mass_array = attribs[PIdx::m].data();
+        auto particle_vx_array = attribs[PIdx::vx].data();
+        auto particle_vy_array = attribs[PIdx::vy].data();
+        auto particle_vz_array = attribs[PIdx::vz].data();
+
+        const auto& mf_array = mf[pti].array();
+
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+              interpolate_particle_to_grid(p_ptr[i], particle_mass_array[i],
+              mf_array, 0, domain_coords_low, cell_sizes, linear_hat_function_3D);
+        });
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+              interpolate_particle_to_grid(p_ptr[i], particle_vx_array[i],
+              mf_array, 1, domain_coords_low, cell_sizes, linear_hat_function_3D);
+        });
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+              interpolate_particle_to_grid(p_ptr[i], particle_vy_array[i],
+              mf_array, 2, domain_coords_low, cell_sizes, linear_hat_function_3D);
+        });
+        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+              interpolate_particle_to_grid(p_ptr[i], particle_vz_array[i],
+              mf_array, 3, domain_coords_low, cell_sizes, linear_hat_function_3D);
+        });
+    }
+    //mf.SumBoundary(1, 1, gm.periodicity());
+}
+
+void MPMParticleContainer::writeParticles(const int n)                                                                                         
+{                                                                                                                                             
+    BL_PROFILE("MPMParticleContainer::writeParticles");
+    const std::string& pltfile = amrex::Concatenate("plt", n, 5);                                                                             
+    this->WritePlotFile(pltfile, "particles");                                                                                                
+}
