@@ -1,0 +1,44 @@
+# Mapping
+
+## Particle to Grid
+
+Check out `examples/Ex_P2G_map`.
+
+I made these main changes:
+
+* created a true particle grid (note cell centered) by using
+ 
+```
+    box_array.convert(amrex::IntVect::TheNodeVector());
+```
+
+in `main.cpp`,
+
+* changed the interpolation to use velocity and mass fields
+* the output, such that `grid00000` is now in `grid/plt00000` to allow it to be opened in Paraview
+
+
+* 2 cells
+* 2 particles
+  * places the particles at (-0.1, -0.1, 0.1) and (0.1, 0.1, 0.1)
+  
+* I disabled periodic boundary conditions for debugging purposes
+* the interpolation adds +1, +2, +3, +4, +5, +6, +7 or +8 to the nodal value for debugging.
+
+The output is as shown in the image below.
+
+![](/docs/images/particle_to_grid.png)
+
+### Regarding the node based grid
+
+![](/docs/images/mapping.png)
+
+
+### Tasks
+
+Please see if you understand what goes on in this node-centered view. E.g. understand
+
+* Why are the top left and bottom right cells empty?
+* Can you explain the values of each cell?
+* Why are the particles not in the middle?
+

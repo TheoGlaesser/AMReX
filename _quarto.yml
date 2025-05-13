@@ -41,6 +41,7 @@ website:
       title: "Documentation"
       contents:
         - docs/00_tutorial.ipynb
+        - docs/mapping.qmd
     - id: wiki
       title: "Wiki"
       contents:
