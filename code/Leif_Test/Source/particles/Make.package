@@ -1,1 +1,3 @@
 CEXE_sources += MPMParticleContainer.cpp
+
+CEXE_headers +=  MPMParticleContainer.H SpawnParticles.h HatFunction.h

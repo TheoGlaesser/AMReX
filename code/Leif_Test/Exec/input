@@ -1,3 +1,5 @@
+problem_name = ex_center
 number_of_cells = 100
 box_array_max_size = 20
-number_of_particles = number_of_cells*number_of_cells*number_of_cells * 100
+number_of_particles = 10
+is_periodic = 0 0 0

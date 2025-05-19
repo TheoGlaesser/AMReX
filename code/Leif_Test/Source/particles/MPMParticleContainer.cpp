@@ -78,18 +78,17 @@ void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
     w[7] = hat_function(wx_hi, wy_hi, wz_hi);
 
     mf_array(i, j, k, 1) += w[0] * particle_data;      //      1 ----- 3   Cell corners at k= k
-    mf_array(i+1, j, k, 1) += w[1] * particle_data;    //      |\      |\ 
-    mf_array(i, j+1, k, 1) += w[2] * particle_data;    //      | \     | \ 
-    mf_array(i+1, j+1, k, 1) += w[3] * particle_data;  //      2 -\--- 4  \ 
-                                                         //     \  \    \  \ 
+    mf_array(i+1, j, k, 1) += w[1] * particle_data;    //      |\      |\ /
+    mf_array(i, j+1, k, 1) += w[2] * particle_data;    //      | \     | \ /
+    mf_array(i+1, j+1, k, 1) += w[3] * particle_data;  //      2 -\--- 4  \ /
+                                                         //     \  \    \  \ /
     mf_array(i, j, k+1, 1) += w[4] * particle_data;      //      \  5 ---\- 7   Cell corners k = k+1
     mf_array(i+1, j, k+1, 1) += w[5] * particle_data;    //       \ |     \ |
     mf_array(i, j+1, k+1, 1) += w[6] * particle_data;    //        \|      \|
-    mf_array(i+1, j+1, k+1, 1) += w[7] * particle_data;  //         6 ----- 8
+    mf_array(i+1, j+1, k+1, 1) += w[7] * particle_data;  //         6 ----- 8 
 }
 
-void MPMParticleContainer::InitParticles (int number_of_particles) {
-
+void MPMParticleContainer::SpawnParticlesRandom (int number_of_particles) {
     if ( ParallelDescriptor::MyProc() == ParallelDescriptor::IOProcessorNumber() ) {
 
         for(int i = 0; i < number_of_particles; i++) {
@@ -101,6 +100,40 @@ void MPMParticleContainer::InitParticles (int number_of_particles) {
             p.pos(0) = (Random()  - 0.5) * 2;
             p.pos(1) =  (Random()  - 0.5) * 2;
             p.pos(2) = (Random() - 0.5) * 2;
+
+            std::array<ParticleReal,PIdx::nattribs> attribs;
+            attribs[PIdx::m]  = 1;
+            attribs[PIdx::vx] = RandomNormal(0.0, 0.25);
+            attribs[PIdx::vy] = RandomNormal(0.0, 0.25);
+            attribs[PIdx::vz] = RandomNormal(0.0, 0.25);
+
+            // Add to level 0, grid 0, and tile 0
+            // Redistribute() will move it to the proper place.
+            std::pair<int,int> key {0,0};
+            ParticleTileType& particle_tile = GetParticles(0)[key];
+
+            particle_tile.push_back(p);
+            particle_tile.push_back_real(attribs);
+        }
+    }
+
+    Redistribute();
+}
+
+
+void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<amrex::Real,3>>& custom_positions) {
+
+    if ( ParallelDescriptor::MyProc() == ParallelDescriptor::IOProcessorNumber() ) {
+
+        for(int i = 0; i < custom_positions.size(); i++) {
+            ParticleType p;
+
+            p.id()   = ParticleType::NextID();
+            p.cpu()  = ParallelDescriptor::MyProc();
+
+            p.pos(0) = custom_positions[i][0];
+            p.pos(1) = custom_positions[i][1];
+            p.pos(2) = custom_positions[i][2];
 
             std::array<ParticleReal,PIdx::nattribs> attribs;
             attribs[PIdx::m]  = 1;

@@ -1,6 +1,7 @@
 #include <AMReX_MultiFab.H>
 #include <AMReX_MultiFabUtil.H>
 #include <AMReX_ParticleContainer.H>
+#include <vector>
 
 struct PIdx
 {
@@ -45,7 +46,8 @@ public:
         : amrex::ParticleContainer<0, 0, PIdx::nattribs> (geom, dmap, ba)
         { }
 
-    void InitParticles (int number_of_particles);
+    void SpawnParticlesCustom (const std::vector<std::array<amrex::Real,3>>& custom_positions);
+    void SpawnParticlesRandom (int number_of_particles);
     void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);
