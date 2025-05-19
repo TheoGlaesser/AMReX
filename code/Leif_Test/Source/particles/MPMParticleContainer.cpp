@@ -77,15 +77,15 @@ void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
     w[6] = hat_function(wx_lo, wy_hi, wz_hi);
     w[7] = hat_function(wx_hi, wy_hi, wz_hi);
 
-    mf_array(i, j, k, 1) += w[0] * particle_data;      //      1 ----- 3   Cell corners at k= k
-    mf_array(i+1, j, k, 1) += w[1] * particle_data;    //      |\      |\ /
-    mf_array(i, j+1, k, 1) += w[2] * particle_data;    //      | \     | \ /
-    mf_array(i+1, j+1, k, 1) += w[3] * particle_data;  //      2 -\--- 4  \ /
+    mf_array(i, j, k, 0) += w[0] * particle_data;      //      1 ----- 3   Cell corners at k= k
+    mf_array(i+1, j, k, 0) += w[1] * particle_data;    //      |\      |\ /
+    mf_array(i, j+1, k, 0) += w[2] * particle_data;    //      | \     | \ /
+    mf_array(i+1, j+1, k, 0) += w[3] * particle_data;  //      2 -\--- 4  \ /
                                                          //     \  \    \  \ /
-    mf_array(i, j, k+1, 1) += w[4] * particle_data;      //      \  5 ---\- 7   Cell corners k = k+1
-    mf_array(i+1, j, k+1, 1) += w[5] * particle_data;    //       \ |     \ |
-    mf_array(i, j+1, k+1, 1) += w[6] * particle_data;    //        \|      \|
-    mf_array(i+1, j+1, k+1, 1) += w[7] * particle_data;  //         6 ----- 8 
+    mf_array(i, j, k+1, 0) += w[4] * particle_data;      //      \  5 ---\- 7   Cell corners k = k+1
+    mf_array(i+1, j, k+1, 0) += w[5] * particle_data;    //       \ |     \ |
+    mf_array(i, j+1, k+1, 0) += w[6] * particle_data;    //        \|      \|
+    mf_array(i+1, j+1, k+1, 0) += w[7] * particle_data;  //         6 ----- 8 
 }
 
 void MPMParticleContainer::SpawnParticlesRandom (int number_of_particles) {
@@ -210,3 +210,24 @@ void MPMParticleContainer::writeParticles(const int n)
     const std::string& pltfile = amrex::Concatenate("plt", n, 5);                                                                             
     this->WritePlotFile(pltfile, "particles");                                                                                                
 }
+
+
+void MPMParticleContainer::moveParticles(amrex::Real dt)  
+{
+  for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
+    auto& particles = pti.GetArrayOfStructs();
+    auto p_ptr = particles().data();
+    const Long np  = pti.numParticles();
+
+    auto& attribs = pti.GetAttribs();
+    auto particle_vx_array = attribs[PIdx::vx].data();
+    auto particle_vy_array = attribs[PIdx::vy].data();
+    auto particle_vz_array = attribs[PIdx::vz].data();
+
+    amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+          p_ptr[i].pos(0) += (particle_vx_array[i] * dt);
+          p_ptr[i].pos(1) += (particle_vy_array[i] * dt);
+          p_ptr[i].pos(2) += (particle_vz_array[i] * dt);
+    });
+  }
+}  

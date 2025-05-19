@@ -51,4 +51,5 @@ public:
     void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);
+    void moveParticles(amrex::Real dt);
 };
