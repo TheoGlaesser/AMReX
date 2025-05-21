@@ -6,10 +6,23 @@
 struct PIdx
 {
     enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
-          m = 0,
-          vx, vy, vz,
-          nattribs
+        m = 0,
+        Px, Py, Pz,
+        vx, vy, vz,
+        fx, fy, fz,
+        nattribs
     };
+};
+
+struct GIdx
+{
+  enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
+    m = 0,
+    Px, Py, Pz,
+    vx, vy, vz,
+    fx, fy, fz,
+    nattribs
+  };
 };
 
 class MPMParIter
@@ -51,5 +64,6 @@ public:
     void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);
-    void moveParticles(amrex::Real dt);
+    void updateParticles(amrex::Real dt, amrex::Geometry& gm);
+    void CalculateOnParticles();
 };

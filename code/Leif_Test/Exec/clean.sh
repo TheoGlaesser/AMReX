@@ -1,4 +1,3 @@
 #/bin/bash
-rm -rf plt*
-rm -rf grid*
+rm -rf plots
 rm -f main3d.gnu.MPI.ex

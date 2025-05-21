@@ -1,5 +1,3 @@
-#include <AMReX.H>
-#include <AMReX_MultiFab.H>
 #include <AMReX_PlotFileUtil.H>
 
 #include "particles/MPMParticleContainer.H"
@@ -25,34 +23,38 @@ int main (int argc, char* argv[])
 
     // Create Particles
     MPMParticleContainer container(geometry, distribution_mapping, box_array);
-    // container.SpawnParticlesRandom(number_of_particles);
-    //container.SpawnParticlesCustom(number_of_particles); //needs a vector of arrays
-    container.SpawnParticlesCustom(application.getStartingPositions());
+    // container.SpawnParticlesCustom(application.getStartingPositions());
+    container.SpawnParticlesRandom(1000);
 
-    double time = 0.0;
-    double step = 0;
-    while(step < TIME::max_step && time < TIME::stop_time) 
+    // Save Starting Position
+    amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
+    amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", 0, 5), multi_fab, labels, geometry, 0., 0);
+    container.writeParticles(0);
+
+
+    amrex::Real time = 0.0;
+    amrex::Real step = 0;
+    while(step < application.max_step && time < application.stop_time)
     {
 
        amrex::Print() << "Step: " << step
                       << ", Time: " << time
-                      << ", dt: " << TIME::dt << "\n";
+                      << ", dt: " << application.dt << "\n";
 
-      container.GridToParticle(multi_fab);
+      container.CalculateOnParticles();
+      application.ClearGrid(multi_fab);
       container.ParticleToGrid(multi_fab);
-      container.moveParticles(TIME::dt);
+      application.CalculateOnGrid(multi_fab, geometry);
+      container.GridToParticle(multi_fab);
+      container.updateParticles(application.dt, geometry);
 
-      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plt", step, 5), multi_fab, {"comp0", "comp1", "comp2"}, geometry, 0., 0);
-      container.writeParticles(step);
+      amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
+      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), multi_fab, labels, geometry, step+1, step+1);
+      container.writeParticles(step+1);
 
       time += TIME::dt;
       step++;
     }
-
-
-    // Save Stuff to disk
-    //amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plt", 0, 5), multi_fab, {"comp0", "comp1", "comp2"}, geometry, 0., 0);
-    //container.writeParticles(0);
   }
   amrex::Finalize();
   return 0;
