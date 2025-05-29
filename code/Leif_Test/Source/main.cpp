@@ -3,7 +3,6 @@
 #include "particles/MPMParticleContainer.H"
 #include "particles/SpawnParticles.h"
 #include "Application.h"
-#include "Time.h"
 
 int main (int argc, char* argv[])
 {
@@ -23,8 +22,7 @@ int main (int argc, char* argv[])
 
     // Create Particles
     MPMParticleContainer container(geometry, distribution_mapping, box_array);
-    // container.SpawnParticlesCustom(application.getStartingPositions());
-    container.SpawnParticlesRandom(1000);
+    container.SpawnParticlesCustom(application.getStartingPositions());
 
     // Save Starting Position
     amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
@@ -52,7 +50,7 @@ int main (int argc, char* argv[])
       amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), multi_fab, labels, geometry, step+1, step+1);
       container.writeParticles(step+1);
 
-      time += TIME::dt;
+      time += application.dt;
       step++;
     }
   }

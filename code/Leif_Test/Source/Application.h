@@ -132,6 +132,15 @@ void Application::loadProblem()
     amrex::RealBox domain({-0.5, -0.5, -0.5}, {0.5, 0.5, 0.5});
     starting_positions = ParticleListGrid(domain, {number_of_particles, number_of_particles, number_of_particles});
   }
+  else if (problem_name == "ex_dambreak")
+  {
+    pp.get("number_of_cells", number_of_cells);
+    pp.get("box_array_max_size", box_array_max_size);
+    pp.get("number_of_particles", number_of_particles);
+    pp.get("is_periodic", is_periodic);
+    amrex::RealBox domain({-1.0, -1.0, -1.0}, {-0.5, 1.0, 0.5});
+    starting_positions = ParticleListGrid(domain, {static_cast<int>(std::ceil(number_of_particles * 0.25)), number_of_particles, number_of_particles});
+  }
 }
 
 
@@ -161,31 +170,97 @@ void Application::CalculateOnGrid(amrex::MultiFab &mf, amrex::Geometry& gm)
     const amrex::Array4<amrex::Real>& mf_array = mf.array(mfi);
 
     amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
+
+      amrex::Real vx = mf_array(i, j, k, GIdx::vx);
+      amrex::Real vy = mf_array(i, j, k, GIdx::vy);
+      amrex::Real vz = mf_array(i, j, k, GIdx::vz);
+
+      //First Derivatives of the mass
+      //the first derivatives do not consider the masses at the point where we evaluate the derivative.
+      //Therefore we could get problems for very specific problems
+      amrex::Real m_x = mf_array(i+1, j, k, GIdx::m) - mf_array(i-1, j, k, GIdx::m);
+      m_x = m_x / (2 * cell_sizes[0]);
+      amrex::Real m_y = mf_array(i, j+1, k, GIdx::m) - mf_array(i, j-1, k, GIdx::m);
+      m_y = m_y / (2 * cell_sizes[1]);
+      amrex::Real m_z = mf_array(i, j, k+1, GIdx::m) - mf_array(i, j, k-1, GIdx::m);
+      m_z = m_z / (2 * cell_sizes[2]);
+
+      // First Derivatives of the velocities
+      //the first derivatives do not consider the velocity at the point where we evaluate the derivative.
+      //Therefore we could get problems for very specific problems
+      amrex::Real vx_x = mf_array(i+1, j, k, GIdx::vx) - mf_array(i-1, j, k, GIdx::vx);
+      vx_x = vx_x / (2*cell_sizes[0]);
+      amrex::Real vx_y = mf_array(i, j+1, k, GIdx::vx) - mf_array(i, j-1, k, GIdx::vx);
+      vx_y = vx_y / (2*cell_sizes[1]);
+      amrex::Real vx_z = mf_array(i, j, k+1, GIdx::vx) - mf_array(i, j, k-1, GIdx::vx);
+      vx_z = vx_z / (2*cell_sizes[2]);
+
+      amrex::Real vy_x = mf_array(i+1, j, k, GIdx::vy) - mf_array(i-1, j, k, GIdx::vy);
+      vy_x = vy_x / (2*cell_sizes[0]);
+      amrex::Real vy_y = mf_array(i, j+1, k, GIdx::vy) - mf_array(i, j-1, k, GIdx::vy);
+      vy_y = vy_y / (2*cell_sizes[1]);
+      amrex::Real vy_z = mf_array(i, j, k+1, GIdx::vy) - mf_array(i, j, k-1, GIdx::vy);
+      vy_z = vy_z / (2*cell_sizes[2]);
+
+      amrex::Real vz_x = mf_array(i+1, j, k, GIdx::vz) - mf_array(i-1, j, k, GIdx::vz);
+      vz_x = vz_x / (2*cell_sizes[0]);
+      amrex::Real vz_y = mf_array(i, j+1, k, GIdx::vz) - mf_array(i, j-1, k, GIdx::vz);
+      vz_y = vz_y / (2*cell_sizes[1]);
+      amrex::Real vz_z = mf_array(i, j, k+1, GIdx::vz) - mf_array(i, j, k-1, GIdx::vz);
+      vz_z = vz_z / (2*cell_sizes[2]);
+
+
+      // Second Derivatives of the derivatives
+      //divide by h² is instable
       amrex::Real vx_xx = mf_array(i-1, j, k, GIdx::vx) - 2 * mf_array(i, j, k, GIdx::vx) + mf_array(i+1, j, k, GIdx::vx);
-      vx_xx = vx_xx / cell_sizes[0];
+      vx_xx = vx_xx / (cell_sizes[0]);
       amrex::Real vx_yy = mf_array(i, j-1, k, GIdx::vx) - 2 * mf_array(i, j, k, GIdx::vx) + mf_array(i, j+1, k, GIdx::vx);
-      vx_yy = vx_yy / cell_sizes[1];
+      vx_yy = vx_yy / (cell_sizes[1]);
       amrex::Real vx_zz = mf_array(i, j, k-1, GIdx::vx) - 2 * mf_array(i, j, k, GIdx::vx) + mf_array(i, j, k+1, GIdx::vx);
-      vx_zz = vx_zz / cell_sizes[2];
+      vx_zz = vx_zz / (cell_sizes[2]);
 
       amrex::Real vy_xx = mf_array(i-1, j, k, GIdx::vy) - 2 * mf_array(i, j, k, GIdx::vy) + mf_array(i+1, j, k, GIdx::vy);
-      vy_xx = vy_xx / cell_sizes[0];
+      vy_xx = vy_xx / (cell_sizes[0]);
       amrex::Real vy_yy = mf_array(i, j-1, k, GIdx::vy) - 2 * mf_array(i, j, k, GIdx::vy) + mf_array(i, j+1, k, GIdx::vy);
-      vy_yy = vy_yy / cell_sizes[1];
+      vy_yy = vy_yy / (cell_sizes[1]);
       amrex::Real vy_zz = mf_array(i, j, k-1, GIdx::vy) - 2 * mf_array(i, j, k, GIdx::vy) + mf_array(i, j, k+1, GIdx::vy);
-      vy_zz = vy_zz / cell_sizes[2];
+      vy_zz = vy_zz / (cell_sizes[2]);
 
       amrex::Real vz_xx = mf_array(i-1, j, k, GIdx::vz) - 2 * mf_array(i, j, k, GIdx::vz) + mf_array(i+1, j, k, GIdx::vz);
-      vz_xx = vz_xx / cell_sizes[0];
+      vz_xx = vz_xx / (cell_sizes[0]);
       amrex::Real vz_yy = mf_array(i, j-1, k, GIdx::vz) - 2 * mf_array(i, j, k, GIdx::vz) + mf_array(i, j+1, k, GIdx::vz);
-      vz_yy = vz_yy / cell_sizes[1];
+      vz_yy = vz_yy / (cell_sizes[1]);
       amrex::Real vz_zz = mf_array(i, j, k-1, GIdx::vz) - 2 * mf_array(i, j, k, GIdx::vz) + mf_array(i, j, k+1, GIdx::vz);
-      vz_zz = vz_zz / cell_sizes[2];
+      vz_zz = vz_zz / (cell_sizes[2]);
 
 
-      mf_array(i, j, k, GIdx::fx) = consts_mu * (vx_xx + vx_yy + vx_zz);
-      mf_array(i, j, k, GIdx::fy) = consts_mu * (vy_xx + vy_yy + vy_zz);
-      mf_array(i, j, k, GIdx::fz) = consts_mu * (vz_xx + vz_yy + vz_zz); // - mf_array(i, j, k, GIdx::m) * consts_g;
+/*       //calculates the forces induced by the 
+      amrex::Real volume=1;// cell_sizes[0]*cell_sizes[1]*cell_sizes[2];
+      amrex::Real pressure_coefficent= 0;
+      amrex::Real f_pressure_x = pressure_coefficent*m_x/volume;
+      amrex::Real f_pressure_y = pressure_coefficent*m_y/volume;
+      amrex::Real f_pressure_z = pressure_coefficent*m_z/volume;
+      //f_pressure_x = 0;
+      //f_pressure_y = 0;
+      //f_pressure_z = 0; */
+
+      //calculates the forces induced by the drag
+      amrex::Real f_drag_x = consts_mu * (vx_xx + vx_yy + vx_zz);
+      amrex::Real f_drag_y = consts_mu * (vy_xx + vy_yy + vy_zz);
+      amrex::Real f_drag_z = consts_mu * (vz_xx + vz_yy + vz_zz);
+
+/*       //calculates the forces induced by the convection of the momentum
+      //may create instabilities with explicit timesteps -> consider CFL condition and maybe take smaller timesteps
+      amrex::Real f_convection_x = vx * vx_x + vy * vx_y + vz * vx_z;
+      amrex::Real f_convection_y = vx * vy_x + vy * vy_y + vz * vy_z;
+      amrex::Real f_convection_z = vx * vz_x + vy * vz_y + vz * vz_z;
+      //f_convection_x = 0;
+      //f_convection_y = 0;
+      //f_convection_z = 0; */
+
+      mf_array(i, j, k, GIdx::fx) = f_drag_x;
+      mf_array(i, j, k, GIdx::fy) = f_drag_y;
+      mf_array(i, j, k, GIdx::fz) = f_drag_z; // - mf_array(i, j, k, GIdx::m) * consts_g;
     });
   }
 }

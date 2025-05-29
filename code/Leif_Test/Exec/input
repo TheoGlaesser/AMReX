@@ -1,12 +1,12 @@
-problem_name = ex_center
+problem_name = ex_dambreak
 number_of_cells = 20
-box_array_max_size = 20
-number_of_particles = 10
+box_array_max_size = 10
+number_of_particles = 20
 is_periodic = 0 0 0
 
 
 mu = 0.1
 
-dt = 0.01
+dt = 0.1
 stop_time = 100
-max_step = 1000
+max_step = 200

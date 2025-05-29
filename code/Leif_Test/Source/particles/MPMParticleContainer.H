@@ -60,7 +60,6 @@ public:
         { }
 
     void SpawnParticlesCustom (const std::vector<std::array<amrex::Real,3>>& custom_positions);
-    void SpawnParticlesRandom (int number_of_particles);
     void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);

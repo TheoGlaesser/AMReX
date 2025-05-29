@@ -91,45 +91,10 @@ void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
     mf_array(i+1, j+1, k+1, component_index) += w[7] * particle_data;  //         6 ----- 8 
 }
 
-void MPMParticleContainer::SpawnParticlesRandom (int number_of_particles) {
-    if ( ParallelDescriptor::MyProc() == ParallelDescriptor::IOProcessorNumber() ) {
-
-        for(int i = 0; i < number_of_particles; i++) {
-            ParticleType p;
-
-            p.id()   = ParticleType::NextID();
-            p.cpu()  = ParallelDescriptor::MyProc();
-
-            p.pos(0) = (Random()  - 0.5) * 2;
-            p.pos(1) =  (Random()  - 0.5) * 2;
-            p.pos(2) = (Random() - 0.5) * 2;
-
-            std::array<ParticleReal,PIdx::nattribs> attribs;
-            attribs[PIdx::m]  = 1;
-            attribs[PIdx::vx] = 1;
-            attribs[PIdx::vy] = 0;
-            attribs[PIdx::vz] = 1;
-            attribs[PIdx::fx] = 0;
-            attribs[PIdx::fy] = 0;
-            attribs[PIdx::fz] = 0;
-
-            // Add to level 0, grid 0, and tile 0
-            // Redistribute() will move it to the proper place.
-            std::pair<int,int> key {0,0};
-            ParticleTileType& particle_tile = GetParticles(0)[key];
-
-            particle_tile.push_back(p);
-            particle_tile.push_back_real(attribs);
-        }
-    }
-
-    Redistribute();
-}
-
 
 void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<amrex::Real,3>>& custom_positions) {
 
-    if ( ParallelDescriptor::MyProc() == ParallelDescriptor::IOProcessorNumber() ) {
+    if ( ParallelDescriptor::MyProc() ==  ParallelDescriptor::IOProcessorNumber()  ) {
 
         for(int i = 0; i < custom_positions.size(); i++) {
             ParticleType p;
@@ -143,9 +108,9 @@ void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<am
 
             std::array<ParticleReal,PIdx::nattribs> attribs;
             attribs[PIdx::m]  = 1;
-            attribs[PIdx::vx] = 1;
-            attribs[PIdx::vy] = RandomNormal(0.0, 0.25);
-            attribs[PIdx::vz] = 0;
+            attribs[PIdx::vx] = 0; // RandomNormal(0.0, 0.25);
+            attribs[PIdx::vy] = 0; // RandomNormal(0.0, 0.25);
+            attribs[PIdx::vz] = 0; // RandomNormal(0.0, 0.25);
             attribs[PIdx::fx] = 0;
             attribs[PIdx::fy] = 0;
             attribs[PIdx::fz] = 0;
@@ -157,11 +122,19 @@ void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<am
 
             particle_tile.push_back(p);
             particle_tile.push_back_real(attribs);
-        }
+        } 
+        
     }
 
     Redistribute();
+/*     const DistributionMapping& dmap = this->ParticleDistributionMap(0);
+    // std::cout << "dmap= " <<dmap << std::endl;
+    for (int i = 0; i < dmap.size(); ++i) {
+        amrex::Print() << "Grid " << i << " assigned to rank " << dmap[i] << std::endl;
+    } */
 }
+
+
 
 void
 MPMParticleContainer::
@@ -267,6 +240,30 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
           particle_vz_array[i] += (particle_fz_array[i] / particle_m_array[i]) * dt;
     });
 
+    // Clamp Velocity for Debug purposes
+    amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+          amrex::Real max_velocity = 1;
+          if(particle_vx_array[i] > max_velocity) {
+            particle_vx_array[i] = max_velocity;
+          }
+          if(particle_vx_array[i] < -max_velocity) {
+            particle_vx_array[i] = -max_velocity;
+          }
+          if(particle_vy_array[i] > max_velocity) {
+            particle_vy_array[i] = max_velocity;
+          }
+          if(particle_vy_array[i] < -max_velocity) {
+            particle_vy_array[i] = -max_velocity;
+          }
+          if(particle_vz_array[i] > max_velocity) {
+            particle_vz_array[i] = max_velocity;
+          }
+          if(particle_vz_array[i] < -max_velocity) {
+            particle_vz_array[i] = -max_velocity;
+          }
+    });
+
+    // std::cout << "grid:" << pti.index() << "";
     // Update Positions
     amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
           p_ptr[i].pos(0) += (particle_vx_array[i] * dt);
@@ -304,6 +301,7 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
                 p_ptr[i].pos(2) = real_box.hi(2) - eps;
                 particle_vz_array[i] *= - consts_bounce;
             }
+            // std::cout << "rank:" << p_ptr[i].cpu() << "";
     });
   }
 
@@ -313,8 +311,11 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
     const int n = pti.numParticles();
     for (int i = 0; i < n; ++i) {
         auto& p = particles[i];
+        if (std::isnan(p.pos(0)) || std::isnan(p.pos(1)) || std::isnan(p.pos(2))) {
+            amrex::Abort("Ungültige Partikelposition (NaN) ( Unser Fehler ).");
+        }
         if (!std::isfinite(p.pos(0)) || !std::isfinite(p.pos(1)) || !std::isfinite(p.pos(2))) {
-            amrex::Abort("Ungültige Partikelposition (NaN oder Inf) ( Unser Fehler ).");
+            amrex::Abort("Ungültige Partikelposition (Inf) ( Unser Fehler ).");
         }
     }
   }
