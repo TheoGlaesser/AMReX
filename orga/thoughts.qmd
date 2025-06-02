@@ -1,0 +1,82 @@
+---
+title: "Thoughts"
+---
+
+## MPI Problem:
+
+### a. Abstraktion
+
+In unserem Code spawnen wir Partikel in unserem Domain. Diese Partikel sollen auf mehrere MPI Ranks aufgeteilt werden um die performance zu verbessern. Wir spawnen die Partikel alle auf einem MPI Rank ( dem IO MPI Rank ) und verteilen sie danach auf alle anderen mit einem Aufruf von `Redistribute()`.
+
+``` C++
+if(CurrentProcessor == IOProcessor) {
+    for(number of particles) {
+        Particle p;
+        p.pos = random();
+        Attribute = RandomAttributes();
+        push_to_particle_tile(0, 0, 0, p);
+        push_to_particle_tile(0, 0, 0, Attribute);
+    }
+}
+Redistribute();
+```
+
+![](images/paste-1.png)
+
+Visualisieren wir das Ergebnis, ist das CPU attribut der Partikel immer gleich dem MPI Rank der alle gespawnt hat.
+
+Das Programm Starten wir mit `mpi exec -n 2 ./executable input` oder mehr MPI ranks.
+
+### b. Im Beispiel:
+
+Das PIC Beispiel benutzt die Gleiche Methode, es spawnt aber nur einen einzigen Partikel, in dem sich zeitlich nichts ändert. Wesegen wir nicht wissen ob es dort überhaupt Funktioniert.
+
+Das Nearest Neighbour Beispiel benutzt eine andere Methode Partikel hinzu zu fügen. Sie checken welcher MPI rank sie sind und spawnen dann jeweils einen Teil der Partikel. Sie bentzen ausserdem eine Array of Structs Methode um die Partikel zu spawnen und keine Structs of Array Wie wir es machen.
+
+```         
+for(MFIter mfi = MakeMFIter(lev); mfi.isValid(); ++mfi)
+    {
+        const Box& tile_box  = mfi.tilebox();
+        Gpu::HostVector<ParticleType> host_particles;
+        for (number of particles) {
+            Real pos = SomePosition();
+
+            ParticleType p;
+            p.cpu() = ParallelDescriptor::MyProc();
+            p.pos(0) = pos;
+
+            p.rdata(PIdx::vx) = RandomData();
+            ...
+
+            host_particles.push_back(p);
+        }
+
+        Copy_To_Particle_Tile_On_GPU(host_particles)
+    }
+```
+
+![](images/paste-2.png){width="504"}
+
+Hierbei können wir nicht beobachten, dass der CPU wert der Partikel sich jemals ändert.
+
+### c. Hypothese:
+
+#### 1. CPU attribut ist nicht gleich MPI Rank
+
+Wenn der CPU wert nicht gleich dem MPI Rank ist, dann ist es nicht möglich nachzuprüfen, ob sich die Partikel jemals auf ander MPI Ranks begeben, da wir keine Funktion gefunden haben mit der man dies ausgeben könnte. Wenn diese Hypothese stimmt, haben wir eventuell auch kein Problem, da alles so klappen könnte wie es soll, es allerdings nicht sichtbar ist.
+
+#### 2. Es funktioniert auch in den Beispielen nicht
+
+Es könnte sein dass selbst in den Beispielen die Partikel nicht aufgeteilt werden. In diesem Falle haben wir keinen ansatz es zu fixen, da wir im Internet keine Resourcen dazu gefunden haben.
+
+#### 3. Beispiele nicht "Extrem" genug um zu Optimieren
+
+Wenn Amrex beschließt, dass es sich performance teschnisch nicht lohnt die Partikel aufzuteilen, das der Overhead zu groß Wäre, könnte es sein, dass die partikel garnicht aufgeteilt werden und größerer Mengen von Partikeln von nöten wären um einen Performance gain durch aufteilung auf MPI Ranks zu bekommen. Bei unseren tests mit erhöhung der Partikelnummern auf über eine Millionen Partikeln hatte sich allerdings nichts geändert. Diese hypothese könnte getestet werden indem noch mehr partikel gespawnt werden, diese Test würden dann eine Lange zeit ( Mehrere Stunden ) laufen. Eventuell müssen auch mehrere Nodes benutzt werden, um einen Aufteilungs effekt zu erzielen.
+
+#### 4. Aufteilung von Boxen und Particle tiles ist anders
+
+Es kann sein das Amrex intern andere Datenstrukturen zum aufteilen von Partikelspace und Gridspace benutzt. Falls das so ist, konnten wir keine Methode finden um herauszufinden ob diese Aufgetelt werden. Das einzige was wir herausfinden konnten ist, dass die Boxen aufgeteilt werden umd mit Hilfe des Distribution Mappings zugeordnet werden. Das hat man auch bei unseren Problemen mit den Ghost zellen gesehen, da dort zumindenst die Übergänge Zwischen den Boxen nicht automatisch gegeben waren und wir Ghost zellen einsetzten mussen. Ob das etwas mit MPM Rank aufteillung zu tun hat ist allerdings nicht klar.
+
+#### d. Fazit:
+
+Warscheinlich lohnt es sich zu diesem Zeitpunkt noch nicht, sich mit dem Problem auseinander zu setzten, da wir noch keine Simulation hatte, welche sehr lange gelaufen ist. Deswegen Fokusieren wir uns erst auf andere Probleme.
