@@ -125,3 +125,47 @@ for step in 0:max_time:
     Grid Forces to Particles
     Move particles
 ```
+
+## Calculating Pressure:
+
+To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
+
+$\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)$
+
+(Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
+
+$W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}$
+
+(Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
+
+To calculate the Pressure, we use the Tait equation:
+
+${\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}$
+
+which, in numerics, is used in the following form, as we say $p_0$ from above is not important, as we only need the derivative of the Pressure, therefore a constant won't change our result. Instead of $B$ you later call it $p_0$, so the $p_0$ from above and below are not the same.
+
+$p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)$
+
+$p_0 = \frac{\rho_0 c_0^2}{\gamma}$
+
+$\rho_0$ is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
+
+$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure.
+
+${\gamma={\frac {c_{p}}{c_{v}}}\approx 7}$
+
+p is clamped between $-\alpha \cdot p_0 < p < p_{max}$. We clamp with $p_{max}$ to avoid drastic pressure changes and Pressure gradients to ensure Realistic Results. $\alpha$ is chosen so, that the gravitational force cancels out with the pressure at free surfaces (like in free surface flows). We don't clamp it with 0, because we still want a pressure gradient in horizontal direction ( not in gravitational direction). This way we assure, that we don't pull the particles in the "vacuum".
+
+Then the acceleration term of the Pressure is:
+
+${\displaystyle {a_{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
+
+$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$$
+
+$r_n$ is distance of particle p and j.
+
+### Boundary Conditions:
+
+To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
+
+TODO insert picture of mirrored particles
