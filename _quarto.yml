@@ -37,6 +37,7 @@ website:
         - orga/milestones.qmd
         - orga/meeting1.qmd
         - orga/meeting2.qmd
+        - orga/thoughts.qmd
     - id: documentation
       title: "Documentation"
       contents:
