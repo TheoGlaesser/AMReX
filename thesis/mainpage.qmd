@@ -169,3 +169,20 @@ $r_n$ is distance of particle p and j.
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
 TODO insert picture of mirrored particles
+
+
+
+
+
+
+under construction:
+
+paper where general fractional step is explained
+link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
+
+fractional step mpm
+link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
+
+
+fractional step mpm how and illustration staggered grid indices picture-> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only th convetiom term?
+link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
