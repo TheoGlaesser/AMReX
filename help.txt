@@ -60,4 +60,10 @@ make an alias to for easy access to executable tool amrvis put this into prompt 
 now to run amrvis you have to type in the propmt "amrvis3d plt_0000***" plt_000*** is a folder which serves as a
 command line argument.
 
+vs_code anmelden cluster
+cpn anmelden
+links auf remote explorer
+ssh jy753214@login23-1.hpc.itc.rwth-aachen.de oben eingeben
+HPC Passwort und 2FA einmal angeben
+
 
