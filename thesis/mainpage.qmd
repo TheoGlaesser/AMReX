@@ -186,3 +186,9 @@ link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:~:text=%2C%20whic
 
 fractional step mpm how and illustration staggered grid indices picture-> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only th convetiom term?
 link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
+
+Tait equation (aus Zustandsgleichung den Druck) for MPM
+link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+
+Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable?
+link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient).
