@@ -207,45 +207,7 @@ ParticleToGrid (amrex::MultiFab &mf) {
     //mf.SumBoundary(1, 1, gm.periodicity());
 }
 
-//void
-//MPMParticleContainer::
-//Advect (amrex::MultiFab &mf) {
-//    const Geometry& gm = m_gdb->Geom(0); // Get Geometry
-//    mf.FillBoundary(gm.periodicity());
-//    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
-//    amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> inv_cell_sizes = gm.InvCellSizeArray();
-//
-//    Real dt = 0.1;
-//
-//    for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
-//        auto& particles = pti.GetArrayOfStructs();
-//        auto p_ptr = particles().data();
-//        const Long np  = pti.numParticles();
-//
-//        auto& attribs = pti.GetAttribs();
-//        auto particle_mass_array = attribs[PIdx::m].data();
-//        auto particle_vx_array = attribs[PIdx::vx].data();
-//        auto particle_vy_array = attribs[PIdx::vy].data();
-//        auto particle_vz_array = attribs[PIdx::vz].data();
-//
-//        const auto& mf_array = mf[pti].array();
-//
-//        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
-//                                    interpolate_grid_to_particle(p_ptr[i], particle_vx_array[i],
-//                                        mf_array, 0, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
-//        });
-//        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
-//                                    interpolate_grid_to_particle(p_ptr[i], particle_vy_array[i],
-//                                        mf_array, 1, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
-//        });
-//        amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
-//                                    interpolate_grid_to_particle(p_ptr[i], particle_vz_array[i],
-//                                        mf_array, 2, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
-//        });
-//    }
-//}
-
-void MPMParticleContainer::writeParticles(const int n)                                                                                         
+void MPMParticleContainer::writeParticles(const int n)
 {                                                                                                                                             
     BL_PROFILE("MPMParticleContainer::writeParticles");
     const std::string& pltfile = amrex::Concatenate("plt", n, 5);                                                                             

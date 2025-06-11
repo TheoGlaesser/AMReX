@@ -9,7 +9,7 @@ void momentum_predictor(amrex::MultiFab& mf_nodes) {
     for(amrex::MFIter mfi(mf_nodes); mfi.isValid(); ++mfi)
     {
       const amrex::Box& box = mfi.validbox();
-      amrex::Array4<amrex::Real> mf_node_array = mf_nodes.array(mfi);
+      const amrex::Array4<amrex::Real>& mf_node_array = mf_nodes.array(mfi);
 
       amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
 	    mf_node_array(i, j, k, 0) *= 2.0;
@@ -19,23 +19,39 @@ void momentum_predictor(amrex::MultiFab& mf_nodes) {
     }
 }
 
+
+// I wish I had basis functions in here :)
 void compute_div_u(amrex::MultiFab& mf_nodes, amrex::MultiFab& mf_cells){
     for(amrex::MFIter mfi(mf_cells); mfi.isValid(); ++mfi)
     {
-      const auto cellBox = mfi.validbox();
-      const auto nodeBox = amrex::surroundingNodes(cellBox);
+      const auto cellbox = mfi.validbox();
       const amrex::Array4<amrex::Real>& na = mf_nodes.array(mfi);
-      amrex::Array4<amrex::Real> ca = mf_cells.array(mfi);
+      const amrex::Array4<amrex::Real>& ca = mf_cells.array(mfi);
 
       //TODO
       amrex::Real dx = 1.;
 
-      amrex::ParallelFor(nodeBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
-	    ca(i, j, k, 1) = (na(i+1, j, k, 0) - na(i, j, k, 0))/dx + (na(i, j+1, k, 1) - na(i, j, k, 1))/dx + (na(i, j, k+1, 2) - na(i, j, k, 2))/dx;
+      amrex::ParallelFor(cellbox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
+        // du_dx
+	    ca(i, j, k, 1)  = 0.25 * (na(i+1, j  , k  , 0) - na(i, j  , k  , 0))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j+1, k  , 0) - na(i, j+1, k  , 0))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j  , k+1, 0) - na(i, j  , k+1, 0))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j+1, k+1, 0) - na(i, j+1, k+1, 0))/dx;
+
+        // dv_dy
+	    ca(i, j, k, 1) += 0.25 * (na(i  , j+1, k  , 1) - na(i  , j, k  , 1))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j+1, k  , 1) - na(i+1, j, k  , 1))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i  , j+1, k+1, 1) - na(i  , j, k+1, 1))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j+1, k+1, 1) - na(i+1, j, k+1, 1))/dx;
+
+        // dw_dz
+	    ca(i, j, k, 1)  = 0.25 * (na(i  , j  , k+1, 2) - na(i  , j  , k, 2))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j  , k+1, 2) - na(i+1, j  , k, 2))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i  , j+1, k+1, 2) - na(i  , j+1, k, 2))/dx;
+	    ca(i, j, k, 1) += 0.25 * (na(i+1, j+1, k+1, 2) - na(i+1, j+1, k, 2))/dx;
       });
     }
 }
-
 
 
 
@@ -54,7 +70,7 @@ void compute_dp_dx(amrex::MultiFab& mf_nodes, amrex::MultiFab& mf_cells){
       // Intersect with the actual box for the nodal MultiFab in case there are ghost regions:
       //nodebox &= mf_nodes[mfi].box();
 
-      amrex::Array4<amrex::Real> na = mf_nodes.array(mfi);
+      const amrex::Array4<amrex::Real>& na = mf_nodes.array(mfi);
       const amrex::Array4<amrex::Real>& ca = mf_cells.array(mfi);
 
       //TODO
@@ -85,7 +101,7 @@ void compute_dp_dy(amrex::MultiFab& mf_nodes, amrex::MultiFab& mf_cells){
       // Intersect with the actual box for the nodal MultiFab in case there are ghost regions:
       //nodebox &= mf_nodes[mfi].box();
 
-      amrex::Array4<amrex::Real> na = mf_nodes.array(mfi);
+      const amrex::Array4<amrex::Real>& na = mf_nodes.array(mfi);
       const amrex::Array4<amrex::Real>& ca = mf_cells.array(mfi);
 
       //TODO
@@ -116,7 +132,7 @@ void compute_dp_dz(amrex::MultiFab& mf_nodes, amrex::MultiFab& mf_cells){
       // Intersect with the actual box for the nodal MultiFab in case there are ghost regions:
       //nodebox &= mf_nodes[mfi].box();
 
-      amrex::Array4<amrex::Real> na = mf_nodes.array(mfi);
+      const amrex::Array4<amrex::Real>& na = mf_nodes.array(mfi);
       const amrex::Array4<amrex::Real>& ca = mf_cells.array(mfi);
 
       //TODO
@@ -191,8 +207,9 @@ int main (int argc, char* argv[])
     MPMParticleContainer container(geometry, distribution_mapping, ba_cells);
     container.InitParticles(number_of_particles);
 
-    // Initialize pressure with a linear function in order to test the pressure gradient computation
-    //
+    //=======================================================================
+    //=======================TEST=Node and cell mesh interaction=============
+    //=======================================================================
     for(amrex::MFIter mfi(mf_cells); mfi.isValid(); ++mfi)
     {
       const amrex::Box& box = mfi.validbox();
@@ -204,36 +221,34 @@ int main (int argc, char* argv[])
       });
     }
 
+    // disable ParticleToGrid to test this IC
+    for(amrex::MFIter mfi(mf_nodes); mfi.isValid(); ++mfi)
+    {
+      const amrex::Box& box = mfi.validbox();
+      const amrex::Array4<amrex::Real>& mf_array = mf_nodes.array(mfi);
+
+      amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
+        // linear function in x, y, z to test gradient
+	    mf_array(i, j, k, 0) = i;
+	    mf_array(i, j, k, 1) = 2*j;
+	    mf_array(i, j, k, 2) = 3*k;
+      });
+    }
+
+
+    //// Interpolation
     mf_nodes.FillBoundary(geometry.periodicity());
+    compute_div_u(mf_nodes, mf_cells);
     mf_cells.FillBoundary(geometry.periodicity());
     compute_grad_p(mf_nodes, mf_cells);
-
+    mf_nodes.FillBoundary(geometry.periodicity());
+      
+      
     // Save
     amrex::WriteSingleLevelPlotfile("cells/plt00000", mf_cells, {"p", "div_u"}, geometry, 0., 0);
     amrex::WriteSingleLevelPlotfile("nodes/plt00000", mf_nodes, {"u", "v", "w", "dpdx", "dpdy", "dpdz"}, geometry, 0., 0);
     container.writeParticles(0);
 
-
-    //=======================================================================
-    //=======================TEST============================================
-    //=======================================================================
-
-    //// Interpolation
-    //container.ParticleToGrid(mf_nodes);
-    //mf_nodes.FillBoundary(geometry.periodicity());
-    //compute_div_u(mf_nodes, mf_cells);
-    //mf_cells.FillBoundary(geometry.periodicity());
-    //compute_grad_p(mf_nodes, mf_cells);
-    //mf_nodes.FillBoundary(geometry.periodicity());
-
-
-    //// Save Stuff to disk
-    //amrex::WriteSingleLevelPlotfile("cells/plt00001", mf_cells, {"p", "div_u"}, geometry, 0., 0);
-    //amrex::WriteSingleLevelPlotfile("nodes/plt00001", mf_nodes, {"u", "v", "w", "dpdx", "dpdy", "dpdz"}, geometry, 0., 0);
-    //container.writeParticles(1);
-
-
-    //container.ParticleToGrid(mf_nodes);
 
     ////=======================================================================
     ////========================MAIN ALGORITHM=================================
@@ -250,6 +265,7 @@ int main (int argc, char* argv[])
     //// Advect particles
     ////container.GridToParticle(mf_nodes);
     //amrex::Real dt = 0.1;
+    //TODO not implemented
     ////container.advect(dt);
     // 
 
