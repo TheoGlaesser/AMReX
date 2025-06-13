@@ -180,6 +180,16 @@ TODO insert picture of mirrored particles
 
 Fractional steps are needed as the Pressure and the velocities are coupled in the Navier Stokes equations and therefore we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity and with this velocity we can then calculate a new pressure or a pressure update depending on the implementation. This pressure is again used to correct the velocity.
 
+The general idea is to create another equation which include the velocities and the pressure. From the conservation of mass in incompressible fluids we get that the velocities should be divergence free: $\nabla \cdot u = 0$. By transfering this divergence free equation onto the moment equations we create another equation:
+
+$\nabla \cdot (momentumequations) =0$
+
+Using this Ansatz and assumptions in example for the divergence free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure dependent on the velocity.
+
+$\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+
+This is the equation we use to decouple pressure and velocity in our fractional steps.
+
 ##### the fractional step method steps
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
@@ -202,7 +212,7 @@ Fractional steps are needed as the Pressure and the velocities are coupled in th
 
     $p^{n+1} = p^{n} + p_{corr}^{n+1}$
 
-5.  velocity corection step
+5.  velocity correction step
 
     $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
@@ -214,15 +224,31 @@ Fractional steps are needed as the Pressure and the velocities are coupled in th
 
 TODO Ström sim Zitieren dafür oder zählen Vorlesungen als eigenes wissen ?
 
-As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection ist already included in the particles positions and velocities as we utilize a Lagrangian View
+As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
 
 there are other methods which do not include the old pressure gradient into the momentum update-Equation but the inclusion of this term gives us a better approximation of the actual solution for $u^{*}$.
+
+the derivatives can either be calculated using finite difference stencils in 3D or by using (linear or other) basisfunctions from finite elements.
+
+The finite difference stencils would use central differences for first derivatives and for second derivatives.
+
+first derivative central stencil of consistency order 2 for an arbitrary function f at position xi:
+
+$\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
+
+second derivative central stencil of consistency order 2 for an arbitrary function f at position xi:
+
+$\left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}$
+
+where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
+
+Also the indices would need to be adapted to the collocated or staggered grid with half-step indices $i+\tfrac{1}{2}$ .
 
 TODO Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
 
 TODO Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
 
-One major problem, that arises during this method is that instabilitites and pressure oscillations arise if you calculate the pressure and the velocitites at the same postition. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependend on the two neighbouring points i+1 and i-1 and neglect the value at i:
+One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglect the value at i:
 
 $\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
@@ -230,7 +256,7 @@ This creates numerical difficulties as we can have a checkerboard like pattern t
 
 TODO: checkerboard pressure picture
 
-Also upwind and downwind differences would be unphysical and would only work well for advection terms and can therefore not be used for these parts as well. This creates the necessity to utilize stabilization techniques.
+Also upwind and downwind differences would be nonphysical and would only work well for advection terms and can therefore not be used for these parts as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches
 
@@ -260,7 +286,7 @@ The staggered grid approach uses several (in our case two) different grids. This
 
 TODO Bild staggered grid
 
-In our application two grid were created to store the pressure and the velocitites. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers.
+In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers.
 
 TODO: v or p cell or node centered?
 
@@ -296,6 +322,6 @@ This Condition is also known as the inf-sub condition which is used to ensure st
 
 ##### 
 
-TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only th convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
+TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only the convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
 
 under construction:
