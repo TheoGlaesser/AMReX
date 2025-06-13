@@ -128,6 +128,8 @@ for step in 0:max_time:
 
 ## Calculating Pressure:
 
+### calculating the pressure using the equations of state on the particles (SPH method)
+
 To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
 
 $\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)$
@@ -141,6 +143,10 @@ $W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3
 To calculate the Pressure, we use the Tait equation:
 
 ${\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}$
+
+TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+
+TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
 
 which, in numerics, is used in the following form, as we say $p_0$ from above is not important, as we only need the derivative of the Pressure, therefore a constant won't change our result. Instead of $B$ you later call it $p_0$, so the $p_0$ from above and below are not the same.
 
@@ -160,35 +166,136 @@ Then the acceleration term of the Pressure is:
 
 ${\displaystyle {a_{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
 
-$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$$
+$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$\$
 
 $r_n$ is distance of particle p and j.
 
-### Boundary Conditions:
+#### Boundary Conditions:
 
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
 TODO insert picture of mirrored particles
 
+### calculating the pressure using a fractional step method
 
+Fractional steps are needed as the Pressure and the velocities are coupled in the Navier Stokes equations and therefore we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity and with this velocity we can then calculate a new pressure or a pressure update depending on the implementation. This pressure is again used to correct the velocity.
 
+##### the fractional step method steps
 
+1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
+2.  advance momentum equation with our old velocities and pressure values (predictor step)
+
+    $u^{*} = u^{n} + \Delta t * H^{n}$
+
+    $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{1}{Re} \nabla^2 \mathbf{u^{n}}$
+
+3.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
+
+    $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+
+    TODO: - oder + so korrekt? und rho korrekt?
+
+    this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot u^{*}$ as a right hand side
+
+4.  update the pressure (pressure update step)
+
+    $p^{n+1} = p^{n} + p_{corr}^{n+1}$
+
+5.  velocity corection step
+
+    $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+
+6.  Apply Boundary Conditions (see elaboration on boundary conditions)
+
+    TODO: link zu Boundray conditions abschnitt
+
+7.  Repeat step 2. - 6.
+
+TODO Ström sim Zitieren dafür oder zählen Vorlesungen als eigenes wissen ?
+
+As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection ist already included in the particles positions and velocities as we utilize a Lagrangian View
+
+there are other methods which do not include the old pressure gradient into the momentum update-Equation but the inclusion of this term gives us a better approximation of the actual solution for $u^{*}$.
+
+TODO Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
+
+TODO Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
+
+One major problem, that arises during this method is that instabilitites and pressure oscillations arise if you calculate the pressure and the velocitites at the same postition. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependend on the two neighbouring points i+1 and i-1 and neglect the value at i:
+
+$\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
+
+This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+
+TODO: checkerboard pressure picture
+
+Also upwind and downwind differences would be unphysical and would only work well for advection terms and can therefore not be used for these parts as well. This creates the necessity to utilize stabilization techniques.
+
+#### collocated grid approaches
+
+TODO: Rhie Chow paper: **Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11),**
+
+One of the best known approaches it the rhie chow interpolation for collocated grids. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled and therefore the velocities are divergence free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
+
+The calculation (in 1D) is simply a linear interpolation with a calculated factor $\alpha$.
+
+The variables $\mathbf{u}_{i-1}$, $\mathbf{u}_{i+1}$, $\mathbf{p}_{i-1}$ and $\mathbf{p}_{i+1}$ denote the velocities and the pressure on the cells on the right and on the left hand side of our current position. $\Delta x$ denotes the grid or cell size and $\epsilon$ is a small arbitrary constant to avoid a division by zero.
+
+$$
+\mathbf{u}_i = \mathbf{u}_{i-1} + \alpha \left( \mathbf{u}_{i+1} - \mathbf{u}_{i-1} \right)
+$$
+
+$$
+\alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)}
+$$
+
+But this method is not always able to stabilize the methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure the method has a positive impact. Furthermore the accuracy, the convergence and the computational efficiency will be reduced by this method.
+
+For that reason another approach was tested.
+
+#### staggered grid approaches
+
+The staggered grid approach uses several (in our case two) different grids. This way we can decouple the velocities and the pressure.
+
+TODO Bild staggered grid
+
+In our application two grid were created to store the pressure and the velocitites. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers.
+
+TODO: v or p cell or node centered?
+
+##### realization using AMReX:
+
+we have to use several multifabs (two) two save the data for the velocities and the pressure. We denote them as Multifab 1 (MF1) for the velocities and Multifab 2 (MF2) for the pressure.
+
+![](images/graph_frac_step_amrex.png)
+
+#### CFL Conditions (for finite explicit finite differences)
+
+$$
+\frac{\Delta t \cdot u_{\text{max}}}{\Delta x} \leq C \leq 1
+$$
+
+with:
+
+\- ( $\Delta t$ ) the time step size
+
+\- ( $u_{\text{max}}$ ) the maximum velocity in any direction
+
+\- ( $\Delta x$ ) the smallest grid size (equally spaced grids were utilized)
+
+\- ( C ) the CFL-number (typical( $C \leq 1$ ) for explicit methods)
+
+We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C.
+
+For implicit finite differences the CFL conditions would nearly always be fulfilled automatically.
+
+#### LBB Conditions (for finite element approach with coupled pressure and velocity equations)
+
+This Condition is also known as the inf-sub condition which is used to ensure stability for a finite element method. Basisfunctions can in example be quadratic ( $P_2$ ) for the velocities and linear ( $P_1$ ) for the pressure to fulfill the LBB Conditions (also known as Taylor-Hood elements)
+
+##### 
+
+TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only th convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
 
 under construction:
-
-paper where general fractional step is explained
-link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
-
-fractional step mpm
-link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
-
-
-fractional step mpm how and illustration staggered grid indices picture-> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only th convetiom term?
-link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
-
-Tait equation (aus Zustandsgleichung den Druck) for MPM
-link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
-
-Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable?
-link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient).

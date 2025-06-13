@@ -19,8 +19,8 @@ acronyms:
 
 
 book:
-  title: "Thesis"
-  author: "Ingo Steldermann"
+  title: "Implementation of the Material Point Method (MPM) in AMReX"
+  author: "Lukas Beuscher, Leif Nelissen, Theo Glaesser, Tara Albrecht"
   date: "9/30/2024"
 
 bibliography: 

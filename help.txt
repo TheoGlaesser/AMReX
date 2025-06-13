@@ -3,7 +3,7 @@ install package into env: conda install numpy
 
 execute python script/program: python iga.datei
 
-execute Quarto (.qmd) file: quarto preview
+execute Quarto (.qmd) file: quarto preview (in folder pw_mpm)
 
 Git:
 git clone https//...(ssh link aus git(code))
