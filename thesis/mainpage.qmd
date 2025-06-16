@@ -457,3 +457,23 @@ $r_n$ is distance of particle p and j.
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
 TODO insert picture of mirrored particles
+
+## MPI/Parallelization Part:
+
+Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
+
+Amrex abstracts a very huge part of the MPI interface away for us, but we still had to overcome some obstacles that we had to overcome manually, like when to synchronize the data at the domain interfaces and how exactly AMReX handles these things.
+
+Our first major obstacle came when we implemented the interpolation of the mass from the particles to the grid. The domain is subdivided into Boxes which get distributed over MPI Processes. When iterating over Particles we only pull the particle and grid data that belong to this box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" in the Data where mass is missing on Grid Points.
+
+![](images/paste-23.png){width="204"}
+
+![](images/MitScanLines.png){width="304"}
+
+We Fixed this issue with the AMReX Feature Grow/Ghost cells. This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
+
+This change got rid of the boundary artifacts and ensures clean boundaries between the different regions.
+
+![](images/paste-25.png){width="195"}
+
+![](images/paste-26.png){width="505"}
