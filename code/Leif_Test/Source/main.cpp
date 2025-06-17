@@ -10,23 +10,16 @@ int main (int argc, char* argv[])
   {
     Application application;
     application.loadProblem();
+    application.initializeGrid(amrex::RealBox({-1, -1, -1}, {1, 1, 1}));
 
-    amrex::Box domain = application.createDomain();
-    amrex::BoxArray box_array = application.createBoxArray(domain);
-    amrex::DistributionMapping distribution_mapping(box_array);
-
-    amrex::RealBox real_box({-1, -1, -1}, {1, 1, 1});
-    amrex::Geometry geometry(domain, &real_box, amrex::CoordSys::cartesian, application.getPeriodic().data());
-
-    amrex::MultiFab multi_fab = application.createMultiFab(domain, box_array, distribution_mapping);
 
     // Create Particles
-    MPMParticleContainer container(geometry, distribution_mapping, box_array);
+    MPMParticleContainer container(application.m_gm, application.m_dm, application.m_ba_node);
     container.SpawnParticlesCustom(application.getStartingPositions());
 
     // Save Starting Position
     amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
-    amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", 0, 5), multi_fab, labels, geometry, 0., 0);
+    amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", 0, 5), application.m_mf_node, labels, application.m_gm, 0., 0);
     container.writeParticles(0);
 
 
@@ -40,14 +33,14 @@ int main (int argc, char* argv[])
                       << ", dt: " << application.dt << "\n";
 
       container.CalculateOnParticles();
-      application.ClearGrid(multi_fab);
-      container.ParticleToGrid(multi_fab);
-      application.CalculateOnGrid(multi_fab, geometry);
-      container.GridToParticle(multi_fab);
-      container.updateParticles(application.dt, geometry);
+      application.ClearGrid();
+      container.ParticleToGrid(application.m_mf_node);
+      application.CalculateOnGrid();
+      container.GridToParticle(application.m_mf_node);
+      container.updateParticles(application.dt, application.m_gm);
 
       amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
-      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), multi_fab, labels, geometry, step+1, step+1);
+      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), application.m_mf_node, labels, application.m_gm, step+1, step+1);
       container.writeParticles(step+1);
 
       time += application.dt;

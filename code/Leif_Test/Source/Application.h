@@ -9,6 +9,7 @@ class Application
    Application() = default;
 
    void loadProblem();
+   void initializeGrid(amrex::RealBox const &);
    std::vector<std::array<amrex::Real,3>> getStartingPositions() const {return starting_positions;}
    amrex::Array<int,3> getPeriodic() {return is_periodic;}
 
@@ -16,11 +17,22 @@ class Application
    amrex::MultiFab createMultiFab(const amrex::Box& domain, const amrex::BoxArray box_array, const amrex::DistributionMapping& distribution_mapping); 
    amrex::BoxArray createBoxArray(const amrex::Box& domain);
 
-   void CalculateOnGrid(amrex::MultiFab &mf, amrex::Geometry& gm);
-   void ClearGrid(amrex::MultiFab &mf);
+   void CalculateOnGrid();
+   void ClearGrid();
 
+
+  public:
+    // Datatypes
+    amrex::Box m_domain;
+    amrex::DistributionMapping m_dm;
+    amrex::Geometry m_gm;
+    amrex::BoxArray m_ba_node;
+    amrex::BoxArray m_ba_cell;
+    amrex::MultiFab m_mf_node;
+    amrex::MultiFab m_mf_cell;
 
   private:
+    // Problem Definitions
     std::string problem_name = "none";
     std::string output_file_name = "plt00000";
     int number_of_cells = 10; //per dimension
@@ -29,6 +41,7 @@ class Application
     amrex::Array<int,3> is_periodic = {0, 0, 0};
     std::vector<std::array<amrex::Real,3>> starting_positions = {{0, 0, 0}};
 
+    // Constants
     int const number_of_components = GIdx::nattribs;
     int const number_of_particle_components = PIdx::nattribs;
     int const number_of_ghost_cells = 1;
@@ -44,44 +57,26 @@ class Application
     amrex::Real material_mu = 1.0;
 };
 
-
-amrex::MultiFab Application::createMultiFab(const amrex::Box& domain, const amrex::BoxArray box_array, const amrex::DistributionMapping& distribution_mapping) 
+void Application::initializeGrid(amrex::RealBox const & real_box)
 {
-    // Create Multifab
-    amrex::MultiFab multi_fab(box_array, distribution_mapping, number_of_components, number_of_ghost_cells);
+  m_domain = createDomain();
 
-    
-    amrex::RealBox real_box({-1, -1, -1}, {1, 1, 1});
-    amrex::Geometry geometry = amrex::Geometry(domain, &real_box, amrex::CoordSys::cartesian, is_periodic.data());
+  m_ba_node = amrex::BoxArray(m_domain);
+  m_ba_node.maxSize(box_array_max_size);
+  m_ba_node.convert(amrex::IntVect::TheNodeVector());
 
-	
-    amrex::GpuArray<amrex::Real, 3> cell_sizes = geometry.CellSizeArray();
+  m_ba_cell = amrex::BoxArray(m_domain);
+  m_ba_cell.maxSize(box_array_max_size);
+  m_ba_cell.convert(amrex::IntVect::TheCellVector());
 
-    // Initialize Multifab
-    for(amrex::MFIter mfi(multi_fab); mfi.isValid(); ++mfi)
-    {
-      const amrex::Box& box = mfi.validbox();
-      const amrex::Array4<amrex::Real>& mf_array = multi_fab.array(mfi);
+  m_dm = amrex::DistributionMapping(m_ba_cell);
 
-      amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
-	    mf_array(i, j, k, GIdx::m) = 0;
+  m_gm = amrex::Geometry(m_domain, &real_box, amrex::CoordSys::cartesian, getPeriodic().data());
 
-	    mf_array(i, j, k, GIdx::Px) = 0;
-      mf_array(i, j, k, GIdx::Py) = 0;
-      mf_array(i, j, k, GIdx::Pz) = 0;
-
-      mf_array(i, j, k, GIdx::vx) = 0;
-      mf_array(i, j, k, GIdx::vy) = 0;
-      mf_array(i, j, k, GIdx::vz) = 0;
-
-	    mf_array(i, j, k, GIdx::fx) = 0;
-      mf_array(i, j, k, GIdx::fy) = 0;
-      mf_array(i, j, k, GIdx::fz) = 0;
-      });
-    }
-
- return multi_fab;
+  m_mf_cell = amrex::MultiFab(m_ba_cell, m_dm, number_of_components, number_of_ghost_cells);
+  m_mf_node = amrex::MultiFab(m_ba_node, m_dm, number_of_components, number_of_ghost_cells);
 }
+
 
 amrex::Box Application::createDomain() 
 {
@@ -91,13 +86,6 @@ amrex::Box Application::createDomain()
     return domain;
 }
 
-amrex::BoxArray Application::createBoxArray(const amrex::Box& domain)
-{
-    amrex::BoxArray box_array(domain);
-    box_array.maxSize(box_array_max_size);
-    box_array.convert(amrex::IntVect::TheNodeVector());
-    return box_array;
-}
 
 
 void Application::loadProblem()
@@ -144,8 +132,9 @@ void Application::loadProblem()
 }
 
 
-void Application::CalculateOnGrid(amrex::MultiFab &mf, amrex::Geometry& gm)
+void Application::CalculateOnGrid()
 {
+  amrex::MultiFab & mf = m_mf_node;
   amrex::Real consts_mu = this->material_mu;
 
   // Calculate Velocity
@@ -163,7 +152,7 @@ void Application::CalculateOnGrid(amrex::MultiFab &mf, amrex::Geometry& gm)
   }
 
   // Calculate Forces
-  amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = gm.CellSizeArray();
+  amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = m_gm.CellSizeArray();
   for(amrex::MFIter mfi(mf); mfi.isValid(); ++mfi)
   {
     const amrex::Box& box = mfi.validbox();
@@ -265,12 +254,12 @@ void Application::CalculateOnGrid(amrex::MultiFab &mf, amrex::Geometry& gm)
   }
 }
 
-void Application::ClearGrid(amrex::MultiFab &mf)
+void Application::ClearGrid()
 {
-  for(amrex::MFIter mfi(mf); mfi.isValid(); ++mfi)
+  for(amrex::MFIter mfi(m_mf_node); mfi.isValid(); ++mfi)
   {
     const amrex::Box& box = mfi.validbox();
-    const amrex::Array4<amrex::Real>& mf_array = mf.array(mfi);
+    const amrex::Array4<amrex::Real>& mf_array = m_mf_node.array(mfi);
 
     amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
       for(int l = 0; l < GIdx::nattribs; l++)
