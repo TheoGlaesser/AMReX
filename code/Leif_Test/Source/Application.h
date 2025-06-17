@@ -3,6 +3,28 @@
 #include <AMReX_MultiFab.H>
 #include <AMReX_PlotFileUtil.H>
 
+#include "GMRES_Poisson.H"
+
+struct NId // Node Centered Indexes
+{
+  enum {
+    m = 0,
+    Px, Py, Pz,
+    vx, vy, vz,
+    fx, fy, fz,
+    nattribs
+  };
+};
+
+struct CId // Cell Centered Indexes
+{
+  enum {
+    p = 0,
+    p_corr,
+    nattribs
+  };
+};
+
 class Application
 { 
   public:
@@ -18,6 +40,7 @@ class Application
    amrex::BoxArray createBoxArray(const amrex::Box& domain);
 
    void CalculateOnGrid();
+   amrex::MultiFab SolvePressurePoisson();
    void ClearGrid();
 
 
@@ -73,8 +96,8 @@ void Application::initializeGrid(amrex::RealBox const & real_box)
 
   m_gm = amrex::Geometry(m_domain, &real_box, amrex::CoordSys::cartesian, getPeriodic().data());
 
-  m_mf_cell = amrex::MultiFab(m_ba_cell, m_dm, number_of_components, number_of_ghost_cells);
-  m_mf_node = amrex::MultiFab(m_ba_node, m_dm, number_of_components, number_of_ghost_cells);
+  m_mf_cell = amrex::MultiFab(m_ba_cell, m_dm, CId::nattribs, number_of_ghost_cells);
+  m_mf_node = amrex::MultiFab(m_ba_node, m_dm, NId::nattribs, number_of_ghost_cells);
 }
 
 
@@ -131,6 +154,56 @@ void Application::loadProblem()
   }
 }
 
+amrex::MultiFab Application::SolvePressurePoisson()
+{
+  amrex::MultiFab rhs(m_ba_cell, m_dm, 1, 0);
+  amrex::MultiFab sol(m_ba_cell, m_dm, 1, 0);
+
+  amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = m_gm.CellSizeArray();
+  for(amrex::MFIter mfi(rhs); mfi.isValid(); ++mfi)
+  {
+    const amrex::Box& cellbox = mfi.validbox();
+    const amrex::Array4<amrex::Real>& node_array = m_mf_node.array(mfi);
+    const amrex::Array4<amrex::Real>& rhs_array = rhs.array(mfi);
+
+    amrex::Real dx = m_gm.CellSizeArray()[0],
+                dy = m_gm.CellSizeArray()[1],
+                dz = m_gm.CellSizeArray()[2];
+
+    // Calculate RHS of poisson Problem
+    amrex::ParallelFor(cellbox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
+      // du_dx
+      rhs_array(i, j, k, 1)  = 0.25 * (node_array(i+1, j  , k  , NId::vx) - node_array(i, j  , k  , NId::vx))/dx;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j+1, k  , NId::vx) - node_array(i, j+1, k  , NId::vx))/dx;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j  , k+1, NId::vx) - node_array(i, j  , k+1, NId::vx))/dx;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j+1, k+1, NId::vx) - node_array(i, j+1, k+1, NId::vx))/dx;
+
+      // dv_dy
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i  , j+1, k  , NId::vy) - node_array(i  , j, k  , NId::vy))/dy;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j+1, k  , NId::vy) - node_array(i+1, j, k  , NId::vy))/dy;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i  , j+1, k+1, NId::vy) - node_array(i  , j, k+1, NId::vy))/dy;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j+1, k+1, NId::vy) - node_array(i+1, j, k+1, NId::vy))/dy;
+
+      // dw_dz
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i  , j  , k+1, NId::vz) - node_array(i  , j  , k, NId::vz))/dz;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j  , k+1, NId::vz) - node_array(i+1, j  , k, NId::vz))/dz;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i  , j+1, k+1, NId::vz) - node_array(i  , j+1, k, NId::vz))/dz;
+      rhs_array(i, j, k, 1) += 0.25 * (node_array(i+1, j+1, k+1, NId::vz) - node_array(i+1, j+1, k, NId::vz))/dz;
+    });
+  }
+
+  GMRESPOISSON gmres_poisson(m_ba_cell,m_dm,m_gm);
+  // initial guess
+  sol.setVal(0.);
+
+  int use_precond = 0; // TODO make available in input file
+  gmres_poisson.usePrecond(use_precond);
+  gmres_poisson.setVerbose(2);
+  gmres_poisson.solve(sol, rhs, 1.e-12, 0.);
+
+  return sol;
+}
+
 
 void Application::CalculateOnGrid()
 {
@@ -150,6 +223,13 @@ void Application::CalculateOnGrid()
       mf_array(i, j, k, GIdx::vz) = mf_array(i, j, k, GIdx::Pz) / mf_array(i, j, k, GIdx::m);
     });
   }
+
+  amrex::MultiFab mf_pressure_correction = SolvePressurePoisson();
+  // DEBUG
+  static int step = 0;
+  amrex::Vector<std::string> labels = {"pressure_corr"};
+  amrex::WriteSingleLevelPlotfile(amrex::Concatenate("poisson/plt", step, 5), mf_pressure_correction, labels, m_gm, step, step);
+  step++;
 
   // Calculate Forces
   amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = m_gm.CellSizeArray();
