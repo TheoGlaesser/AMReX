@@ -25,15 +25,17 @@ struct CId // Cell Centered Indexes
     p_corr,
     nattribs
   };
+  static const amrex::Vector<std::string> labels;
 };
 
 struct PIdx
 {
     enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
-        m = 0,
+        m = 0, p,
         Px, Py, Pz,
         vx, vy, vz,
         fx, fy, fz,
         nattribs
     };
+    static const amrex::Vector<std::string> labels;
 };

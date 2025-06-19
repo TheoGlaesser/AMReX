@@ -15,15 +15,16 @@ void interpolate_grid_to_particle (P const& p,
                       int component,
                       amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low, 
                       amrex::GpuArray<amrex::Real,AMREX_SPACEDIM>const& inv_cell_sizes,
-                      HatFunction hat_function)
+                      HatFunction hat_function, bool cell = false)
 {
+    amrex::Real coord_corr = 0.5 * cell; // shift if data is cell centerd
     amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
     amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
     amrex::Real lz = (p.pos(2) - domain_coords_low[2]) * inv_cell_sizes[2];
 
-    int i = static_cast<int>(amrex::Math::floor(lx));
-    int j = static_cast<int>(amrex::Math::floor(ly));
-    int k = static_cast<int>(amrex::Math::floor(lz));
+    int i = static_cast<int>(amrex::Math::floor(lx - coord_corr));
+    int j = static_cast<int>(amrex::Math::floor(ly - coord_corr));
+    int k = static_cast<int>(amrex::Math::floor(lz - coord_corr));
 
     amrex::Real wx_hi = lx - i;
     amrex::Real wy_hi = ly - j;
@@ -51,15 +52,16 @@ void interpolate_particle_to_grid (P const& p, amrex::Real& particle_data,
                       int component_index,
                       amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& domain_coords_low,
                       amrex::GpuArray<amrex::Real,AMREX_SPACEDIM> const& inv_cell_sizes,
-                      HatFunction hat_function)
+                      HatFunction hat_function, bool cell = false)
 {
+    amrex::Real coord_corr = 0.5 * cell; // shift if data is cell centerd
     amrex::Real lx = (p.pos(0) - domain_coords_low[0]) * inv_cell_sizes[0];
     amrex::Real ly = (p.pos(1) - domain_coords_low[1]) * inv_cell_sizes[1];
     amrex::Real lz = (p.pos(2) - domain_coords_low[2]) * inv_cell_sizes[2];
 
-    int i = static_cast<int>(amrex::Math::floor(lx));
-    int j = static_cast<int>(amrex::Math::floor(ly));
-    int k = static_cast<int>(amrex::Math::floor(lz));
+    int i = static_cast<int>(amrex::Math::floor(lx - coord_corr));
+    int j = static_cast<int>(amrex::Math::floor(ly - coord_corr));
+    int k = static_cast<int>(amrex::Math::floor(lz - coord_corr));
 
     amrex::Real wx_hi = lx - i;
     amrex::Real wy_hi = ly - j;
@@ -138,9 +140,9 @@ void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<am
 
 void
 MPMParticleContainer::
-GridToParticle (amrex::MultiFab &mf) {
+GridToParticle (amrex::MultiFab &mf_node, amrex::MultiFab &mf_cell) {
     const Geometry& gm = m_gdb->Geom(0); // Get Geometry
-    mf.FillBoundary(gm.periodicity());
+    mf_node.FillBoundary(gm.periodicity());
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> inv_cell_sizes = gm.InvCellSizeArray();
 
@@ -153,23 +155,27 @@ GridToParticle (amrex::MultiFab &mf) {
         auto particle_data_array_fx = attribs[PIdx::fx].data();
         auto particle_data_array_fy = attribs[PIdx::fy].data();
         auto particle_data_array_fz = attribs[PIdx::fz].data();
+        auto particle_data_array_p = attribs[PIdx::p].data();
 
-        const auto& mf_array = mf[pti].array();
+        const auto& mf_array_node = mf_node[pti].array();
+        const auto& mf_array_cell = mf_cell[pti].array();
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fx[i],
-                                        mf_array, NId::fx, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array_node, NId::fx, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fy[i],
-                                        mf_array, NId::fy, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array_node, NId::fy, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fz[i],
-                                        mf_array, NId::fz, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array_node, NId::fz, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                    interpolate_grid_to_particle(p_ptr[i], particle_data_array_p[i],
+                                        mf_array_cell, CId::p, domain_coords_low, inv_cell_sizes, linear_hat_function_3D, true);
         });
     }
 }
 
 void
 MPMParticleContainer::
-ParticleToGrid (amrex::MultiFab &mf) {
+ParticleToGrid (amrex::MultiFab &mf_node, amrex::MultiFab &mf_cell) {
     const Geometry& gm = m_gdb->Geom(0); // Get Geometry
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> domain_coords_low = gm.ProbLoArray();
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = gm.InvCellSizeArray();
@@ -184,29 +190,32 @@ ParticleToGrid (amrex::MultiFab &mf) {
         auto particle_data_array_Px = attribs[PIdx::Px].data();
         auto particle_data_array_Py = attribs[PIdx::Py].data();
         auto particle_data_array_Pz = attribs[PIdx::Pz].data();
+        auto particle_data_array_p = attribs[PIdx::p].data();
 
-        const auto& mf_array = mf[pti].array();
+        const auto& mf_array_node = mf_node[pti].array();
+        const auto& mf_array_cell = mf_cell[pti].array();
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_m[i],
-              mf_array, NId::m, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array_node, NId::m, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Px[i],
-              mf_array, NId::Px, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array_node, NId::Px, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Py[i],
-              mf_array, NId::Py, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array_node, NId::Py, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Pz[i],
-              mf_array, NId::Pz, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array_node, NId::Pz, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              interpolate_particle_to_grid(p_ptr[i], particle_data_array_p[i],
+              mf_array_cell, CId::p, domain_coords_low, cell_sizes, linear_hat_function_3D, true);
         });
     }
-    mf.SumBoundary(1, 1, gm.periodicity());
+    mf_node.SumBoundary(1, 1, gm.periodicity());
 }
 
 void MPMParticleContainer::writeParticles(const int n)                                                                                         
 {                                                   
-    amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};                                                                                          
     BL_PROFILE("MPMParticleContainer::writeParticles");
-    const std::string& pltfile = amrex::Concatenate("plots/plt", n, 5);                                                                             
-    this->WritePlotFile(pltfile, "particles", labels);                                                                                                
+    const std::string& pltfile = amrex::Concatenate("plots/particle", n, 5);
+    this->WritePlotFile(pltfile, "particles", PIdx::labels);
 }
 
 

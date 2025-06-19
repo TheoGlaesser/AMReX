@@ -114,6 +114,30 @@ what is missing in other works? which gap are we filling or what are we contribu
 
 -   timestepping method for the calculation of the new velocities depending on the old velocities and the forces/acceleration and calculation of the new position and deformation
 
+### MPM in Amrex
+
+Amrex provides block-structured adaptive mesh refinement algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
+
+In our Code and examples we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
+
+The most basic data structures in AMReX is a Box, which defines a rectangular index space, a BoxArray, which is a collection of boxes which covers up the computational domain and a DistributionMapping which specifies which boxes are distributed to which MPI rank.
+
+On top of that are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+
+The MultiFab is a multi-dimensional array array of data associated with the grid boxes that stores grid-based field variables like mass velocity and gradients. As it is associated with the grid boxes it supports parallel communication via MPI and enables GPU offloading. In practice that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU.
+
+```         
+for every MultiFabRegion in MultiFab:
+    ParallelFor on MultiFabRegion:
+        //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
+```
+
+The ParticleContainer provides a data structure suitable for managing Lagrangian particles, which have a arbitrary amount of attributes like mass, velocity or pressure. Particles stored as arrayOfStructs or StructsOfArrays.
+
+existing implementations? (gefundener Code, Paper)
+
+challenges: P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs/ StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
+
 ### General Idea of the timestepping:
 
 1.  calculate forces dependend on new positions and velocities
@@ -142,17 +166,17 @@ what is missing in other works? which gap are we filling or what are we contribu
 
     $()^{n}$ and $(  )^{n+1}$ denote the old and the current timestep.
 
-    $a$: acceleration of the particle (in our case a 3D vector for every particle)
+    $a$: acceleration of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $v$: velocity of the particle (in our case a 3D vector for every particle)
+    $v$: velocity of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $x$: position of the particle (in our case a 3D vector for every particle)
+    $x$: position of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $f$: the forces acting on the particle (in our case a 3D vector for every particle)
+    $f$: the forces acting on the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $m$: the mass of the particle (a scalar)
+    $m$: the mass of the particle ($\in \mathbb{R}$)
 
-    \$\\Delta t \$: the timestep size for our current step
+    $\Delta t$: the timestep size for our current step
 
 ### Time loop pseudo code
 
@@ -344,6 +368,32 @@ we have to use several multifabs (two) two save the data for the velocities and 
 
 ![](images/graph_frac_step_amrex.png)
 
+$()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
+
+u: velocity of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
+
+x: position of the particle ($\in \mathbb{R}^3$ for every particle)
+
+P: the impulses of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
+
+H: the momentum update ( $\in \mathbb{R}^3$ on every grid point)
+
+p: the pressure on the grid points ($\in \mathbb{R}$ for every grid point)
+
+$p_{corr}$: the pressure correction term on the grid points ($\in \mathbb{R}$ for every grid point)
+
+m: the mass of the particle or on the grid point ($\in \mathbb{R}$ for every particle and grid point)
+
+$g_z$ : gravitational acceleration in the z-direction ($\in \mathbb{R}$ for every grid point)
+
+$\Delta t$: the timestep size for our current step
+
+MF1: the node centered multifab which mainly stores the velocities
+
+MF2: the cell centered multifab which mainly stores the pressures
+
+corrector
+
 #### CFL Conditions (for finite explicit finite differences)
 
 $$
@@ -402,61 +452,15 @@ Das ergebnis der Frage könnte in der These beantwortet werden: Explain DataStru
 
 TODO: übersetzen
 
+### Boundary Conditions:
+
+Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
+
+For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. After our velocity update, we check for possible collision planes. If a collision is detected, the center of mass of the particle is reflected across to the collision plane and the velocity is corrected. A more detailed explanation of this approach can be found in Filho's paper.
+
 ### AMReX library
 
 #### Problems we faced regarding AMReX
-
-```         
-for step in 0:max_time:
-    Particle to grid
-    Calculate Forces
-    Grid Forces to Particles
-    Move particles
-```
-
-## Calculating Pressure:
-
-To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
-
-$\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)$
-
-(Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
-
-$W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}$
-
-(Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
-
-To calculate the Pressure, we use the Tait equation:
-
-${\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}$
-
-which, in numerics, is used in the following form, as we say $p_0$ from above is not important, as we only need the derivative of the Pressure, therefore a constant won't change our result. Instead of $B$ you later call it $p_0$, so the $p_0$ from above and below are not the same.
-
-$p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)$
-
-$p_0 = \frac{\rho_0 c_0^2}{\gamma}$
-
-$\rho_0$ is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
-
-$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure.
-
-${\gamma={\frac {c_{p}}{c_{v}}}\approx 7}$
-
-p is clamped between $-\alpha \cdot p_0 < p < p_{max}$. We clamp with $p_{max}$ to avoid drastic pressure changes and Pressure gradients to ensure Realistic Results. $\alpha$ is chosen so, that the gravitational force cancels out with the pressure at free surfaces (like in free surface flows). We don't clamp it with 0, because we still want a pressure gradient in horizontal direction ( not in gravitational direction). This way we assure, that we don't pull the particles in the "vacuum".
-
-Then the acceleration term of the Pressure is:
-
-${\displaystyle {a_{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
-
-$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$
-
-$r_n$ is distance of particle p and j.
-
-### Boundary Conditions:
-
-To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
-
-TODO insert picture of mirrored particles
 
 ## MPI/Parallelization Part:
 
