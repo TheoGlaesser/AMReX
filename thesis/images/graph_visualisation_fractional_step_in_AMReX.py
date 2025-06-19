@@ -3,14 +3,14 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 
 # --- Einträge ---
-g1= r"Momentum predictor step:"+ "\n" + r"$H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \frac{1}{Re} \nabla^2 u^{n}$ "+ "\n" + r" where the data is stored in: " + "\n" + r" MF1: $u^{n}$, $H^{n}$ " + "\n" + r" MF2: $p^{n}$"
+g1= r"$u^{n} = \frac{P^{n}}{m}$ "+ "\n" + r"Momentum predictor step:"+ "\n" + r"$\bullet$ $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \frac{1}{Re} \nabla^2 u^{n} - m*g_{z}$ " + "\n" + r"$\bullet$ $u^{*} = u^{n} + \Delta t * H^{n}$" + "\n" + r"$\bullet$ $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$ " + "\n" + r" $\bullet$ solve poisson solver for p_corr" + "\n" + r"$\bullet$ $ p^{n+1} = p^{n} + p_{corr}^{n+1}$" + "\n" + r"Momentum Corrector Step:" + "\n" + r"$\bullet$ $H^{n+1} = \frac{1}{\rho}\nabla p_{corr}^{n+1} + H^{n}$" + "\n" + r"$\bullet$ where the data is stored in: " + "\n" + r" MF1: $H^{n}$, $u^{n}$, $u^{*}$, $f^{n+1}$  " + "\n" + r"  MF2: $p^{n}$, $p_{corr}$, $p^{n+1}$ " 
 g2= r"$\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$ " + "\n" + r" solve poisson solver for p_corr" + "\n" + r" $p^{n+1} = p^{n} + p_{corr}^{n+1}$"+ "\n" + r" $\nabla p^{n+1} = f_{press}^{n+1}$" + "\n" + r"where the data is stored in:" + "\n" + r" MF1: $u^{*}$, f_{press} " + "\n" + r"  MF2: $p^{n}, $p^{n+1}, $p_{corr}$ "
-p1= "$u^{n}$"
-p2= r"$u^{*} = u^{n} + \Delta t * H^{n}$"
-p3 = r"$u^{n+1}= u^{*} -\frac{\Delta t}{\rho} f_{press}$"
-particle_entries = [p1, p2, p3]
+p1= r" $\bullet$ $u^{n}$, m " + "\n" + r"$\bullet$ $P^{n} = m * u^{n}$ "
+#p2= r"$u^{*} = u^{n} + \Delta t * H^{n}$"
+p3 = r"Update velocity and position:" + "\n" + r"$\bullet$ $u^{n+1}= u^{n} +\Delta t * H^{n+1}$" + "\n" + r" $\bullet$ $x^{n+1}= x^{n} + \Delta t * u^{n+1}$"
+particle_entries = [p1, p3]
 
-grid_entries     = [g1, g2]
+grid_entries     = [g1]
 
 x_particle = 0.5
 x_grid = 5.0
@@ -41,43 +41,43 @@ for i, text in enumerate(particle_entries):
     box = FancyBboxPatch((x_particle - 0.8, y - 0.4), 1.6, 0.8,
                          boxstyle="round,pad=0.05", fc='white', ec='black')
     ax.add_patch(box)
-    ax.text(x_particle, y, text, ha='center', va='center', fontsize=16)
+    ax.text(x_particle, y, text, ha='center', va='center', fontsize=18)
     particle_coords.append((x_particle + 0.8, y))  # rechter Rand
 
 # Grid-Zellen
 for i, text in enumerate(grid_entries):
     y = y_start - i * y_gap_g
-    box = FancyBboxPatch((x_grid - 0.8, y - 0.7), 1.6, 1.5,
+    box = FancyBboxPatch((x_grid - 0.8, y - 2.0), 1.6, 2.7,
                          boxstyle="round,pad=0.05", fc='white', ec='black')
     ax.add_patch(box)
-    ax.text(x_grid, y, text, ha='center', va='center', fontsize=16)
+    ax.text(x_grid, y-0.5, text, ha='center', va='center', fontsize=18)
     grid_coords.append((x_grid - 0.8, y))  # linker Rand
 
 # --- Pfeile mit Beschriftung ---
 # Pfeile von Particle -> Grid (links nach rechts)
 arrows = [
-    (0, 0, "interpolate from particles onto the grid"),
-    (1, 1, "interpolate from particles onto the grid"),
+    (0, 0, "interpolate mass and momentum from particles onto the grid"),
+    #(1, 1, "interpolate from particles onto the grid"),
 ]
 
 for p_idx, g_idx, label in arrows:
     start = particle_coords[p_idx]
     end = grid_coords[g_idx]
     arrow = FancyArrowPatch(start, end,
-                            connectionstyle="arc3,rad=0.05",
+                            connectionstyle="arc3,rad=0.0",
                             arrowstyle='-|>',
                             color='gray',
                             linewidth=2.0,
                             mutation_scale=20)
     ax.add_patch(arrow)
-    offset = 0.2
+    offset = 0.1
     mid_x = (start[0] + end[0]) / 2
     mid_y = (start[1] + end[1]) / 2 + offset
     # Richtung des Pfeils (Vektor)
     dx = end[0] - start[0]
     dy = end[1] - start[1]
 
-    angle =  np.degrees(np.arctan2(dy, dx)) +2.5 # Winkel in Grad
+    angle =  np.degrees(np.arctan2(dy, dx)) #+2.0 # Winkel in Grad
 
     # Normale auf den Pfeil-Vektor (für Versatz)
     length = (dx**2 + dy**2)**0.5
@@ -85,36 +85,36 @@ for p_idx, g_idx, label in arrows:
     norm_y = dx / length
 
     # Text etwas über den Pfeil platzieren
-    offset = -0.15  # Abstand zum Pfeil, kannst anpassen
+    offset = 0.0  # Abstand zum Pfeil, kannst anpassen
 
     ax.text(mid_x + norm_x*offset, mid_y + norm_y*offset, label,
-            fontsize=14, color='black', ha='center', va='center', rotation=angle)
+            fontsize=13, color='black', ha='center', va='center', rotation=angle)
     #ax.text(mid_x, mid_y, label, fontsize=12, color='black', ha='center')
 
 
 # Pfeile von Grid -> Particle (rechts nach links)
 reverse_arrows = [
-    (0, 1, "apply and interpolate forces from MF1 onto the particle"),   # Beispiel: Grid entry 1 -> Particle entry 0
-    (1, 2, "apply and interpolate forces from MF1 onto the particle"), # Beispiel: Grid entry 1 -> Particle entry 2
+    (0, 1, "interpolate forces from MF1 onto the particles"),   # Beispiel: Grid entry 1 -> Particle entry 0
+    #(1, 2, "apply and interpolate forces from MF1 onto the particle"), # Beispiel: Grid entry 1 -> Particle entry 2
 ]
 
 for g_idx, p_idx, label in reverse_arrows:
     start = grid_coords[g_idx]
     end = particle_coords[p_idx]
     arrow = FancyArrowPatch(start, end,
-                            connectionstyle="arc3,rad=-0.05",  # negativer Radius für Krümmung nach unten
+                            connectionstyle="arc3,rad=-0.0",  # negativer Radius für Krümmung nach unten
                             arrowstyle='-|>',
                             color='gray',
                             linewidth=2.0,
                             mutation_scale=20)
     ax.add_patch(arrow)
     mid_x = (start[0] + end[0]) / 2
-    mid_y = (start[1] + end[1]) / 2 - 0.15  # Beschriftung etwas unter dem Pfeil
+    mid_y = (start[1] + end[1]) / 2 - 0.25  # Beschriftung etwas unter dem Pfeil
     # Richtung des Pfeils (Vektor)
     dx = end[0] - start[0]
     dy = end[1] - start[1]
 
-    angle =  np.degrees(np.arctan2(dy, dx)) + 180.0 -5.0# Winkel in Grad
+    angle =  np.degrees(np.arctan2(dy, dx)) + 180.0 -5.5# Winkel in Grad
 
     # Normale auf den Pfeil-Vektor (für Versatz)
     length = (dx**2 + dy**2)**0.5
@@ -122,10 +122,10 @@ for g_idx, p_idx, label in reverse_arrows:
     norm_y = dx / length
 
     # Text etwas über den Pfeil platzieren
-    offset = -0.2  # Abstand zum Pfeil, kannst anpassen
+    offset = -0.35  # Abstand zum Pfeil, kannst anpassen
 
     ax.text(mid_x + norm_x*offset, mid_y + norm_y*offset, label,
-            fontsize=14, color='black', ha='center', va='center', rotation=angle)
+            fontsize=13, color='black', ha='center', va='center', rotation=angle)
     #ax.text(mid_x, mid_y, label, fontsize=9, color='black', ha='center')
 # --- Layout ---
 ax.set_xlim(-0.5, 7)
