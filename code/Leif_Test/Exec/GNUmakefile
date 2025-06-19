@@ -32,4 +32,4 @@ include $(AMREX_HOME)/Src/LinearSolvers/Make.package
 
 include $(AMREX_HOME)/Tools/GNUMake/Make.rules
 
-CXXFLAGS = -g3 -pthread
+CXXFLAGS = -g -pthread
