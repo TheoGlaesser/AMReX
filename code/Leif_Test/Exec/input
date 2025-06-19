@@ -10,3 +10,8 @@ mu = 0.1
 dt = 0.001
 stop_time = 100
 max_step = 200
+
+#Boundary conditions
+bc_lower=2 2 0				#0->Periodic 1->Noslipwall 2->Slipwall 
+bc_upper=2 2 0				#0->Periodic 1->Noslipwall 2->Slipwall 
+

@@ -108,7 +108,7 @@ void MPMParticleContainer::SpawnParticlesCustom (const std::vector<std::array<am
 
             std::array<ParticleReal,PIdx::nattribs> attribs;
             attribs[PIdx::m]  = 1;
-            attribs[PIdx::vx] = 0; // RandomNormal(0.0, 0.25);
+            attribs[PIdx::vx] = 1; // RandomNormal(0.0, 0.25);
             attribs[PIdx::vy] = 0; // RandomNormal(0.0, 0.25);
             attribs[PIdx::vz] = 0; // RandomNormal(0.0, 0.25);
             attribs[PIdx::fx] = 0;
@@ -210,9 +210,9 @@ void MPMParticleContainer::writeParticles(const int n)
 }
 
 
-void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)  
-{
+void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm, const amrex::Array<int,3>& bc_hi, const amrex::Array<int,3>& bc_lo) {
   amrex::Real consts_g = 9.81;
+  std::cout << "bc_high: " << bc_hi << "\n" << "bc_lo: " << bc_lo << "\n";
 
   for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
     auto& particles = pti.GetArrayOfStructs();
@@ -272,38 +272,65 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
     });
 
     // Bounce Code Here 
-    const amrex::Real consts_bounce = 0.6;
+    const amrex::Real consts_bounce = 0.8;
     const amrex::Real eps = std::numeric_limits<amrex::Real>::epsilon() * 10;
     const amrex::Box& domain = gm.Domain();
     const amrex::RealBox& real_box = gm.ProbDomain();
+
     amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
+           Real vel_out[AMREX_SPACEDIM] = {particle_vx_array[i], particle_vy_array[i], particle_vz_array[i]};
+           bool modify_pos = false;
+
             if (p_ptr[i].pos(0) < real_box.lo(0)) {
-                p_ptr[i].pos(0) = real_box.lo(0) + eps;
-                particle_vx_array[i] *= - consts_bounce;
-            }
+                modify_pos = apply_bc(bc_lo[0], vel_out, consts_bounce);
+
+                if(modify_pos) {
+                  p_ptr[i].pos(0) = real_box.lo(0) - eps;
+                }
+             }
+
             else if(p_ptr[i].pos(0) > real_box.hi(0)) {
-                p_ptr[i].pos(0) = real_box.hi(0) - eps;
-                particle_vx_array[i] *= - consts_bounce;
+                modify_pos = apply_bc(bc_hi[0], vel_out, consts_bounce);
+
+                if(modify_pos) {
+                  p_ptr[i].pos(0) = real_box.hi(0) - eps;
+                }
             }
+
             if (p_ptr[i].pos(1) < real_box.lo(1)) {
-                p_ptr[i].pos(1) = real_box.lo(1) + eps;
-                particle_vy_array[i] *= - consts_bounce;
+                modify_pos = apply_bc(bc_lo[1], vel_out, consts_bounce);
+                if(modify_pos) {
+                  p_ptr[i].pos(1) = real_box.lo(1) - eps;
+                }
             }
+
             else if(p_ptr[i].pos(1) > real_box.hi(1)) {
-                p_ptr[i].pos(1) = real_box.hi(1) - eps;
-                particle_vy_array[i] *= - consts_bounce;
+                modify_pos = apply_bc(bc_hi[1], vel_out, consts_bounce);
+                if(modify_pos) {
+                  p_ptr[i].pos(1) = real_box.hi(1) - eps;
+                } 
             }
+
             if (p_ptr[i].pos(2) < real_box.lo(2)) {
-                p_ptr[i].pos(2) = real_box.lo(2) + eps;
-                particle_vz_array[i] *= - consts_bounce;
+                modify_pos = apply_bc(bc_lo[2], vel_out, consts_bounce);
+                if(modify_pos) {
+                  p_ptr[i].pos(2) = real_box.lo(2) - eps;
+                } 
             }
+
             else if(p_ptr[i].pos(2) > real_box.hi(2)) {
-                p_ptr[i].pos(2) = real_box.hi(2) - eps;
-                particle_vz_array[i] *= - consts_bounce;
+                modify_pos = apply_bc(bc_hi[2], vel_out, consts_bounce);
+                if(modify_pos) {
+                  p_ptr[i].pos(2) = real_box.hi(2) - eps;
+                }
             }
-            // std::cout << "rank:" << p_ptr[i].cpu() << "";
-    });
+  
+            particle_vx_array[i] = vel_out[0];
+            particle_vy_array[i] = vel_out[1];
+            particle_vz_array[i] = vel_out[2];
+         });
   }
+
 
   // Check if NaN
   for (MPMParIter pti(*this, 0); pti.isValid(); ++pti) {
@@ -322,6 +349,41 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
 
   Redistribute();
 }  
+
+
+AMREX_GPU_DEVICE AMREX_FORCE_INLINE
+bool MPMParticleContainer::apply_bc(int bc, Real vel_out[AMREX_SPACEDIM], amrex::Real consts_bounce)
+{
+    bool modify_pos=false;
+
+    if(bc==1) //NOSLIPWALL
+    {
+        modify_pos=true;
+        vel_out[0]=0;
+        vel_out[1]=0;
+        vel_out[2]=0;
+    }
+
+    else if(bc==2) //SLIPWALL
+    {
+    	//normal is into the domain
+        modify_pos=true;
+        vel_out[0]*= - consts_bounce;
+        vel_out[1]*= - consts_bounce;
+        vel_out[2]*= - consts_bounce;
+    }
+
+    else if(bc==0) //nothing to do if periodic/outflow
+    {
+    }
+
+    else
+    {
+    	amrex::Abort("\nUnknown boundary condition");
+    }
+    return modify_pos;
+}
+
 
 void MPMParticleContainer::CalculateOnParticles()
 {

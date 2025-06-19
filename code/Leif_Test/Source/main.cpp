@@ -41,7 +41,7 @@ int main (int argc, char* argv[])
                                                                    update pressure
                                                                    calculate forces */
       container.GridToParticle(application.m_mf_node);          // interpolate forces
-      container.updateParticles(application.dt, application.m_gm); // Calculate new velocity + position
+      container.updateParticles(application.dt, application.m_gm, application.get_bc_hi(), application.get_bc_lo()); // Calculate new velocity + position
 
       amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), application.m_mf_node, NId::labels, application.m_gm, step+1, step+1);
       container.writeParticles(step+1);

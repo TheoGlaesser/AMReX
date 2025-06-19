@@ -16,6 +16,8 @@ class Application
    void initializeGrid(amrex::RealBox const &);
    std::vector<std::array<amrex::Real,3>> getStartingPositions() const {return starting_positions;}
    amrex::Array<int,3> getPeriodic() {return is_periodic;}
+   amrex::Array<int,3> get_bc_hi() {return bc_hi;}
+   amrex::Array<int,3> get_bc_lo() {return bc_lo;}
 
    amrex::Box createDomain();
    amrex::MultiFab createMultiFab(const amrex::Box& domain, const amrex::BoxArray box_array, const amrex::DistributionMapping& distribution_mapping); 
@@ -47,6 +49,8 @@ class Application
     int box_array_max_size = 10;
     int number_of_particles = 10;
     amrex::Array<int,3> is_periodic = {0, 0, 0};
+    amrex::Array<int,3> bc_lo = {0, 0, 0};
+    amrex::Array<int,3> bc_hi = {0, 0, 0};
     std::vector<std::array<amrex::Real,3>> starting_positions = {{0, 0, 0}};
 
     // Constants
@@ -136,6 +140,8 @@ void Application::loadProblem()
     pp.get("box_array_max_size", box_array_max_size);
     pp.get("number_of_particles", number_of_particles);
     pp.get("is_periodic", is_periodic);
+    pp.get("bc_lower", bc_lo);
+    pp.get("bc_upper",bc_hi);
     amrex::RealBox domain({-1.0, -1.0, -1.0}, {-0.5, 1.0, 0.5});
     starting_positions = ParticleListGrid(domain, {static_cast<int>(std::ceil(number_of_particles * 0.25)), number_of_particles, number_of_particles});
   }
@@ -293,7 +299,7 @@ void Application::CalculateOnGrid()
       amrex::Real f_drag_z = consts_mu * (vz_xx + vz_yy + vz_zz);
 
       ////// Calculate Momentum Predictor (H)
-      amrex::Real g = 9.81;
+      amrex::Real g = 98.1;
       amrex::Real density = 1000;
       amrex::Real Re = 10000;
       mf_array(i, j, k, NId::Hx) = - mf_array(i, j, k, NId::dpdx) / density + f_drag_x / Re;

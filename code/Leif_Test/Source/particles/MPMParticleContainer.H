@@ -45,6 +45,9 @@ public:
     void GridToParticle (amrex::MultiFab &mf);
     void ParticleToGrid(amrex::MultiFab &mf);
     void writeParticles(const int n);
-    void updateParticles(amrex::Real dt, amrex::Geometry& gm);
+    void updateParticles(amrex::Real dt, amrex::Geometry& gm, const amrex::Array<int,3>& bc_hi, const amrex::Array<int,3>& bc_lo);
     void CalculateOnParticles();
+
+    AMREX_GPU_DEVICE AMREX_FORCE_INLINE
+    bool apply_bc(int bc, amrex::Real vel_out[AMREX_SPACEDIM], amrex::Real consts_bounce);
 };
