@@ -158,11 +158,11 @@ GridToParticle (amrex::MultiFab &mf) {
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fx[i],
-                                        mf_array, GIdx::fx, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array, NId::fx, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fy[i],
-                                        mf_array, GIdx::fy, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array, NId::fy, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
                                     interpolate_grid_to_particle(p_ptr[i], particle_data_array_fz[i],
-                                        mf_array, GIdx::fz, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
+                                        mf_array, NId::fz, domain_coords_low, inv_cell_sizes, linear_hat_function_3D);
         });
     }
 }
@@ -189,13 +189,13 @@ ParticleToGrid (amrex::MultiFab &mf) {
 
         amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_m[i],
-              mf_array, GIdx::m, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array, NId::m, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Px[i],
-              mf_array, GIdx::Px, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array, NId::Px, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Py[i],
-              mf_array, GIdx::Py, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array, NId::Py, domain_coords_low, cell_sizes, linear_hat_function_3D);
               interpolate_particle_to_grid(p_ptr[i], particle_data_array_Pz[i],
-              mf_array, GIdx::Pz, domain_coords_low, cell_sizes, linear_hat_function_3D);
+              mf_array, NId::Pz, domain_coords_low, cell_sizes, linear_hat_function_3D);
         });
     }
     mf.SumBoundary(1, 1, gm.periodicity());
@@ -228,10 +228,10 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
     auto particle_fy_array = attribs[PIdx::fy].data();
     auto particle_fz_array = attribs[PIdx::fz].data();
 
-    // Add Gravity Force
+/*     // Add Gravity Force
     amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
           particle_fz_array[i] -=  particle_m_array[i] * consts_g;
-    });
+    }); */
 
     // Update Velocity
     amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {

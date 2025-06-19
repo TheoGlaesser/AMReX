@@ -18,8 +18,7 @@ int main (int argc, char* argv[])
     container.SpawnParticlesCustom(application.getStartingPositions());
 
     // Save Starting Position
-    amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
-    amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", 0, 5), application.m_mf_node, labels, application.m_gm, 0., 0);
+    amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", 0, 5), application.m_mf_node, NId::labels, application.m_gm, 0., 0);
     container.writeParticles(0);
 
 
@@ -34,13 +33,17 @@ int main (int argc, char* argv[])
 
       container.CalculateOnParticles();
       application.ClearGrid();
-      container.ParticleToGrid(application.m_mf_node);
-      application.CalculateOnGrid();
-      container.GridToParticle(application.m_mf_node);
-      container.updateParticles(application.dt, application.m_gm);
+      container.ParticleToGrid(application.m_mf_node);          // interpolate mass and momentum
+      application.CalculateOnGrid();                            /* Calculate Velocity
+                                                                   Momentum Predictor
+                                                                   Calculate u_star (intermediate velocity)
+                                                                   Poisson for p_coorection
+                                                                   update pressure
+                                                                   calculate forces */
+      container.GridToParticle(application.m_mf_node);          // interpolate forces
+      container.updateParticles(application.dt, application.m_gm); // Calculate new velocity + position
 
-      amrex::Vector<std::string> labels = {"m", "px", "py", "pz", "vx", "vy", "vz", "fx", "fy", "fz"};
-      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), application.m_mf_node, labels, application.m_gm, step+1, step+1);
+      amrex::WriteSingleLevelPlotfile(amrex::Concatenate("plots/plt", step+1, 5), application.m_mf_node, NId::labels, application.m_gm, step+1, step+1);
       container.writeParticles(step+1);
 
       time += application.dt;

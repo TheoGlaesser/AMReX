@@ -3,27 +3,9 @@
 #include <AMReX_ParticleContainer.H>
 #include <vector>
 
-struct PIdx
-{
-    enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
-        m = 0,
-        Px, Py, Pz,
-        vx, vy, vz,
-        fx, fy, fz,
-        nattribs
-    };
-};
+#include "Indexes.h"
 
-struct GIdx
-{
-  enum { // Particle Attributes stored in amrex::ParticleContainer's struct-of-arrays
-    m = 0,
-    Px, Py, Pz,
-    vx, vy, vz,
-    fx, fy, fz,
-    nattribs
-  };
-};
+
 
 class MPMParIter
     : public amrex::ParIter<0, 0, PIdx::nattribs>
