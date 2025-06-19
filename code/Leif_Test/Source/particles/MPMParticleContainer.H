@@ -42,8 +42,8 @@ public:
         { }
 
     void SpawnParticlesCustom (const std::vector<std::array<amrex::Real,3>>& custom_positions);
-    void GridToParticle (amrex::MultiFab &mf);
-    void ParticleToGrid(amrex::MultiFab &mf);
+    void GridToParticle (amrex::MultiFab &mf_node, amrex::MultiFab &mf_cell);
+    void ParticleToGrid(amrex::MultiFab &mf_node, amrex::MultiFab &mf_cell);
     void writeParticles(const int n);
     void updateParticles(amrex::Real dt, amrex::Geometry& gm);
     void CalculateOnParticles();

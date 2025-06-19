@@ -189,10 +189,10 @@ amrex::MultiFab Application::SolvePressurePoisson()
   // initial guess
   sol.setVal(0.);
 
-  int use_precond = 2; // TODO make available in input file
+  int use_precond = 0; // TODO make available in input file
   gmres_poisson.usePrecond(use_precond);
   gmres_poisson.setVerbose(2);
-  gmres_poisson.solve(sol, rhs, 1.e-12, 0.);
+  gmres_poisson.solve(sol, rhs, 1.e-5, 0.);
 
   return sol;
 }
@@ -213,6 +213,21 @@ void Application::CalculateOnGrid()
       mf_array(i, j, k, NId::vx) = mf_array(i, j, k, NId::Px) / mf_array(i, j, k, NId::m);
       mf_array(i, j, k, NId::vy) = mf_array(i, j, k, NId::Py) / mf_array(i, j, k, NId::m);
       mf_array(i, j, k, NId::vz) = mf_array(i, j, k, NId::Pz) / mf_array(i, j, k, NId::m);
+    });
+  }
+
+  // Normalize pressure
+  for(amrex::MFIter mfi(m_mf_cell); mfi.isValid(); ++mfi)
+  {
+    const amrex::Box& box = mfi.validbox();
+    const amrex::Array4<amrex::Real>& mf_cell = m_mf_cell.array(mfi);
+    const amrex::Array4<amrex::Real>& mf_node = m_mf_node.array(mfi);
+
+    amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
+      amrex::Real m = mf_node(i, j, k, NId::m) + mf_node(i+1, j, k, NId::m) + mf_node(i, j+1, k, NId::m) + mf_node(i, j, k+1, NId::m) +
+                      mf_node(i+1, j+1, k, NId::m) + mf_node(i+1, j, k+1, NId::m) + mf_node(i, j+1, k+1, NId::m) + mf_node(i+1, j+1, k+1, NId::m);
+      if (std::abs(m) <= std::numeric_limits<amrex::Real>::epsilon()) return;
+      mf_cell(i, j, k, CId::p) /= 0.125*m;
     });
   }
 
@@ -291,9 +306,9 @@ void Application::CalculateOnGrid()
       amrex::Real f_drag_z = consts_mu * (vz_xx + vz_yy + vz_zz);
 
       ////// Calculate Momentum Predictor (H)
-      amrex::Real g = 9.81;
-      amrex::Real density = 1000;
-      amrex::Real Re = 10000;
+      amrex::Real g = 0; // 9.81;
+      amrex::Real density = 10.;
+      amrex::Real Re = 100.;
       mf_array(i, j, k, NId::Hx) = - mf_array(i, j, k, NId::dpdx) / density + f_drag_x / Re;
       mf_array(i, j, k, NId::Hy) = - mf_array(i, j, k, NId::dpdy) / density + f_drag_y / Re;
       mf_array(i, j, k, NId::Hz) = - mf_array(i, j, k, NId::dpdz) / density + f_drag_z / Re - mf_array(i, j, k, NId::m) * g;
@@ -305,9 +320,6 @@ void Application::CalculateOnGrid()
       mf_array(i, j, k, NId::vz_star) = mf_array(i, j, k, NId::vz) + dt * mf_array(i, j, k, NId::Hz);
 
 
-/*       mf_array(i, j, k, NId::fx) = f_drag_x;
-      mf_array(i, j, k, NId::fy) = f_drag_y;
-      mf_array(i, j, k, NId::fz) = f_drag_z; // - mf_array(i, j, k, NId::m) * consts_g; */
     });
   }
 
@@ -366,7 +378,7 @@ void Application::compute_dp_dx(int pressure_index, int gradient_index){
       const amrex::Array4<amrex::Real>& ca = m_mf_cell.array(mfi);
 
       //TODO
-      amrex::Real dx = 1.;
+      amrex::Real dx = m_gm.CellSizeArray()[0];
 
       amrex::ParallelFor(fullbox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
 	    na(i+1, j+1, k+1, gradient_index)  = 0.25 * (ca(i+1, j, k, pressure_index) - ca(i, j, k, pressure_index))/dx;
@@ -397,7 +409,7 @@ void Application::compute_dp_dy(int pressure_index, int gradient_index){
       const amrex::Array4<amrex::Real>& ca = m_mf_cell.array(mfi);
 
       //TODO
-      amrex::Real dx = 1.;
+      amrex::Real dx = m_gm.CellSizeArray()[1];
 
       amrex::ParallelFor(fullbox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
 	    na(i+1, j+1, k+1, gradient_index)  = 0.25 * (ca(i  , j+1, k  , pressure_index) - ca(i  , j  , k  , pressure_index))/dx;
@@ -428,7 +440,7 @@ void Application::compute_dp_dz(int pressure_index, int gradient_index){
       const amrex::Array4<amrex::Real>& ca = m_mf_cell.array(mfi);
 
       //TODO
-      amrex::Real dx = 1.;
+      amrex::Real dx = m_gm.CellSizeArray()[2];
 
       amrex::ParallelFor(fullbox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
 	    na(i+1, j+1, k+1, gradient_index)  = 0.25 * (ca(i  , j  , k+1, pressure_index) - ca(i  , j  , k  , pressure_index))/dx;
@@ -442,15 +454,5 @@ void Application::compute_dp_dz(int pressure_index, int gradient_index){
 void Application::ClearGrid()
 {
   m_mf_node.setVal(0.0);
-
-/*   for(amrex::MFIter mfi(m_mf_node); mfi.isValid(); ++mfi)
-  {
-    const amrex::Box& box = mfi.validbox();
-    const amrex::Array4<amrex::Real>& mf_array = m_mf_node.array(mfi);
-
-    amrex::ParallelFor(box, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
-      for(int l = 0; l < NId::nattribs; l++)
-        mf_array(i, j, k, l) = 0;
-    });
-  } */
+  m_mf_cell.setVal(0.0);
 }
