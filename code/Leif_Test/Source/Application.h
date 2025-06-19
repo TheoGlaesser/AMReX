@@ -159,6 +159,8 @@ amrex::MultiFab Application::SolvePressurePoisson()
   amrex::MultiFab rhs(m_ba_cell, m_dm, 1, 0);
   amrex::MultiFab sol(m_ba_cell, m_dm, 1, 0);
 
+  std::cout << NId::vx << "\n";
+
   amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> cell_sizes = m_gm.CellSizeArray();
   for(amrex::MFIter mfi(rhs); mfi.isValid(); ++mfi)
   {
