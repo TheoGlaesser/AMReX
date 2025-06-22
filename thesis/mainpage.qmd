@@ -325,7 +325,9 @@ TODO Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/20
 TODo Quellen: <https://www.sciencedirect.com/science/article/pii/S004578252500372X>\
 <https://www.sciencedirect.com/science/article/pii/S0045782524003207>
 
-<https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>\
+<https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>
+
+<https://www.sciencedirect.com/science/article/pii/S0021999116305721>\
 
 One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglect the value at i:
 
