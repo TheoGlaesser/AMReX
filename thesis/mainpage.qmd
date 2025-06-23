@@ -88,11 +88,15 @@ Amrex: often utilized, highly parallelizable and good framework for that, adapti
 
 ### MPM in Amrex.
 
-existing implementations? (gefundener Code, Paper)
+#### existing implementations: (gefundener Code, Paper)
 
-challenges: P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs/ StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
+exascale group Code
 
-### Summary
+#### challenges: 
+
+P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs/ StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
+
+#### Summary:
 
 what is missing in other works? which gap are we filling or what are we contributing?
 
