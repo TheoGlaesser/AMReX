@@ -8,6 +8,8 @@ Even though several MPM solver exist already, integration into the AMReX framewo
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
+MPM FLIP (velocity interpolation onto particles): <https://pdf.sciencedirectassets.com/272570/1-s2.0-S0021999100X04226/1-s2.0-0021999186902111/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjECIaCXVzLWVhc3QtMSJIMEYCIQCtY7%2BaHJ5qMd35eRKoyMxLiiVmM9aGE5ZeL%2FinLo%2B%2BAwIhAJvmoPwvhqAv9U4afSD0rHgTxiSHbJpe4DJ2cZb%2FAwN1KrMFCBsQBRoMMDU5MDAzNTQ2ODY1IgyqG2VP1sXsMRv6SdgqkAWOlUmbhZX8psyuzjphZs8QuI4ZDHSEF3iTLPC2J6FnMCI5YvFAQqh2mrVQaRSbqhVgKildRGZzRKdkO13onATGhCLpiILgFw5TxmHuxO1FYLQBi5fdedSrlxDYfJa8k4iVx8%2BHUpnvgtgzMrhQ7KaEJmHaFweHsLK6SM5doq0JSSJbhJTlZO0jOgaPhg6Bv52m56farNC2MKFLJSHNvNKKb0FYVxDvJ2rkQb3hsNonGSu6Ty8X05mrkOhvmlJJ9HNo62Y6RGWzEQJTYIC%2BcUp2cY9oL3hryMxJLM%2BME5h72bWQiB1darm1S%2BpjoHGQPEe7k17xiuHhpYzljy0ZqRJzhDgXB7iNtiNUFYM9YB0vlUrDnNcJoaVAK1NAUnzJfoOP5Pke%2Bk8UMKtfRyFWRAbk%2BHkIyg0MIL1ALSHvLPMg4PFKgJA0JWtM8I9BvVJHz4xcIvWXAzcQ1%2FGQqcvvk8M2Bc43LWoxwbUzogJp3z0BtNEJJ%2Bsc3Zby1%2FFHtMwvQgRe2f0zZX5gTFiMKi7WlT26zlNl3FEpcyK5p6scoxsRMgSyIAhZX96ziy%2BiAA%2BhdiiQWOzJFWK5fhSCM8wfYp6c%2FzvIu83aKS3woPDKJ7AG2aHZX1K1CvQ3yvlMcsGdPq6SWfBjCkjbJOelqf4V6EC%2BFFtrFScY955xWVRU5Nc7N0J5HcAnVUDBQMb2HndHyAz4iPlqyl6Nn4LfGyXsDPakUYZq1gTzznysshhXTMW5rAUsZsOeBUqrkqWU204SdWEKcd9h92vpUeO7FqBp9UZ%2BinRhnY6QVHkNtKjXngzMNIKnQdtXebZqs2sncI8RACUE4%2BrdSGgKJiZQHmatDLuKTYkL4V70Qa8AxbkhDckjpjCon%2BbCBjqwAV%2FXmRXUNN4vNWhR5gZ0RcP89fNauZoVcOCy5di20ienTEEJ%2BYT2zouIzg6Oam2b7FFNaAHZQ6pdmOwDC%2BbOIlVMc03gI656FXrhN9cwKicl4yddp6nOOmXKxJsxhxRJM5cZUlFHop6OJFOrHvLalJwWn1OtC9eoChwWp9svsZbH8%2Fv0YSAv6myigVmv6YBGJhPDiIMWsYI11jC8Wb1mZvmFYCpRWU81uhO5ssNdO3CW&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20250623T182050Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTYZ5OAVVF4%2F20250623%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=db3557100e02a611e477913cf39fa0d0d98f7d3c68ce7a47457658319b81a225&hash=2d5794ec045dff207f4b714ab9c11e6c505c49a0775bcec494a35605b98ba3a1&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=0021999186902111&tid=spdf-3ca8e80b-c6c4-4954-96ed-013f7a74272c&sid=839edf46109a784ff449d0273dc0a49de372gxrqa&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&rh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=020b5f56545350555302&rr=9546006f8978dbfb&cc=de>
+
 The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagragian (particle) and the Eulerian (grid) view.
 
 MPM was chosen as it combines the strength of both particle and grid methods to avoid certain weaknesses of both methods.
@@ -209,6 +211,10 @@ MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S
 ### calculating the pressure using the equations of state on the particles (SPH method)
 
 Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+
+SPH progress until 2005:<https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
+
+Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
 We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we stared with the following method:
 
