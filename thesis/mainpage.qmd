@@ -6,6 +6,8 @@ Even though several MPM solver exist already, integration into the AMReX framewo
 
 ### introduction to the Material Point Method
 
+Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
+
 The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagragian (particle) and the Eulerian (grid) view.
 
 MPM was chosen as it combines the strength of both particle and grid methods to avoid certain weaknesses of both methods.
@@ -14,9 +16,11 @@ MPM was chosen as it combines the strength of both particle and grid methods to 
 
 MPM can reduce the numerical diffusion created by the advection term in a grid based method as MPM advects particles.
 
-Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach.
+Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
 
 And also MPM allows contact and direct interactions between particles which create a lot of new possibilities for our applications, use cases and also for the boundary conditions.
+
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
 
 #### MPM advantages compared to (Lagragian) particle-based methods
 
@@ -27,6 +31,8 @@ Additionally in particle based method we do not have a direct spatial structure 
 MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities limited in particle-based methods. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies.
 
 Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows but also general fluids and the combination of fluid and granular flows.
+
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
 
 ### numerical schemes in MPM
 
@@ -92,7 +98,7 @@ Amrex: often utilized, highly parallelizable and good framework for that, adapti
 
 exascale group Code
 
-#### challenges: 
+#### challenges:
 
 P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs/ StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
 
@@ -202,6 +208,8 @@ MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S
 
 ### calculating the pressure using the equations of state on the particles (SPH method)
 
+Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+
 We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we stared with the following method:
 
 To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
@@ -209,6 +217,8 @@ To calculate the Pressure of the Fluid, we first have to calculate the density. 
 $\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)$
 
 (Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
+
+(Source: <https://arxiv.org/pdf/1304.3692>)
 
 $W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}$
 
@@ -239,6 +249,8 @@ p is clamped between $-\alpha \cdot p_0 < p < p_{max}$. We clamp with $p_{max}$ 
 Then the acceleration term of the Pressure is:
 
 ${\displaystyle {a_{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
+
+@Lee2007
 
 $\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$\$
 
@@ -498,3 +510,5 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 ![](images/paste-25.png){width="195"}
 
 ![](images/paste-26.png){width="505"}
+
+Notes:
