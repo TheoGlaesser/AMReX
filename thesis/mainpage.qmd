@@ -222,6 +222,8 @@ $\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right
 
 $W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}$
 
+Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+
 (Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
 
 To calculate the Pressure, we use the Tait equation:
@@ -238,6 +240,8 @@ $p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)$
 
 $p_0 = \frac{\rho_0 c_0^2}{\gamma}$
 
+Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+
 $\rho_0$ is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
 
 $c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure.
@@ -248,13 +252,27 @@ p is clamped between $-\alpha \cdot p_0 < p < p_{max}$. We clamp with $p_{max}$ 
 
 Then the acceleration term of the Pressure is:
 
-${\displaystyle {a_{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
+${\displaystyle {a_{p}^{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
+
+Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 @Lee2007
 
-$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$\$
+$\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla W(r_n, h)$
 
 $r_n$ is distance of particle p and j.
+
+To get the final acceleration usedd to compute the new velocities and the new positions of the Particles the Viscous stress forces and other external body and surface forces must be taken into consideration.
+
+${\displaystyle {a_{p} = \frac {\mathrm {d} {{v}}_{p}}{\mathrm {d} t}}=a_{p}^{pressure}+\frac{g}{Fr^2}-\sum _{j}m_{j}*\tau_{jp},}$
+
+$\tau_{jp}$ :denotes the viscous stress induced between the current particle and the neighboring particle j.
+
+Fr: denotes the Froude number $Fr = \tfrac{u}{\sqrt{gL}}$which comes from the non dimensionalisation of the Momentum equation. With L and u as the characteristic length and velocity
+
+Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+
+TODO fractional step SPH einfügen: <https://pdf.sciencedirectassets.com/272570/1-s2.0-S0021999100X00447/1-s2.0-S0021999199962460/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjECIaCXVzLWVhc3QtMSJIMEYCIQCtS%2Bh7P%2ByQKhHhRmqOs7vtldZIEBpQAveOfBniAHe0DQIhAKa%2BzbGvbLmvM0PqacYqm4DWtZyN0NdQMfV2NuhKY4gMKrMFCBoQBRoMMDU5MDAzNTQ2ODY1IgzzN8xBekWTkXUS3usqkAX%2FHbedT%2BGpb5FfyyO8FxO3AlNWM0O5M8Maq0ocMB1vfrBbJhTT163D05Y0ChITFKqmft47uphEECxFnpmBCLrACkiUD21bhoHuP%2FlcJrhOvTSKtBPb8UNse7SrRJYzj%2FeLZsykfQu1wBw%2F%2F5aK6PKA3w5ziggm7zibAmWm8niPNng8OSZPU4BWKi8y9hKmCb9pdgdPtFnBDNtcys3hMexMAsMoxYVrgLshqHR7VaQDnEV1p9m7b53k9GY7jL6RDcb9IAIafw21V5iY1kgj1Q0Hupp%2F7KN6C1vCbBrlhD42fnOL5AAbtimJ6r%2BniTgxY92P3yfxCG0icyYPh%2FokKum3HbTriljz9wbMpUDGjnWvqGySLbEFxxEO2Ax8vSEs92ZdPKw1pbSY5lXMk9bMynLlcomjfckzxoAgQWudof7XSToogLMqb6O2LGR6recC0QIfH9j%2FJFzStBsujmJG9m9nBBMCErA5KabXWegxIq0w%2FP3huYbCJxUaA7v8StEgzxDGKUZebo%2B9tlsRcTX23FO61Bn2BpfKDaoSKDz5QN20R9o24dpGmJDcOfxgujGkZDjkUY8j8O7vZGzHJ07%2BJojYyyMzL1DGF5YsukNeUbuFi94sGsuIZjEICrAmpdjizwr%2BK3Ge9i0pjJk4PuFi%2Fe%2BDq6tjaNNaNVAtIKjCfie%2BEjOWyDLe1CWpRIqiACxm9xQmwV8sMCxqv2nYZRtRPSELmFksOktTZzHoceMihbfSOwrgwdFEMKdz5KIEFShm2dEB665VM519QWBRrrrxHwDfyAgidu3N9A5BpCopAArGDLbkc4DfDMLU9js0KXTE1OdatzuS45eYz5evpt5JIhaP%2FhbYckeSx4TIwasIuQAHzzCpmubCBjqwASG50ngvm6tdWXn5TADXX635znhlToj7RGIvKUjVq2fNX9KrBy7%2Fby%2BB9lZY4m%2FBV%2FLdtZOsLA7KUA49BR1InU%2Fs%2F2QFVy1shttVauyEFkZ%2Bi9vxAMc2kR07CRgTMy%2B49FuubPWznmYkhSkslrf7qp3hItZ69ghNg5lBd7d7Yl%2FuPyV1jVx3zGlSNgGNmu%2BrdtwiVEoNzRk1mYUqDqxG02vkJSLK1hFiNb%2Fz8fQP9Eoa&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20250623T182354Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTYXELWAR7C%2F20250623%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=83681e9a5705c042081a2b5861205524d1245f2cf08dbbbde6bd8f0591cb87df&hash=340cd2e56c6afd6887846cc012b3235bbe57db8fddc333288d93b60ac91355f7&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=S0021999199962460&tid=spdf-b537aa5a-3595-408e-8c3b-f5c658686a07&sid=839edf46109a784ff449d0273dc0a49de372gxrqa&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&rh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=020b5f56545350510053&rr=954604e71960dbfb&cc=de>
 
 #### Boundary Conditions:
 
