@@ -102,7 +102,69 @@ exascale group Code
 
 #### challenges:
 
-P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs/ StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
+##### Particle to Grid
+
+To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
+
+To interpolate some field variable $\phi$ onto the grid, we use the formula:
+
+$$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$
+
+TODO: Quelle für lineare Interpolation finden?
+
+Where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
+
+Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $v$, impulse $p$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
+
+$$v=\frac{p}{m}$$
+
+This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
+
+TODO: do we interpolate pressure? this would add more complexity because of the staggered grid.
+
+As interpolation function, a linear hat function is sufficient. Any higher degree function would have a bigger kernel, therefore include particles that lie farther away. This increases the smoothing of the data which in turn acts as a numeric diffusion.
+
+TODO: picture of hat function and higher degree function in 1D as example. Mabe even show diffusion
+
+Creating a sum over all particles for every node is way computationally way to expensive. It is more efficient to Loop over all the Particles and calculate the index of surrounding nodes from the particles position in the grid. For particle $P$ in $x$ direction this would be:
+
+$$i_{lower} = \lfloor P_x / \Delta x\rfloor$$
+
+$$i_{upper} = \lceil P_x / \Delta x\rceil$$
+
+Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added to node $i$.
+
+This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
+
+TODO?: picture of particle not in side the kernel of a node
+
+##### Grid to Particle
+
+Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
+
+$$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$
+
+Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
+
+##### Staggered Grid
+
+To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
+
+When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
+
+The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+
+![](images/paste-20.png){width="214"}TODO: Prettier picture
+
+##### ParticleContainer Object
+
+In the AMReX ParticleContainer, each component that a particle holds can either be stored in a Structs of Arrays (SoA) or a Arrays of Structs (AoS) fashion.
+
+TODO: Explain AoS and SoA? Is it suitable for this thesis?
+
+For simplicity we decided to store everything in SoA fashion.
+
+Andere Challange: P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs / StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
 
 #### Summary:
 
@@ -515,7 +577,7 @@ For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses
 
 #### Problems we faced regarding AMReX
 
-## MPI/Parallelization Part:
+## Ghost cell problem: {#sec-ghostcells}
 
 Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
 
