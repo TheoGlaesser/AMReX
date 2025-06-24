@@ -598,3 +598,127 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 ![](images/paste-26.png){width="505"}
 
 Notes:
+
+# Project outline
+
+## Intro
+
+-   is done a the end
+
+## State of the art
+
+### MPM
+
+-   Particle
+
+-   Grid
+
+-   interpolation
+
+### Free Surface Flow
+
+-   how to model:
+
+    -   level set ( no air )
+
+    -   multi phase ( air included )
+
+### What combines them
+
+-   MPM aka SPH
+
+-   iMPM
+
+-   what are similarities ....
+
+### Methods
+
+-   What methods are available
+
+-   and which do we use
+
+## AMReX
+
+-   amrex abstracts mpi -\> good and easy paralelization
+
+Amrex provides block-structured adaptive mesh refinement algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
+
+In our Code and examples we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
+
+### Components
+
+The most basic data structures in AMReX is a Box, which defines a rectangular index space, a BoxArray, which is a collection of boxes which covers up the computational domain and a DistributionMapping which specifies which boxes are distributed to which MPI rank.
+
+On top of that are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+
+The MultiFab is a multi-dimensional array array of data associated with the grid boxes that stores grid-based field variables like mass velocity and gradients. As it is associated with the grid boxes it supports parallel communication via MPI and enables GPU offloading. In practice that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU.
+
+```         
+for every MultiFabRegion in MultiFab:
+    ParallelFor on MultiFabRegion:
+        //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
+```
+
+The ParticleContainer provides a data structure suitable for managing Lagrangian particles, which have a arbitrary amount of attributes like mass, velocity or pressure. Particles stored as arrayOfStructs or StructsOfArrays.
+
+-   grid: cell centered, node centered, multifab
+
+-   particles: particle contianer
+
+### Parallelization
+
+-   MPI
+
+-   GPU
+
+-   How does it work
+
+-   How do loops work how is it parrallelized
+
+### Implementation
+
+-   so habe wir amrex benutzt um die sachen umzusetzen
+
+<!-- -->
+
+-   Boundary Conditions
+
+<!-- -->
+
+-   how we implemented P2G and G2P
+
+-   how we calculate Gradients ( Finite differenzen)
+
+-   staggered grid ?
+
+## Test Cases
+
+### Goal
+
+-   Dam Break
+
+<!-- -->
+
+-   was soll implementiert werden
+
+-   Definition der methode (? danke ingo?)
+
+-   Problem definition and boundary coniditons
+
+-   Ergebnis ( hat es geklappt ? )
+
+-   Vergleich mit exagoop/paper results
+
+### Was kappt?
+
+-   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
+
+<!-- -->
+
+-   MPI/paralelization klappt
+
+-   P2G and G2P kalppt
+
+-   Gradient berechnen klappt
+
+-   Particle movement
