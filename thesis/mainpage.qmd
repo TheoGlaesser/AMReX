@@ -44,84 +44,27 @@ Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via
 
 variants of MPM
 
-Variants of the Material Point Method: Specializations, Use Cases, and Numerical Trade-offs
-The Material Point Method (MPM) is a hybrid Eulerian–Lagrangian numerical approach developed to simulate problems involving large deformations, contact, fracture, and complex material behavior. Since its inception by Sulsky et al. (1994), MPM has gained widespread adoption in computational mechanics, especially for dynamic solid mechanics problems such as impacts, granular flows, and multi-phase interactions.
+Variants of the Material Point Method: Specializations, Use Cases, and Numerical Trade-offs The Material Point Method (MPM) is a hybrid Eulerian–Lagrangian numerical approach developed to simulate problems involving large deformations, contact, fracture, and complex material behavior. Since its inception by Sulsky et al. (1994), MPM has gained widespread adoption in computational mechanics, especially for dynamic solid mechanics problems such as impacts, granular flows, and multi-phase interactions.
 
 MPM discretizes a continuum body using a set of Lagrangian material points that carry physical state variables, including mass, position, velocity, temperature, and internal stress states. These points interact via a background Eulerian computational grid, which facilitates field updates and spatial derivatives without requiring a permanent mesh. This mesh-free character gives MPM a distinct advantage over traditional finite element methods (FEM), particularly in simulating problems with topological changes, such as fracture or extreme deformations.
 
 However, the original MPM formulation suffers from several limitations, particularly related to cell-crossing instabilities, numerical dissipation, and low interpolation accuracy. Over the past decades, numerous MPM variants and extensions have been developed to address these issues. These include Generalized Interpolation Material Point (GIMP), Convected Particle Domain Interpolation (CPDI), Multigrid MPM, and others. Each method introduces specific improvements—whether through advanced interpolation schemes, stabilization techniques, or integration strategies—tailored to particular classes of problems.
 
-This section overviews prominent MPM specializations, comparing their methodologies, strengths, and limitations, and typical use cases. 
+This section overviews prominent MPM specializations, comparing their methodologies, strengths, and limitations, and typical use cases.
 
-Standard MPM
-	In MPM, the material domain is represented by a set of material points or particles and uses a mixed Eulerian–Lagrangian method in which Lagrangian particles carry history-dependent state data and an Eulerian background grid is used for calculation of derivatives and solving the momentum equation. In general, this background mesh is fixed in space and does not experience any distortion. The Lagrangian particles are followed throughout the deformation, and there is no need to map the history data from one point to another. Also, the MPM formulation does not include nonlinear convection terms as appear in Eulerian formulations because the background grid is considered as an updated reference. In summary, the MPM has the advantages of both Eulerian and Lagrangian formulations. Another interesting feature of traditional MPM is that this method enforces no-slip contact between bodies automatically without any further computational costs. However, the MPM suffers from a ‘cell crossing instability’ for problems involving large displacements. This instability occurs whenever particles cross boundaries of any cell in the computational background grid and is due to the lack of smoothness of the grid basis functions used as the interpolation and mapping functions in the MPM.
-The solution procedure of MPM consists of three major phases for any time step. In the first phase, material data and external forces are mapped from the particles to the grid. The lumped mass matrix and nodal force array are formed at the grid nodes. During the second phase, nodal accelerations are determined by solving the discretized momentum equations as in the standard finite element method (FEM). Finally at the current time step, the location, velocity, and deformation gradient of the particles are updated based on the kinematic solution on the grid nodes. At the end of time step, the deformed grid is discarded and the same regular grid is used for the next time step to avoid mesh distortion. In other words, large deformations are modeled by moving the particles through the grid. Because field variables are saved at particles, MPM has the advantages of both Eulerian and Lagrangian descriptions.
-The standard MPM is subject to a so-called ringing instability caused by a sudden jump in basis function gradient as a particle crosses a cell boundary. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library
+Standard MPM In MPM, the material domain is represented by a set of material points or particles and uses a mixed Eulerian–Lagrangian method in which Lagrangian particles carry history-dependent state data and an Eulerian background grid is used for calculation of derivatives and solving the momentum equation. In general, this background mesh is fixed in space and does not experience any distortion. The Lagrangian particles are followed throughout the deformation, and there is no need to map the history data from one point to another. Also, the MPM formulation does not include nonlinear convection terms as appear in Eulerian formulations because the background grid is considered as an updated reference. In summary, the MPM has the advantages of both Eulerian and Lagrangian formulations. Another interesting feature of traditional MPM is that this method enforces no-slip contact between bodies automatically without any further computational costs. However, the MPM suffers from a ‘cell crossing instability’ for problems involving large displacements. This instability occurs whenever particles cross boundaries of any cell in the computational background grid and is due to the lack of smoothness of the grid basis functions used as the interpolation and mapping functions in the MPM. The solution procedure of MPM consists of three major phases for any time step. In the first phase, material data and external forces are mapped from the particles to the grid. The lumped mass matrix and nodal force array are formed at the grid nodes. During the second phase, nodal accelerations are determined by solving the discretized momentum equations as in the standard finite element method (FEM). Finally at the current time step, the location, velocity, and deformation gradient of the particles are updated based on the kinematic solution on the grid nodes. At the end of time step, the deformed grid is discarded and the same regular grid is used for the next time step to avoid mesh distortion. In other words, large deformations are modeled by moving the particles through the grid. Because field variables are saved at particles, MPM has the advantages of both Eulerian and Lagrangian descriptions. The standard MPM is subject to a so-called ringing instability caused by a sudden jump in basis function gradient as a particle crosses a cell boundary. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library
 
-FLIP (fluid-implicit particle) (Brackbill in 1986)
-	Removes dissipation from PIC, noisier than PIC, and unstable at times. in PIC, particle to-grid transfer followed by grid-to-particle transfer is a true filter ing of the instability. However, while PIC forces all information through the grid, FLIP preserves some particle information which allows the instability to persist and grow unpredictably over mul tiple time steps. 
-This is quite unlike FLIP, which avoids dissipation at the cost of losing stability The Affine Particle-In-Cell Method
-	algorithm for fluid flow on an adaptive grid. 
-It is apparent that FLIP is less accurate than finite difference methods. It is also somewhat more expensive, 10.1016/0021-9991(86)90211-1
-    
-APIC affine particle in cell method 
-	The current state leaves us with the difficult choice for every simulation we run: (1) bias our simulation toward PIC, effectively avoiding instability at the expense of dissipation, or (2) bias our simulation toward FLIP, getting more lively simulations at the expense of noise and possible unstable behavior. In this paper, we present a third option. In particular, we control noise by keeping the pure filter property of PIC but minimizing information loss by enriching each particle with a 3x3 matrix, giving locally affine (rather than locally constant) description of the flow. This Affine Particle-In-Cell (APIC) method effectively reduces dissipation, preserves angular momentum, and prevents instabilities. Furthermore, we demonstrate that the method is applicable to both incompressible liquids and Material Point Method (MPM) simulations [Sulsky et al. 1995]. 
-neither improves nor exacerbates the ringing instability 
-Another minor disadvantage of the approach is the need to store an extra matrix per particle and perform a few extra operations during the transfers. In practice, we have found the extra storage and trans fer cost to be negligible as runtime costs are typically dominated by the magnitude of the velocities and our CFL The Affine Particle-In-Cell Method
-	Transfers affine velocity fields to reduce dissipation and artifacts 
+FLIP (fluid-implicit particle) (Brackbill in 1986) Removes dissipation from PIC, noisier than PIC, and unstable at times. in PIC, particle to-grid transfer followed by grid-to-particle transfer is a true filter ing of the instability. However, while PIC forces all information through the grid, FLIP preserves some particle information which allows the instability to persist and grow unpredictably over mul tiple time steps. This is quite unlike FLIP, which avoids dissipation at the cost of losing stability The Affine Particle-In-Cell Method algorithm for fluid flow on an adaptive grid. It is apparent that FLIP is less accurate than finite difference methods. It is also somewhat more expensive, 10.1016/0021-9991(86)90211-1
 
-GIMP Generalized Interpolation Material Point method
-	The specialization to the MPM algorithm
-is shown. In the second section a GIMP algorithm is de-
-veloped in which the interpolation functions are in C 1 (as
-opposed to MPM, for which they are in C 0 ) 
-Two practical advan-
-tages of the GIMP methods stand out it this context. The
-first is the advantage of using a spatially fixed mesh in
-generating the weighting functions used to develop con-
-tinuous representations of discrete data. The second is
-the lack of any special treatment required near computa-
-tional boundaries due to weighting function overlap 
-Constitutive mod-
-els are implemented only on the particles in all GIMP
-methods. In evaluating constitutive response on material
-points, there is an implicit assumption that neighboring
-points have similar histories CMES | The Generalized Interpolation Material Point Method
-The generalized interpolation material point (GIMP) method 3 is a generalization of the MPM that accounts for finite spatial extent occupied by each particle. MPM and GIMP have been successfully used in simulation of a range of complicated engineering problems including finite deformation plasticity, thin membranes, cracks and fracture, sea ice dynamics, granular materials, multiscale problems, hypervelocity impact, and dynamic analysis of saturated porous media among others 4-16.
-In summary, the MPM has the advantages of both Eulerian and Lagrangian formulations. Another interesting feature of traditional MPM is that this method enforces no-slip contact between bodies automatically without any further computational costs. However, the MPM suffers from a ‘cell crossing instability’ for problems involving large displacements. This instability occurs whenever particles cross boundaries of any cell in the computational background grid and is due to the lack of smoothness of the grid basis functions used as the interpolation and mapping functions in the MPM. By introducing weighting functions and gradient weighting functions with a higher degree of smoothness, the GIMP is capable of reducing these errors and improving accuracy 3. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library
-	Uses C1 continuous weighted functions to reduce dissipation and providing a higher accuracy 
-	Uses extended particle domains to smooth interpolation
+APIC affine particle in cell method The current state leaves us with the difficult choice for every simulation we run: (1) bias our simulation toward PIC, effectively avoiding instability at the expense of dissipation, or (2) bias our simulation toward FLIP, getting more lively simulations at the expense of noise and possible unstable behavior. In this paper, we present a third option. In particular, we control noise by keeping the pure filter property of PIC but minimizing information loss by enriching each particle with a 3x3 matrix, giving locally affine (rather than locally constant) description of the flow. This Affine Particle-In-Cell (APIC) method effectively reduces dissipation, preserves angular momentum, and prevents instabilities. Furthermore, we demonstrate that the method is applicable to both incompressible liquids and Material Point Method (MPM) simulations \[Sulsky et al. 1995\]. neither improves nor exacerbates the ringing instability Another minor disadvantage of the approach is the need to store an extra matrix per particle and perform a few extra operations during the transfers. In practice, we have found the extra storage and trans fer cost to be negligible as runtime costs are typically dominated by the magnitude of the velocities and our CFL The Affine Particle-In-Cell Method Transfers affine velocity fields to reduce dissipation and artifacts
 
-CPDI 
-	By using alternative grid basis functions, division of particle domains along cell boundaries is avoided. This work is called the convected particle domain interpolation (CPDI) method because it convects initially rectangular particle domains into parallelograms, and it constructs an alternative basis function field over the particle that exactly interpolates the grid basis function at the parallelogram's corners using the standard 4-node finite element interpolation. The proposed method can be naturally generalized to higher order interpolation, as well as three-dimensional problems. The proposed technique will be shown to eliminate instabilities observed in uGIMP and cpGIMP without significantly increasing computational cost.
-Consequently, the CPDI method is capable of more accurately tracking particle domains with a computational cost comparable with original GIMP.
-The CPDI method has been developed and demonstrated to be generally more accurate and efficient than the uGIMP and cpGIMP methods. The accuracy improvement is achieved by allowing particle domains to track with the material motion in such a way that an initially rectangular particle domain deforms into a parallelogram according to the local tangent mapping. The efficiency improvement, which allows evaluation of the MPM integrals without having to partition the integration domain into element intersections, is achieved by replacing the standard grid basis functions with alternative grid basis functions that are a finite element interpolation of the standard grid basis to the parallelogram corners. Similar to the standard grid basis, the alternative grid basis is a partition of unity. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library
-	Minimizes dissipation by improving the interpolation between particles and grid
-	Racks deformation of particle domain for better accuracy
+GIMP Generalized Interpolation Material Point method The specialization to the MPM algorithm is shown. In the second section a GIMP algorithm is de- veloped in which the interpolation functions are in C 1 (as opposed to MPM, for which they are in C 0 ) Two practical advan- tages of the GIMP methods stand out it this context. The first is the advantage of using a spatially fixed mesh in generating the weighting functions used to develop con- tinuous representations of discrete data. The second is the lack of any special treatment required near computa- tional boundaries due to weighting function overlap Constitutive mod- els are implemented only on the particles in all GIMP methods. In evaluating constitutive response on material points, there is an implicit assumption that neighboring points have similar histories CMES \| The Generalized Interpolation Material Point Method The generalized interpolation material point (GIMP) method 3 is a generalization of the MPM that accounts for finite spatial extent occupied by each particle. MPM and GIMP have been successfully used in simulation of a range of complicated engineering problems including finite deformation plasticity, thin membranes, cracks and fracture, sea ice dynamics, granular materials, multiscale problems, hypervelocity impact, and dynamic analysis of saturated porous media among others 4-16. In summary, the MPM has the advantages of both Eulerian and Lagrangian formulations. Another interesting feature of traditional MPM is that this method enforces no-slip contact between bodies automatically without any further computational costs. However, the MPM suffers from a ‘cell crossing instability’ for problems involving large displacements. This instability occurs whenever particles cross boundaries of any cell in the computational background grid and is due to the lack of smoothness of the grid basis functions used as the interpolation and mapping functions in the MPM. By introducing weighting functions and gradient weighting functions with a higher degree of smoothness, the GIMP is capable of reducing these errors and improving accuracy 3. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library Uses C1 continuous weighted functions to reduce dissipation and providing a higher accuracy Uses extended particle domains to smooth interpolation
 
-MMPM multigrid MPM
-	Combines MPM and multigrid techniques to improve numerical efficiency of the simulation of solid body dynamics with large deformations. The solution is performed on multiple grid levels to eliminate high-frequency and low-frequency errors efficiently.
-converges faster due to the correction of errors simultaneously. 
-Efficient simulations for complex material and large deformations. 
-MLS MPM
-	MLS is most popular in the areas of deformation and surface reconstruction.
-(1) Particles to grid. Use APIC[Jiangetal.2015] or PolyPIC [Fu etal.2017] to transfer mass and momentum from the particles to the grid (2) Update grid momentum. Use either symplectic Euler(with force given by Eq. 18) or backward Euler (with force differential given by Eq. 19) to update grid momentum. (3) Grid to particles. Use APIC or PolyPIC to transfer velocities and affine/polynomial coefficients from the grid to the particles. (4) Particle deformation gradient. Update particle deformation gradient using the MLS approximation to the velocity gradient (Eq. 17). (5) Update particleplasticity. Project particle deformation gradient for plasticity (if there is any). (6) Particle advection. Particle positions are updated with their new velocities. The only differences between MLS-MPM and traditional MPM are the force expression in step (2) and the F update in step (4). In fact, step (4) in MLS-MPM is simpler than MPM due to the reuse of Cn+1 p constructed in step (3). Step (2) in MLS-MPM is also easier to implement than MPM, and allows an easy-to-achieve performance gain as discussed in §6. A Moving Least Squares Material Point Method with Displacement Discontinuity and Two-Way Rigid Body Coupling
-	Improves interpolation accuracy via MLS basis functions
-	Tran, Quoc-Anh; Solowski, Wojciech; Berzins, Martin; Gulkey, James (2020). "A convected particle least square interpolation material point method". International Journals for Numerical Methods in Engineering. 121 (6): 1068–1100. Bibcode:2020IJNME.121.1068T. doi:10.1002/nme.6257. S2CID 209961739.
-Explicit runs faster and is easier to implement 
-	Time step size is restricted by CFL condition, which means the time step is small
-	conditionally stable
-	cheap per step, many steps
-	Applied to fluids, granular materials, and impact problems
-Implicit guaranteed stability, even for large timesteps
-	Larger timesteps possible
-	more stable for stiff materials
-	expensive per timestep
-	Applied to solid mechanics, elasto-plasticity
+CPDI By using alternative grid basis functions, division of particle domains along cell boundaries is avoided. This work is called the convected particle domain interpolation (CPDI) method because it convects initially rectangular particle domains into parallelograms, and it constructs an alternative basis function field over the particle that exactly interpolates the grid basis function at the parallelogram's corners using the standard 4-node finite element interpolation. The proposed method can be naturally generalized to higher order interpolation, as well as three-dimensional problems. The proposed technique will be shown to eliminate instabilities observed in uGIMP and cpGIMP without significantly increasing computational cost. Consequently, the CPDI method is capable of more accurately tracking particle domains with a computational cost comparable with original GIMP. The CPDI method has been developed and demonstrated to be generally more accurate and efficient than the uGIMP and cpGIMP methods. The accuracy improvement is achieved by allowing particle domains to track with the material motion in such a way that an initially rectangular particle domain deforms into a parallelogram according to the local tangent mapping. The efficiency improvement, which allows evaluation of the MPM integrals without having to partition the integration domain into element intersections, is achieved by replacing the standard grid basis functions with alternative grid basis functions that are a finite element interpolation of the standard grid basis to the parallelogram corners. Similar to the standard grid basis, the alternative grid basis is a partition of unity. A convected particle domain interpolation technique to extend applicability of the material point method for problems involving massive deformations - Sadeghirad - 2011 - International Journal for Numerical Methods in Engineering - Wiley Online Library Minimizes dissipation by improving the interpolation between particles and grid Racks deformation of particle domain for better accuracy
 
-The key observation is that normally a single particle receives data from multiple grid points, but it is typically forced to reduce those influences to a single constant value, leading to loss of information (dissipation). 
-B-Splines are smooth functions providing a higher accuracy. They can cause dissipation, especially when using explicit time integration methods, if the time stepping is not sufficiently fine.  
+MMPM multigrid MPM Combines MPM and multigrid techniques to improve numerical efficiency of the simulation of solid body dynamics with large deformations. The solution is performed on multiple grid levels to eliminate high-frequency and low-frequency errors efficiently. converges faster due to the correction of errors simultaneously. Efficient simulations for complex material and large deformations. MLS MPM MLS is most popular in the areas of deformation and surface reconstruction. (1) Particles to grid. Use APIC\[Jiangetal.2015\] or PolyPIC \[Fu etal.2017\] to transfer mass and momentum from the particles to the grid (2) Update grid momentum. Use either symplectic Euler(with force given by Eq. 18) or backward Euler (with force differential given by Eq. 19) to update grid momentum. (3) Grid to particles. Use APIC or PolyPIC to transfer velocities and affine/polynomial coefficients from the grid to the particles. (4) Particle deformation gradient. Update particle deformation gradient using the MLS approximation to the velocity gradient (Eq. 17). (5) Update particleplasticity. Project particle deformation gradient for plasticity (if there is any). (6) Particle advection. Particle positions are updated with their new velocities. The only differences between MLS-MPM and traditional MPM are the force expression in step (2) and the F update in step (4). In fact, step (4) in MLS-MPM is simpler than MPM due to the reuse of Cn+1 p constructed in step (3). Step (2) in MLS-MPM is also easier to implement than MPM, and allows an easy-to-achieve performance gain as discussed in §6. A Moving Least Squares Material Point Method with Displacement Discontinuity and Two-Way Rigid Body Coupling Improves interpolation accuracy via MLS basis functions Tran, Quoc-Anh; Solowski, Wojciech; Berzins, Martin; Gulkey, James (2020). "A convected particle least square interpolation material point method". International Journals for Numerical Methods in Engineering. 121 (6): 1068–1100. Bibcode:2020IJNME.121.1068T. doi:10.1002/nme.6257. S2CID 209961739. Explicit runs faster and is easier to implement Time step size is restricted by CFL condition, which means the time step is small conditionally stable cheap per step, many steps Applied to fluids, granular materials, and impact problems Implicit guaranteed stability, even for large timesteps Larger timesteps possible more stable for stiff materials expensive per timestep Applied to solid mechanics, elasto-plasticity
 
+The key observation is that normally a single particle receives data from multiple grid points, but it is typically forced to reduce those influences to a single constant value, leading to loss of information (dissipation). B-Splines are smooth functions providing a higher accuracy. They can cause dissipation, especially when using explicit time integration methods, if the time stepping is not sufficiently fine.
 
 ![Pseudocode for Multigrid MPM using Amrex library (for good scalability)](images/paste-4.png)
 
@@ -760,17 +703,68 @@ The ParticleContainer provides a data structure suitable for managing Lagrangian
 
 <!-- -->
 
--   Boundary Conditions
+### Boundary Conditions
 
-<!-- -->
+Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
 
--   how we implemented P2G and G2P
+For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. Figure FIG4 gives a step by step explanation of the algorithm.
 
--   how we calculate Gradients ( Finite differenzen)
+#### Algorithm. Physical reflective boundary conditions: collision detection and response
 
--   staggered grid ?
+Input: Geometry (geometric plane equations), initial and final positions of the particles LOOP: for each particle in the domain do:
 
-## Test Cases
+1\. Calculate how far away each particle's center of mass is from each plane at the end of its velocity update in every iteration
+
+2.  Check for possible collision planes
+
+3.  Select the collision plane based on the particle's shortest trajectory.​
+
+4.  Reflect the centre of mass of the particle based on the collision plane identified
+
+5.  Adjust the particle's velocity to account for the impact
+
+6.  Verify that the particle has returned to the interior of the domain after reflection
+
+7.  if particle has not returned to the domain then
+
+8.  Repeat steps 2 to 7 until particle returns to the domain​
+
+Output: new positions of the centres of mass and particle velocities at the end of each iteration
+
+1.  how we implemented P2G and G2P
+
+2.  how we calculate Gradients ( Finite differenzen)
+
+3.  staggered grid ?
+
+## Validation
+
+In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
+
+|        |              |
+|--------|--------------|
+| $\rho$ | 997 $kg/m^3$ |
+| $\mu$  | 0.001Nm/s    |
+| $H0$   | 0.2 $𝑚$      |
+| $𝐿0$   | 0.1 $𝑚$      |
+
+![Fig.FIG. Dambreak problem setup:](images/paste-32.png){fig-cap="Sketch of dam-break problem in a tank" width="517"}
+
+The recently described experimental configuration can be translated into an MPM model with the following values boundary conditions and values.
+
+![Fig.FIG1. MPM problem setup:](images/paste-37.png){width="529"}
+
+|                           |             |
+|---------------------------|-------------|
+| Domain Size​               | 0.5m x 0.4m​ |
+| Background grid size: ​    | 75x80​       |
+| Shape Functions​           | Linear hat​  |
+| Number of material points​ | 6250​        |
+| CFL number Max​            | 0.1​         |
+
+For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce. In order to compare our specific simulation with the experiment, evolution of normalized position of the water-front with time will be compared.
+
+![Fig.FIG3. Validation data](images/paste-33.png){width="485"}
 
 ### Goal
 
