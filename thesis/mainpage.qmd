@@ -102,17 +102,12 @@ first visualization of particles from our own code
 
 ![](images/ScanLinesPartikel.png) ![](images/MitScanLines.png) ![](images/ScanLinesFixed.png)
 
-### Boundary Conditions:
-
-Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
-
-For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. After our velocity update, we check for possible collision planes. If a collision is detected, the center of mass of the particle is reflected across to the collision plane and the velocity is corrected. A more detailed explanation of this approach can be found in Filho's paper.
-
 # Project outline
 
 ## Problem description/abstract
 
-TODO:\
+TODO: Am ende einen guten schreiben\
+TODO: Bild von free surface als teaser einfügen ( eye candy )\
 In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
 
 The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>)
@@ -173,17 +168,13 @@ But still MPM gains popularity due to the methods ability to create simulations 
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
 
-TODO
-
--   Particle
-
--   Grid
-
--   interpolation
-
 ### Free Surface Flow
 
+TODO: echtes simuliertes gerendertes bild einer free surface?
+
 -   how to model:
+
+    -   PIC/FLIP, WCMPM...
 
     -   level set, VOF ( no air )
 
@@ -199,6 +190,8 @@ TODO
 
 ### Methods
 
+TODO: PIC/FLIP bilder wenn das geht
+
 -   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM) (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>) A few of the currently available methods are particle-in-cell, fluid implicit particle, and the generalized interpolation material point. These will be shortly stated, comparing their benefits and drawbacks. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves. (Quellen: https://www.techscience.com/CMES/v5n6/33378/pdf, https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf, https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
 
 -   and which do we use: MPM (extends and is based on the concepts of PIC and FLIP)
@@ -209,7 +202,63 @@ TODO
 
 ## Fundamental Equations
 
-TODO mathe sachen einfügen
+TODO physikalische gleichungen ( navier stokes + oberflächen spannung etc. )
+
+Navuer Stokes equation
+
+$$
+\frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0
+$$
+
+$$
+\frac{\partial (\rho \vec{v})}{\partial t} + \nabla \cdot (\rho \vec{v} \otimes \vec{v}) = -\nabla p + \nabla \cdot {\tau} + \rho \vec{f}
+$$
+
+$$
+\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{v} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot ({\tau} \cdot \vec{v}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{v}
+$$
+
+TODO:übersetzen
+
+-   $\rho$: Dichte des Fluids (kg/m³)
+-   $\vec{v}$: Geschwindigkeitsvektor des Fluids (m/s)
+-   $t$: Zeit (s)
+-   $p$: Druck (Pa)
+-   ${\tau}$: Viskoser Spannungstensor (siehe unten)
+-   $\vec{f}$: Externe Volumenkraft pro Masseneinheit (z. B. Gravitation)
+-   $e_{\text{tot}}$: Totale spezifische Energie (J/kg), d. h.\
+    $e_{\text{tot}} = e + \frac{1}{2} |\vec{v}|^2$\
+    mit:
+    -   $e$: Innere Energie pro Masse (z. B. Temperaturabhängig)
+    -   $\frac{1}{2} |\vec{v}|^2$: Kinetische Energie pro Masse
+-   $k$: Wärmeleitfähigkeit (W/m·K)
+-   $T$: Temperatur (K)
+
+incompressible and after neglecting the energy term as we do not need it for our calculations as far as we do not ish to calculate the temperature as well.
+
+$$
+\nabla \cdot \vec{v} = 0
+$$
+
+$$
+\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \nabla \cdot {\tau} + \vec{f}
+$$
+
+$$
+{\tau} = \mu \left[ \nabla \vec{v} + (\nabla \vec{v})^\top \right] - \frac{2}{3} \mu (\nabla \cdot \vec{v}) \mathbf{I}
+$$
+
+For our application the external body forces reduce to the gravitational force:
+
+$f_g=mg$
+
+-   $g$: gravitational constant which is taken as g=9.81 (m/s²)
+
+-   $m$: mass (kg)
+
+depending on the position of the particle the stress tensor reduces to a diffusive:
+
+$\nabla \cdot {\tau} = \mu\nabla^2u$
 
 ## Numerical Methods
 
@@ -225,7 +274,8 @@ TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
 4.  grid to particle transfer to calculate the new velocities, momentum dependend on the acceleration on the grid points
 
-5.  calculate new positions and deformations/stress with the new values
+5.  calculate new positions and deformations/stress with the new values\
+    TODO: Bild für stepping der partikel weil lukas das will ( FUN? )??
 
 -   different interpolations (e.g. GIMP) possible for step 3 and 4
 
@@ -287,11 +337,15 @@ To calculate the Pressure of the Fluid, we first have to calculate the density. 
 
 $\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)$
 
+TODO: nearest neighbor particle visualisation
+
 (Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
 
 (Source: <https://arxiv.org/pdf/1304.3692>)
 
 $W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}$
+
+TODO: 2D Bild kernel funktion für diesen Kernel
 
 Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
@@ -341,6 +395,8 @@ $\tau_{jp}$ :denotes the viscous stress induced between the current particle and
 
 Fr: denotes the Froude number $Fr = \tfrac{u}{\sqrt{gL}}$which comes from the non dimensionalisation of the Momentum equation. With L and u as the characteristic length and velocity
 
+TODO: Frude raus, weil nicht entdimensionieren
+
 Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 TODO fractional step SPH einfügen: <https://www.sciencedirect.com/science/article/abs/pii/S0021999199962460?fr=RR-2&ref=pdf_download&rr=9554d9901e3b3a97>
@@ -351,7 +407,10 @@ To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles
 
 TODO insert picture of mirrored particles
 
-#### calculating the pressure using a fractional step method
+### calculating the pressure using a fractional step method
+
+TODO: Free surface fractional step einfügen\
+TODO: Bild von Oberflächen kräften und wo sie wie wirken
 
 Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): <https://www.sciencedirect.com/science/article/pii/S0010465515002660>
 
@@ -375,7 +434,7 @@ $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
 This is the equation we use to decouple pressure and velocity in our fractional steps.
 
-##### the fractional step method steps
+#### the fractional step method steps
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
@@ -454,6 +513,8 @@ Also upwind and downwind differences would be nonphysical and would only work we
 
 #### collocated grid approaches
 
+TODO: collocated grid bild
+
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
 TODO: Rhie Chow paper: **Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11),**
@@ -478,7 +539,8 @@ For that reason another approach was tested.
 
 #### staggered grid approaches
 
-The staggered grid approach uses several (in our case two) different grids. TODO Bild staggered grid
+The staggered grid approach uses several (in our case two) different grids.\
+TODO Bild staggered grid
 
 In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure.
 
@@ -488,9 +550,37 @@ TODO: because
 
 TODO: v (or p) cell or node centered?
 
+##### TODO: merge with text above
+
+A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
+
+$u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+
+$\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
+
+But now, the data point where the gradient is calculated is not taken into consideration. This can lead to shallow gradients, even if the pressure is wildly oscillating.
+
+![](images/NodeCentered.png){width="200"}
+
+> Gradients are in Blue, Pressure is in Black
+
+When shifting the pressure half a cell, central differences work fine.
+
+![](images/CellCentered.png){width="200"}
+
+To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
+
+When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
+
+The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+
+![](images/paste-20.png){width="214"}TODO: Prettier picture
+
 ### Stability
 
 #### CFL Conditions (for finite explicit finite differences)
+
+TODO: Bild geschwindigkeit\*dt kleiner als Grid size
 
 $$
 \frac{\Delta t \cdot u_{\text{max}}}{\Delta x} \leq C \leq 1
@@ -516,7 +606,6 @@ This Condition is also known as the inf-sub condition which is used to ensure st
 
 TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only the convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
 
-<<<<<<< HEAD
 ### first own code and visualizations with AMReX and ParaView in C++:
 
 at first we implemented several tests to fully understand and test the abilities of Paraview in respect to our simulations using particles and grids.
@@ -635,8 +724,6 @@ TODO
 
     -   incompressible MPM (IMPM)(we implement that): <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
-=======
->>>>>>> 1af26e5 (Moved everythig around in the thesis, now only a few pebbles are left, but im too weak)
 ## AMReX
 
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
@@ -652,6 +739,8 @@ The most basic data structures in AMReX is a Box, which defines a rectangular in
 On top of that are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
 
 #### Multifab
+
+TODO: Unser bild/screenshot von einem Grid querschnitt in paraview
 
 The MultiFab is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass velocity and gradients. As it is associated with the grid boxes it supports parallel communication via MPI and enables GPU offloading. In practice that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU.
 
@@ -675,7 +764,12 @@ To iterate over the data the `MFIter` class can be used. It ensures that every M
 
 #### Particle Container
 
+TODO: Cooles bild von partikeln
+
 The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity and mass. AMReX provides the `ParticleContainer` class, which has to be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes is divided into 4 categories: integer or floating point data and for each of those if the data is stored AoS or SoA style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
+
+TODO: Expain AoS and SoA\
+TODO: Amrex documentation referenzieren
 
 > There is also a `NeighborParticleContainer` which extends the `ParticleContianer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods, as they often calculate forces directly between two particles. For MPM this is not needed.
 
@@ -774,6 +868,8 @@ MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S
 
 ### Particle to Grid
 
+TODO: interpolations bild ( e funktion / distance ? )
+
 To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
 
 To interpolate some field variable $\phi$ onto the grid, we use the formula:
@@ -810,12 +906,15 @@ TODO?: picture of particle not in side the kernel of a node
 
 ### Grid to Particle
 
+TODO: Bild für grid to particle am besten auch wieder distance functoin
+
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
 $$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$
 
 Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
 
+<<<<<<< HEAD
 ### Staggered Grid
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
@@ -868,7 +967,11 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 
 ![](images/paste-26.png){width="505"}
 
+=======
+>>>>>>> ceb7399 (TODOs added)
 ### Boundary Conditions
+
+TODO: Pictures of boundary conditions where particles do stuff and forces apply in the right direction
 
 Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
 
@@ -904,6 +1007,10 @@ Output: new positions of the centres of mass and particle velocities at the end 
 
 ## Validation
 
+TODO: Auf paper beziehen? Dam Break (Quelle Dambreak \
+daten:<https://www.sciencedirect.com/science/article/pii/S0889974614000656>)\
+TODO: Dambreak picture ( Exagoop! ) Picture Sequence
+
 In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
 
 |        |              |
@@ -931,11 +1038,7 @@ For our experimental data we take an experiment conducted by C. Martin and W. J.
 
 ![Fig.FIG3. Validation data](images/paste-33.png){width="485"}
 
-### Goal
-
--   Dam Break (Quelle Dambreak daten:<https://www.sciencedirect.com/science/article/pii/S0889974614000656>)
-
-<!-- -->
+### Goal (Dam break)
 
 -   was soll implementiert werden
 -   Definition der methode
@@ -945,9 +1048,11 @@ For our experimental data we take an experiment conducted by C. Martin and W. J.
 
 ### Was klappt?
 
--   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
+TODO: Bilder zu den Test cases ( maybe zu jedem eines )
 
-<!-- -->
+TODO: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, g2p)?)
+
+-   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
 
 -   initialisieren von Grids und Particles, timesteps
 
