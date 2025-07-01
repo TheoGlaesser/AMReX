@@ -683,6 +683,11 @@ TODO
 ### Methods
 
 -   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM) (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>)
+A few of the currently available methods are particle-in-cell, fluid implicit particle, and the generalized interpolation material point. These will be shortly stated, comparing their benefits and drawbacks. 
+Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. 
+The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. 
+Typical use cases of FLIP include high-detail fluid flow, such as breaking waves. 
+(Quellen: https://www.techscience.com/CMES/v5n6/33378/pdf, https://www.math.ucla.edu/~cffjiang/research/apic/paper.pdf, https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
 
 -   and which do we use: MPM (extends and is based on the concepts of PIC and FLIP)
 
