@@ -1,64 +1,5 @@
 # Project {.unnumbered}
 
-### Problem description/abstract:
-
-TODO:\
-In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
-
-The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>)
-
-An alternative approach to free surface flows recently, are Material Point Methods (MPM). These methods combine a particle based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems as it showed results which were very similar to physical experiments. Especially for large deformations, non-linear phenomenons like interfaces between phases or complex liquid-gas-interfaces MPM was found to be a very promising method. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440>)
-
-## State of the Art
-
-Even though several MPM solver exist already (and some of them solve free surface flow problems)(Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440> & Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>), integration into the AMReX framework or other general-purpose HPC frameworks remains limited. This projectwork reviews the numerical background of MPM and explores implementations highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
-
-### introduction to the Material Point Method
-
-Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
-
-MPM origin(steps but complicated): <https://www.sciencedirect.com/science/article/pii/0045782594901120?ref=pdf_download&fr=RR-2&rr=95808c892f011e5a>
-
-MPM FLIP (velocity interpolation onto particles): <https://www.sciencedirect.com/science/article/pii/0021999186902111?ref=pdf_download&fr=RR-2&rr=95808e739ee91e5a>
-
-Generalized interpolation Method (GIMP): <https://www.sci.utah.edu/~guilkey/MPMPubs/BardenhagenKober%20copy.pdf>
-
-The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagragian (particle) and the Eulerian (grid) view.
-
-MPM was chosen as it combines the strength of both particle and grid methods to avoid certain weaknesses of both methods.
-
-#### MPM advantages compared to (Eulerian) grid-based methods
-
-MPM can reduce the numerical diffusion created by the advection term in a grid based method as MPM advects particles.
-
-Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
-
-And also MPM allows contact and direct interactions between particles which create a lot of new possibilities for our applications, use cases and also for the boundary conditions.
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
-
-#### MPM advantages compared to (Lagragian) particle-based methods
-
-Large deformations or a big compression of particles can often lead to numerical instabilites as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities.
-
-Additionally in particle based method we do not have a direct spatial structure which we can use to derive derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
-
-MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities limited in particle-based methods. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies.
-
-Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows but also general fluids and the combination of fluid and granular flows.
-
-#### Disadvantages:
-
-But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This may also lead to numerical instabilities in certain cases.
-
-Furthermore we also have a higher computational effort as we calculate on Particles and on the grid and keep interpolating every particle. This is of course also linked to higher memory usage.
-
-The Boundary Conditions also become more complex as it is now possible and (depending on the application) necessary to apply boundary conditions on the grid and on the particles. Also the influence of the boundary conditions on the grid may lead to unwanted changes or complications on the particles and vice versa.
-
-But still MPM gains popularity due to the methods ability to create simulations that come very close to experimental validations.
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
-
 ### numerical schemes in MPM
 
 #### (Overview over different MPM Methods and specialisations or approaches:)
@@ -135,93 +76,144 @@ or
 
 but combining all of these might be too complex and will take too much time very likely
 
-### computational frameworks -\> motivation for Amrex
+### first own code and visualizations with AMReX and ParaView in C++:
 
-Amrex: often utilized, highly parallelizable and good framework for that, adaptive mesh refinement, infrsattrucutre for grids with finite element/ volume approaches and particle approaches.
+at first we implemented several tests to fully understand and test the abilities of Paraview in respect to our simulations using particles and grids.
 
-### MPM in Amrex.
+![](images/Visualization_own_grid_paraview.png)
 
-#### existing implementations: (gefundener Code, Paper)
+first visualization coarse grid in 3D from our own code (distance from one axis)
 
-exagoop Code
+![](images/Visualization_own_grid_paraview_no_mesh.png)
 
-TODO exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
+smaller grid cells (distance to one axis)
 
-#### challenges:
+![](images/Visualization_own_grid_paraview_finer.png)
 
-##### Particle to Grid
+smaller grid cells with mesh visualized (x-coordniate)
 
-To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
+![](images/Visualization_own_particles_paraview.png)
 
-To interpolate some field variable $\phi$ onto the grid, we use the formula:
+first visualization of particles from our own code
 
-$$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$
+![](images/ParticleAndStreamline.png) Kein echtes ergebnis, nur random Daten die Schön visualisiert sind. Damit können wir aber in zukunft unsere echten ergebnisse visualisieren.
 
-TODO: Quelle für lineare Interpolation finden?
+### Particle to Grid / Grid to Particle:
 
-Where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
+![](images/ScanLinesPartikel.png) ![](images/MitScanLines.png) ![](images/ScanLinesFixed.png)
 
-Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $v$, impulse $p$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
+### Boundary Conditions:
 
-$$v=\frac{p}{m}$$
+Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
 
-This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
+For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. After our velocity update, we check for possible collision planes. If a collision is detected, the center of mass of the particle is reflected across to the collision plane and the velocity is corrected. A more detailed explanation of this approach can be found in Filho's paper.
 
-TODO: do we interpolate pressure? this would add more complexity because of the staggered grid.
+# Project outline
 
-As interpolation function, a linear hat function is sufficient. Any higher degree function would have a bigger kernel, therefore include particles that lie farther away. This increases the smoothing of the data which in turn acts as a numeric diffusion.
+## Problem description/abstract
 
-TODO: picture of hat function and higher degree function in 1D as example. Mabe even show diffusion
+TODO:\
+In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
 
-Creating a sum over all particles for every node is way computationally way to expensive. It is more efficient to Loop over all the Particles and calculate the index of surrounding nodes from the particles position in the grid. For particle $P$ in $x$ direction this would be:
+The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>)
 
-$$i_{lower} = \lfloor P_x / \Delta x\rfloor$$
+An alternative approach to free surface flows recently, are Material Point Methods (MPM). These methods combine a particle based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems as it showed results which were very similar to physical experiments. Especially for large deformations, non-linear phenomenons like interfaces between phases or complex liquid-gas-interfaces MPM was found to be a very promising method. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440>)
 
-$$i_{upper} = \lceil P_x / \Delta x\rceil$$
+## State of the art
 
-Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added to node $i$.
+### MPM
 
-This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
+TODO: add? Amrex: often utilized, highly parallelizable and good framework for that, adaptive mesh refinement, infrsattrucutre for grids with finite element/ volume approaches and particle approaches.
 
-TODO?: picture of particle not in side the kernel of a node
+Even though several MPM solver exist already (and some of them solve free surface flow problems)(Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440> & Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>), integration into the AMReX framework or other general-purpose HPC frameworks remains limited. This projectwork reviews the numerical background of MPM and explores implementations highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
 
-##### Grid to Particle
+### introduction to the Material Point Method
 
-Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
+Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
-$$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$
+MPM origin(steps but complicated): <https://www.sciencedirect.com/science/article/pii/0045782594901120?ref=pdf_download&fr=RR-2&rr=95808c892f011e5a>
 
-Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
+MPM FLIP (velocity interpolation onto particles): <https://www.sciencedirect.com/science/article/pii/0021999186902111?ref=pdf_download&fr=RR-2&rr=95808e739ee91e5a>
 
-##### Staggered Grid
+Generalized interpolation Method (GIMP): <https://www.sci.utah.edu/~guilkey/MPMPubs/BardenhagenKober%20copy.pdf>
 
-To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
+The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagragian (particle) and the Eulerian (grid) view.
 
-When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
+MPM was chosen as it combines the strength of both particle and grid methods to avoid certain weaknesses of both methods.
 
-The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+#### MPM advantages compared to (Eulerian) grid-based methods
 
-![](images/paste-20.png){width="214"}
+MPM can reduce the numerical diffusion created by the advection term in a grid based method as MPM advects particles.
 
-TODO: Prettier picture
+Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
 
-##### ParticleContainer Object
+And also MPM allows contact and direct interactions between particles which create a lot of new possibilities for our applications, use cases and also for the boundary conditions.
 
-In the AMReX ParticleContainer, each component that a particle holds can either be stored in a Structs of Arrays (SoA) or a Arrays of Structs (AoS) fashion.
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
 
-TODO: Explain AoS and SoA? Is it suitable for this thesis?
+#### MPM advantages compared to (Lagragian) particle-based methods
 
-For simplicity we decided to store everything in SoA fashion.
+Large deformations or a big compression of particles can often lead to numerical instabilites as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities.
 
-Andere Challange: P2G, G2P, Datastructures(MF, Particletiles, BoxArrays, ArrayofStructs / StructsofArrarys, MPI(redistribute,iterators, check/distribute to new ranks according to current box or position), performance (mainly Amrex already but also write parallelizable code)
+Additionally in particle based method we do not have a direct spatial structure which we can use to derive derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
 
-#### Summary:
+MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities limited in particle-based methods. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies.
 
-what is missing in other works? which gap are we filling or what are we contributing?
+Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows but also general fluids and the combination of fluid and granular flows.
 
-### 
+#### Disadvantages:
 
-## General MPM Steps
+But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This may also lead to numerical instabilities in certain cases.
+
+Furthermore we also have a higher computational effort as we calculate on Particles and on the grid and keep interpolating every particle. This is of course also linked to higher memory usage.
+
+The Boundary Conditions also become more complex as it is now possible and (depending on the application) necessary to apply boundary conditions on the grid and on the particles. Also the influence of the boundary conditions on the grid may lead to unwanted changes or complications on the particles and vice versa.
+
+But still MPM gains popularity due to the methods ability to create simulations that come very close to experimental validations.
+
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
+
+TODO
+
+-   Particle
+
+-   Grid
+
+-   interpolation
+
+### Free Surface Flow
+
+-   how to model:
+
+    -   level set, VOF ( no air )
+
+    -   multi phase ( air included )
+
+### What combines them
+
+-   MPM aka SPH
+
+-   iMPM
+
+-   what are similarities ....
+
+### Methods
+
+-   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM) (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>) A few of the currently available methods are particle-in-cell, fluid implicit particle, and the generalized interpolation material point. These will be shortly stated, comparing their benefits and drawbacks. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves. (Quellen: https://www.techscience.com/CMES/v5n6/33378/pdf, https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf, https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
+
+-   and which do we use: MPM (extends and is based on the concepts of PIC and FLIP)
+
+    -   weakly compressible MPM (WCMPM) (has unphysical compressibility and pressure oscillations): <https://www.sciencedirect.com/science/article/pii/S0045793014003107>
+
+    -   incompressible MPM (IMPM)(we implement that): <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+
+## Fundamental Equations
+
+TODO mathe sachen einfügen
+
+## Numerical Methods
+
+### General MPM Steps
 
 TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
@@ -239,7 +231,7 @@ TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
 -   timestepping method for the calculation of the new velocities depending on the old velocities and the forces/acceleration and calculation of the new position and deformation
 
-### General Idea of the timestepping:
+#### General Idea of the timestepping
 
 1.  calculate forces dependend on new positions and velocities
 
@@ -279,25 +271,9 @@ TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
     $\Delta t$: the timestep size for our current step
 
-### Time loop pseudo code
+### SPH Method
 
-The time loop could look like this:
-
-```         
-for step in 0:max_time:
-    Particle to grid
-    Calculate Forces
-    Grid Forces to Particles
-    Move particles
-```
-
-TODO Quelle MPM basics 25years: <https://www.sciencedirect.com/science/article/abs/pii/S0065215619300146>
-
-MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
-
-## Implementing and calculating the Forces on the basis of the Navier Stokes equation:
-
-### calculating the pressure using the equations of state on the particles (SPH method)
+#### calculating the pressure using the equations of state on the particles (SPH method)
 
 Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
 
@@ -369,13 +345,13 @@ Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 TODO fractional step SPH einfügen: <https://www.sciencedirect.com/science/article/abs/pii/S0021999199962460?fr=RR-2&ref=pdf_download&rr=9554d9901e3b3a97>
 
-#### Boundary Conditions:
+#### Boundary Conditions
 
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
 TODO insert picture of mirrored particles
 
-### calculating the pressure using a fractional step method
+#### calculating the pressure using a fractional step method
 
 Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): <https://www.sciencedirect.com/science/article/pii/S0010465515002660>
 
@@ -464,7 +440,7 @@ TODo Quellen: <https://www.sciencedirect.com/science/article/pii/S00457825250037
 
 <https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>
 
-<https://www.sciencedirect.com/science/article/pii/S0021999116305721>\
+<https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
 One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglect the value at i:
 
@@ -512,39 +488,7 @@ TODO: because
 
 TODO: v (or p) cell or node centered?
 
-##### realization using AMReX:
-
-we have to use several multifabs (two) two save the data for the velocities and the pressure. We denote them as Multifab 1 (MF1) for the velocities and Multifab 2 (MF2) for the pressure.
-
-![](images/graph_frac_step_amrex.png)
-
-TODO: calculate velocities (and a) on grid already and interpolating the velocities onto the particles instead of the forces (reduces
-
-$()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
-
-u: velocity of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
-
-x: position of the particle ($\in \mathbb{R}^3$ for every particle)
-
-P: the impulses of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
-
-H: the momentum update ( $\in \mathbb{R}^3$ on every grid point)
-
-p: the pressure on the grid points ($\in \mathbb{R}$ for every grid point)
-
-$p_{corr}$: the pressure correction term on the grid points ($\in \mathbb{R}$ for every grid point)
-
-m: the mass of the particle or on the grid point ($\in \mathbb{R}$ for every particle and grid point)
-
-$g_z$ : gravitational acceleration in the z-direction ($\in \mathbb{R}$ for every grid point)
-
-$\Delta t$: the timestep size for our current step
-
-MF1: the node centered multifab which mainly stores the velocities
-
-MF2: the cell centered multifab which mainly stores the pressures
-
-corrector
+### Stability
 
 #### CFL Conditions (for finite explicit finite differences)
 
@@ -572,6 +516,7 @@ This Condition is also known as the inf-sub condition which is used to ensure st
 
 TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only the convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
 
+<<<<<<< HEAD
 ### first own code and visualizations with AMReX and ParaView in C++:
 
 at first we implemented several tests to fully understand and test the abilities of Paraview in respect to our simulations using particles and grids.
@@ -690,6 +635,8 @@ TODO
 
     -   incompressible MPM (IMPM)(we implement that): <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
+=======
+>>>>>>> 1af26e5 (Moved everythig around in the thesis, now only a few pebbles are left, but im too weak)
 ## AMReX
 
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
@@ -773,11 +720,59 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 
 ![](images/paste-26.png){width="505"}
 
-#### 
-
 ## Implementation
 
-#### Particle to Grid
+### realization using AMReX:
+
+we have to use several multifabs (two) two save the data for the velocities and the pressure. We denote them as Multifab 1 (MF1) for the velocities and Multifab 2 (MF2) for the pressure.
+
+![](images/graph_frac_step_amrex.png)
+
+TODO: calculate velocities (and a) on grid already and interpolating the velocities onto the particles instead of the forces (reduces
+
+$()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
+
+u: velocity of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
+
+x: position of the particle ($\in \mathbb{R}^3$ for every particle)
+
+P: the impulses of the particle or on the grid point ($\in \mathbb{R}^3$ for every particsle and grid point)
+
+H: the momentum update ( $\in \mathbb{R}^3$ on every grid point)
+
+p: the pressure on the grid points ($\in \mathbb{R}$ for every grid point)
+
+$p_{corr}$: the pressure correction term on the grid points ($\in \mathbb{R}$ for every grid point)
+
+m: the mass of the particle or on the grid point ($\in \mathbb{R}$ for every particle and grid point)
+
+$g_z$ : gravitational acceleration in the z-direction ($\in \mathbb{R}$ for every grid point)
+
+$\Delta t$: the timestep size for our current step
+
+MF1: the node centered multifab which mainly stores the velocities
+
+MF2: the cell centered multifab which mainly stores the pressures
+
+corrector
+
+### Time loop pseudo code
+
+The time loop could look like this:
+
+```         
+for step in 0:max_time:
+    Particle to grid
+    Calculate Forces
+    Grid to Particles
+    Move particles
+```
+
+TODO Quelle MPM basics 25years: <https://www.sciencedirect.com/science/article/abs/pii/S0065215619300146>
+
+MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+
+### Particle to Grid
 
 To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
 
@@ -813,7 +808,7 @@ This skips all the computations where the particle is not in the kernel and $W_{
 
 TODO?: picture of particle not in side the kernel of a node
 
-#### Grid to Particle
+### Grid to Particle
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
@@ -821,7 +816,7 @@ $$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$
 
 Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
 
-#### Staggered Grid
+### Staggered Grid
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
 
@@ -831,13 +826,13 @@ $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
 But now, the data point where the gradient is calculated is not taken into consideration. This can lead to shallow gradients, even if the pressure is wildly oscillating.
 
-![](images/boundary.png){width="200"}
+![](images/NodeCentered.png){width="200"}
 
 > Gradients are in Blue, Pressure is in Black
 
 When shifting the pressure half a cell, central differences work fine.
 
-![](images/boundary.png){width="200"}
+![](images/CellCentered.png){width="200"}
 
 To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
 
@@ -847,7 +842,13 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ![](images/paste-20.png){width="214"}TODO: Prettier picture
 
+<<<<<<< HEAD
 #### Ghost cells
+=======
+### Ghost cells
+
+TODO text schön machen und wiederholungen raus schneiden
+>>>>>>> 1af26e5 (Moved everythig around in the thesis, now only a few pebbles are left, but im too weak)
 
 Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
 
@@ -866,16 +867,6 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 ![](images/paste-25.png){width="195"}
 
 ![](images/paste-26.png){width="505"}
-
-#### ParticleContainer Object
-
-In the AMReX ParticleContainer, each component that a particle holds can either be stored in a Structs of Arrays (SoA) or a Arrays of Structs (AoS) fashion.
-
-TODO: Explain AoS and SoA? Is it suitable for this thesis?
-
-For simplicity we decided to store everything in SoA fashion.
-
--   so habe wir amrex benutzt um die sachen umzusetzen
 
 ### Boundary Conditions
 
