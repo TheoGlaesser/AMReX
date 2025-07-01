@@ -697,11 +697,8 @@ Typical use cases of FLIP include high-detail fluid flow, such as breaking waves
 
 ## AMReX
 
-<<<<<<< HEAD
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
 
-=======
->>>>>>> 0306e37 (Wrote AMReX part)
 Amrex provides block-structured adaptive mesh refinement algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
 
 In our Code and examples we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
@@ -855,7 +852,6 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ![](images/paste-20.png){width="214"}TODO: Prettier picture
 
-<<<<<<< HEAD
 #### Ghost cells {#sec-ghostcells}
 
 Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
@@ -876,8 +872,6 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 
 ![](images/paste-26.png){width="505"}
 
-=======
->>>>>>> 0306e37 (Wrote AMReX part)
 #### ParticleContainer Object
 
 In the AMReX ParticleContainer, each component that a particle holds can either be stored in a Structs of Arrays (SoA) or a Arrays of Structs (AoS) fashion.
