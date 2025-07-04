@@ -606,44 +606,6 @@ This Condition is also known as the inf-sub condition which is used to ensure st
 
 TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only the convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
 
-### first own code and visualizations with AMReX and ParaView in C++:
-
-at first we implemented several tests to fully understand and test the abilities of Paraview in respect to our simulations using particles and grids.
-
-![](images/Visualization_own_grid_paraview.png)
-
-first visualization coarse grid in 3D from our own code (distance from one axis)
-
-![](images/Visualization_own_grid_paraview_no_mesh.png)
-
-smaller grid cells (distance to one axis)
-
-![](images/Visualization_own_grid_paraview_finer.png)
-
-smaller grid cells with mesh visualized (x-coordniate)
-
-![](images/Visualization_own_particles_paraview.png)
-
-first visualization of particles from our own code
-
-![](images/ParticleAndStreamline.png) Kein echtes ergebnis, nur random Daten die Schön visualisiert sind. Damit können wir aber in zukunft unsere echten ergebnisse visualisieren.
-
-### Particle to Grid / Grid to Particle:
-
-![](images/ScanLinesPartikel.png) ![](images/MitScanLines.png) ![](images/ScanLinesFixed.png)
-
-Wir haben die Linien gefixed, indem wir Ghost zellen hinzugefügt haben und dann die Randbedingungen auf periodisch gestellt haben, damit unser code wenn er index i+1 in den Boxen aufruft nicht daten aus dem "Nichts" lädt. Das ist nur eine Temporäre lösung und muss noch richtig behandelt werden. Da wir aber keine ahnung haben was Amrex im Hitergrund macht ist das ganze echt schwer zu diagnostizieren..
-
-Das ergebnis der Frage könnte in der These beantwortet werden: Explain DataStructures and Code structure ? (Doofe frage weil Amrex Spezifisch?) (Aber wenn wir code erklären damit ander ihn benutzen können maybe okay, für die leute die unsere Ausarbeitung lesen)
-
-TODO: übersetzen
-
-### Boundary Conditions:
-
-Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
-
-For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. After our velocity update, we check for possible collision planes. If a collision is detected, the center of mass of the particle is reflected across to the collision plane and the velocity is corrected. A more detailed explanation of this approach can be found in Filho's paper.
-
 ## AMReX
 
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
@@ -860,7 +822,7 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ![](images/paste-20.png){width="214"}TODO: Prettier picture
 
-#### Ghost cells 
+#### Ghost cells
 
 TODO text schön machen und wiederholungen raus schneiden
 
@@ -884,11 +846,13 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 
 TODO: Pictures of boundary conditions where particles do stuff and forces apply in the right direction
 
+#### Boundary conditions
+
 Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
 
 For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. Figure FIG4 gives a step by step explanation of the algorithm.
 
-#### Algorithm. Physical reflective boundary conditions: collision detection and response
+##### Algorithm. Physical reflective boundary conditions: collision detection and response
 
 Input: Geometry (geometric plane equations), initial and final positions of the particles LOOP: for each particle in the domain do:
 
