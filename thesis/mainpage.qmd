@@ -138,7 +138,9 @@ MPM was chosen as it combines the strength of both particle and grid methods to 
 
 #### MPM advantages compared to (Eulerian) grid-based methods
 
-MPM can reduce the numerical diffusion created by the advection term in a grid based method as MPM advects particles.
+The most commomly known Eularian methods which are also utilized for free surface flow simulations are the FInite Element Method (FEM) **(Quelle: FEM)** and the Finite Volume Method (FVM) **(Quelle: FVM)**
+
+FEM and FVM have the drawback that the advection term in the navier stokes equation is descretized on the grid or mesh which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid based method as MPM advects particles and only the interpolation functions create a numerical diffusion.
 
 Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
 
@@ -148,7 +150,9 @@ Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via
 
 #### MPM advantages compared to (Lagragian) particle-based methods
 
-Large deformations or a big compression of particles can often lead to numerical instabilites as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities.
+One important lagragian approach that is also utilized for simulating free surface flows are the Smoothed particle Hydrodynamics methods (SPH) **(Quelle: SPH)**. ......
+
+But SPH and similar Lagragian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities.
 
 Additionally in particle based method we do not have a direct spatial structure which we can use to derive derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
 
@@ -188,11 +192,36 @@ TODO: echtes simuliertes gerendertes bild einer free surface?
 
 -   what are similarities ....
 
-### Methods
+### Eularian-Lagragian Methods
 
 TODO: PIC/FLIP bilder wenn das geht
 
--   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM) (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>) A few of the currently available methods are particle-in-cell, fluid implicit particle, and the generalized interpolation material point. These will be shortly stated, comparing their benefits and drawbacks. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves. (Quellen: https://www.techscience.com/CMES/v5n6/33378/pdf, https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf, https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
+-   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM)
+
+Quelle MPM: <https://www.sciencedirect.com/science/article/pii/0045782594901120>
+
+Quelle iMPM: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+
+Quelle WCMPM: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>
+
+Quelle PIC: F.H. Harlow, The particle-in-cell computing method for fluid dynamics, Methods Comput. Phys., 3 (1964), pp. 319-343
+
+Quelle FLIP: <https://www.sciencedirect.com/science/article/pii/0021999186902111>
+
+Quelle Level set: <https://www.sciencedirect.com/science/article/pii/0021999188900022>
+
+Two well known and currently available methods to simulate free surface flows are the particle-in-cell method (PIC)(Quelle PIC) and the fluid implicit particle method (FLIP)(Quelle FLIP) ~~and the generalized interpolation material point(GIMP)~~. ~~These will be shortly stated, comparing their benefits and drawbacks.~~ Particle in Cell methods were one of the first approaches that combined Grid and Particle calculations to simulate free surface flows. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves. (Quellen: https://www.techscience.com/CMES/v5n6/33378/pdf, https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf, https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
+
+One major issue still remained the accurate representation and tracking of the free surface
+
+Inspired from the PIC and the FLIP methods and based on a similar approach the MPM methods (Quelle MPM) have been created. Most MPM methods still use a PIC, FLIP or combined PIC-FLIP interpolation to update the particles positions. The original MPM method (Quelle MPM) was created to solve rigid body problems but was later extended further to fluid simulations an free surface flows as well.
+
+Level Set......
+
+One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (Quelle: WCMPM). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior and simulation of free surface flows and especially for liquid sloshing. But the method also had issues with non physical compressibilities of the liquid and with pressure oscillations.\
+The newest method which is also the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM)(Quelle: iMPM). iMPM was created as an alternative to WCMPM and was based on the fully incompressible equations to see if the problems the WCMPM faced can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP **(Quelle: PIC/FIP combined)** to achieve a more stable simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method and ...........
+
+We implemented a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation of the forces from the grid onto the particles, the calculation of the pressure using an approach from SPH (this was later not longer pursued) and
 
 -   and which do we use: MPM (extends and is based on the concepts of PIC and FLIP)
 
@@ -204,7 +233,7 @@ TODO: PIC/FLIP bilder wenn das geht
 
 TODO physikalische gleichungen ( navier stokes + oberflächen spannung etc. )
 
-Navuer Stokes equation
+Navier Stokes equation
 
 $$
 \frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0
@@ -218,23 +247,21 @@ $$
 \frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{v} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot ({\tau} \cdot \vec{v}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{v}
 $$
 
-TODO:übersetzen
-
--   $\rho$: Dichte des Fluids (kg/m³)
--   $\vec{v}$: Geschwindigkeitsvektor des Fluids (m/s)
--   $t$: Zeit (s)
--   $p$: Druck (Pa)
--   ${\tau}$: Viskoser Spannungstensor (siehe unten)
--   $\vec{f}$: Externe Volumenkraft pro Masseneinheit (z. B. Gravitation)
--   $e_{\text{tot}}$: Totale spezifische Energie (J/kg), d. h.\
+-   $\rho$: Density of the fluid (kg/m³)
+-   $\vec{v}$: Velocity vector of the fluid (m/s)
+-   $t$: Time (s)
+-   $p$: Pressure (Pa) = (N/m²)
+-   ${\tau}$: Viscous stress tensor (Pa)
+-   $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
+-   $e_{\text{tot}}$: Total specific energy (J/kg)\
     $e_{\text{tot}} = e + \frac{1}{2} |\vec{v}|^2$\
-    mit:
-    -   $e$: Innere Energie pro Masse (z. B. Temperaturabhängig)
-    -   $\frac{1}{2} |\vec{v}|^2$: Kinetische Energie pro Masse
--   $k$: Wärmeleitfähigkeit (W/m·K)
--   $T$: Temperatur (K)
+    where:
+    -   $e$: Internal energy per unit mass (e.g., dependent on temperature)
+    -   $\frac{1}{2} |\vec{v}|^2$: Kinetic energy per unit mass
+-   $k$: Thermal conductivity (W/m·K)
+-   $T$: Temperature (K)
 
-incompressible and after neglecting the energy term as we do not need it for our calculations as far as we do not ish to calculate the temperature as well.
+We focus on incompressible surface flows for which we want to simulate the fluids movement. Therefore we make use of the incompressible Navier Stokes equation and we neglect the energy term as we do not need it for our calculations as far as we do not wish to calculate the temperature as well. This results in the following shorter euqtions:
 
 $$
 \nabla \cdot \vec{v} = 0
@@ -252,19 +279,31 @@ For our application the external body forces reduce to the gravitational force:
 
 $f_g=mg$
 
--   $g$: gravitational constant which is taken as g=9.81 (m/s²)
+-   $g$: gravitational constant which is taken as g=-9.81 (m/s²)
 
 -   $m$: mass (kg)
 
-depending on the position of the particle the stress tensor reduces to a diffusive:
+Due to the incompressibility of the fluid the divergence of the stress tensor reduces to the diffusive term:
 
-$\nabla \cdot {\tau} = \mu\nabla^2u$
+$\nabla \cdot {\tau} = \mu\nabla^2\vec{v}$
+
+This leads to our final system of equation:
+
+$$
+\nabla \cdot \vec{v} = 0
+$$\
+\
+$$
+\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{v} + \rho \vec{g}
+$$
 
 ## Numerical Methods
 
 ### General MPM Steps
 
 TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
+
+TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities on the grid 3.new velocities/ forces on the grid 4.updated velocity on the particles 5.updated particle position)
 
 1.  Initial condition for every particle
 
@@ -406,6 +445,8 @@ TODO fractional step SPH einfügen: <https://www.sciencedirect.com/science/artic
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
 TODO insert picture of mirrored particles
+
+in our simulation the SPH approach using the eqation of state to calculate the pressure led to significant numerical instabilities and therefore highly unphysical behavior. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in iMPM.
 
 ### calculating the pressure using a fractional step method
 
