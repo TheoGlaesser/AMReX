@@ -102,6 +102,8 @@ first visualization of particles from our own code
 
 ![](images/ScanLinesPartikel.png) ![](images/MitScanLines.png) ![](images/ScanLinesFixed.png)
 
+------------------------------------------------------------------------
+
 # Project outline
 
 ## Problem description/abstract
@@ -117,8 +119,6 @@ An alternative approach to free surface flows recently, are Material Point Metho
 ## State of the art
 
 ### MPM
-
-TODO: add? Amrex: often utilized, highly parallelizable and good framework for that, adaptive mesh refinement, infrsattrucutre for grids with finite element/ volume approaches and particle approaches.
 
 Even though several MPM solver exist already (and some of them solve free surface flow problems)(Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440> & Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>), integration into the AMReX framework or other general-purpose HPC frameworks remains limited. This projectwork reviews the numerical background of MPM and explores implementations highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
 
@@ -427,13 +427,13 @@ $r_n$ is distance of particle p and j.
 
 To get the final acceleration usedd to compute the new velocities and the new positions of the Particles the Viscous stress forces and other external body and surface forces must be taken into consideration.
 
-${\displaystyle {a_{p} = \frac {\mathrm {d} {{v}}_{p}}{\mathrm {d} t}}=a_{p}^{pressure}+\frac{g}{Fr^2}-\sum _{j}m_{j}*\tau_{jp},}$
+$$
+\frac{\mathrm{d} v_{p}}{\mathrm{d} t} = a_{p}^{\text{pressure}} + g - \sum_{j} m_{j} \cdot \tau_{jp}
+$$
 
-$\tau_{jp}$ :denotes the viscous stress induced between the current particle and the neighboring particle j.
+$\tau_{jp}$ : denotes the viscous stress induced between the current particle and the neighboring particle j.
 
-Fr: denotes the Froude number $Fr = \tfrac{u}{\sqrt{gL}}$which comes from the non dimensionalisation of the Momentum equation. With L and u as the characteristic length and velocity
-
-TODO: Frude raus, weil nicht entdimensionieren
+$g$: gravitational force\
 
 Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
@@ -566,8 +566,6 @@ this results in the following scheme:
 
     $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
-    TODO: - oder + so korrekt? und rho korrekt?
-
     this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot u^{*}$ as a right hand side
 
 5.  update the pressure (pressure update step)
@@ -580,7 +578,7 @@ this results in the following scheme:
 
 7.  Apply Boundary Conditions (see elaboration on boundary conditions)
 
-    TODO: link zu Boundray conditions abschnitt
+    @sec-boundary-conditions
 
 8.  G2P interpolate the acceleration $H^{n+1}$ (FLIP interpolation): \
     as $$v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ \$\$
@@ -599,7 +597,7 @@ TODO Finite differenz Gleichungen der Schritte einfügen ?
 
 TODO mehr zeichen erklären wie pcorr
 
-TODO Ström sim Zitieren dafür oder zählen Vorlesungen als eigenes wissen ?
+Quelle: für fractional step <https://link.springer.com/book/10.1007/978-3-0348-8720-5>
 
 As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
 
@@ -623,11 +621,11 @@ where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
 Also the indices would need to be adapted to the collocated or staggered grid with half-step indices $i+\tfrac{1}{2}$ .
 
-TODO Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
+Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
 
-TODO Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
+Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
 
-TODo Quellen: <https://www.sciencedirect.com/science/article/pii/S004578252500372X>\
+Quellen: <https://www.sciencedirect.com/science/article/pii/S004578252500372X>\
 <https://www.sciencedirect.com/science/article/pii/S0045782524003207>
 
 <https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>
@@ -650,7 +648,7 @@ TODO: collocated grid bild
 
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
-TODO: Rhie Chow paper: **Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11),**
+Quelle: Rhie Chow paper: **Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11),**
 
 One of the best known approaches it the rhie chow interpolation for collocated grids. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled and therefore the velocities are divergence free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
 
@@ -670,28 +668,22 @@ But this method is not always able to stabilize the methods. Only for well struc
 
 For that reason another approach was tested.
 
-#### staggered grid approaches
+#### staggered grid approaches {#sec-staggered-grid}
 
 The staggered grid approach uses several (in our case two) different grids.\
 TODO Bild staggered grid
 
 In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
 
-this helps stability and helps to avoids non physical pressure oscillations
+A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure.
 
-TODO: why moree stable?
-
-TODO: v (or p) cell or node centered?
-
-##### TODO: merge with text above
-
-A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
+If we assume Central differences on a collocated grid with the equations
 
 $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
-But now, the data point where the gradient is calculated is not taken into consideration. This can lead to shallow gradients, even if the pressure is wildly oscillating.
+the data point where the gradient is calculated is not taken into consideration (no $f_i$). This can lead to shallow gradients, even if the pressure is wildly oscillating.
 
 ![](images/NodeCentered.png){width="200"}
 
@@ -700,18 +692,6 @@ But now, the data point where the gradient is calculated is not taken into consi
 When shifting the pressure half a cell, central differences work fine.
 
 ![](images/CellCentered.png){width="200"}
-
-To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
-
-When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
-
-The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
-
-![](images/paste-20.png){width="214"}TODO: Prettier picture
-
-### Level Set
-
-TODO Lukas
 
 ### Stability
 
@@ -757,13 +737,16 @@ Amrex provides block-structured adaptive mesh refinement algorithms to solve par
 
 In our Code and examples we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
 
-TODO: AMReX Vorteil auch viele Komponenetne/ Funktionen/ FUnktionalitäten wie linear oder poisson solver oder implicit functions die man benutzen kann und auf die man zurückgreifen kann um komplizierte pRobleme zu lösen
+Quelle: Amrex paper <https://escholarship.org/content/qt00j3z3rd/qt00j3z3rd.pdf>
 
 ### Components
 
 The most basic data structures in AMReX is a Box, which defines a rectangular index space, a BoxArray, which is a collection of boxes which covers up the computational domain and a DistributionMapping which specifies which boxes are distributed to which MPI rank.
 
 On top of that are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+
+Quellen: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#boxarray>\
+<https://amrex-codes.github.io/amrex/docs_html/Basics.html#distributionmapping>
 
 #### Multifab
 
@@ -789,20 +772,26 @@ For node centered data the `BoxArray` gets extended by one in every spacial dire
 
 To iterate over the data the `MFIter` class can be used. It ensures that every MPI rank only iterates over the data that is assigned to it.
 
+Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#fabarray-multifab-and-imultifab>
+
 #### Particle Container
 
 TODO: Cooles bild von partikeln
 
 The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity and mass. AMReX provides the `ParticleContainer` class, which has to be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes is divided into 4 categories: integer or floating point data and for each of those if the data is stored AoS or SoA style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
 
-TODO: Expain AoS and SoA\
-TODO: Amrex documentation referenzieren
+::: callout-note
+Array of Structs (AoS) saves each Particle next to each other in Memory. ![Array of Structs](images/AoS.png){heigh="100"} \
+Structs of Arrays (SoA) saves an array for every particle attribute. ![Structs of Arrays](images/SoA.png){heigh="100"}
+:::
 
 > There is also a `NeighborParticleContainer` which extends the `ParticleContianer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods, as they often calculate forces directly between two particles. For MPM this is not needed.
 
 The `ParticleContainer` breaks the domain up into `ParticleTile`s. Each `ParticleTile` holds the subset of particles that lies in its domain. Those tiles get distributed over available MPI ranks. The Iterator `ParIter` object, which has to be extended into a new class with the same number of particle attributes as the `ParticleContainer`, allows the iteration over all particles. When iterating over it, the MPI ranks automatically only iterate over particles in their `ParticleTile`.
 
 To access both particle and grid data in the same loop, the `ParticleIterator` can be used as an Index for the `MultiFab` to get an multi-dimensional Array, that holds the data in the same domain as the `ParticleTile` that is currently iterated over. In MPM, this is used when interpolating particle data onto the grid and vise versa.
+
+Quelle: <https://amrex-codes.github.io/amrex/docs_html/Particle.html#the-particlecontainer>
 
 ### Parallelization
 
@@ -821,31 +810,45 @@ for (Iterator i; i++) {               // MPI Parallelism
 }
 ```
 
+Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#mfiter-without-tiling>
+
 #### Ghost cells {#sec-ghostcells}
 
-Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
+Because the domain is subdivided over many Boxes over MPI processes, there are problems when interpolating values from the particles to the grid ( more @sec-particle-to-grid ). When iterating over Particles we only pull the particle and grid data that belong to one box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
 
-Amrex abstracts a very huge part of the MPI interface away for us, but we still had to overcome some obstacles that we had to overcome manually, like when to synchronize the data at the domain interfaces and how exactly AMReX handles these things.
+![](images/paste-23.png){height="200"}
 
-Our first major obstacle came when we implemented the interpolation of the mass from the particles to the grid. The domain is subdivided into Boxes which get distributed over MPI Processes. When iterating over Particles we only pull the particle and grid data that belong to this box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" in the Data where mass is missing on Grid Points.
+![](images/MitScanLines.png){height="200"}
 
-![](images/paste-23.png){width="204"}
+This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
 
-![](images/MitScanLines.png){width="304"}
+This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
-We Fixed this issue with the AMReX Feature Grow/Ghost cells. This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
+![](images/paste-25.png){height="200"}
 
-This change got rid of the boundary artifacts and ensures clean boundaries between the different regions.
+![](images/paste-26.png){height="200"}
 
-![](images/paste-25.png){width="195"}
+Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#ghost-cells>
 
-![](images/paste-26.png){width="505"}
+### Staggered Grid
+
+What a staggered grid is and why it is needed is explained in @sec-staggered-grid.
+
+To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
+
+When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
+
+The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+
+![](images/paste-20.png){width="214"}TODO: Prettier picture
 
 ## Implementation
 
-### realization using AMReX:
+For the implementation we use a staggered grid approach, so there have to be two different Multifabs:
 
-we have to use several multifabs (two) two save the data for the velocities and the pressure. We denote them as Multifab 1 (MF1) for the velocities and Multifab 2 (MF2) for the pressure.
+-   Multifab 1 (MF1) which holds the velocities on the grid points.
+
+-   Multifab 2 (MF2) which holds the pressure in the grid cells.
 
 ![](images/graph_frac_step_amrex.png)
 
@@ -893,9 +896,9 @@ TODO Quelle MPM basics 25years: <https://www.sciencedirect.com/science/article/a
 
 MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
-### Particle to Grid
+### Particle to Grid {#sec-particle-to-grid}
 
-TODO: interpolations bild ( e funktion / distance ? )
+![Interpolation with an radial e-functoin](images/Interpolation.png)
 
 To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
 
@@ -903,7 +906,7 @@ To interpolate some field variable $\phi$ onto the grid, we use the formula:
 
 $$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$
 
-TODO: Quelle für lineare Interpolation finden?
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0045794917303395#s0010> 2.2 Weighting functions
 
 Where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
 
@@ -912,8 +915,6 @@ Directly interpolating $v$ onto the grid results in accumulated velocities when 
 $$v=\frac{p}{m}$$
 
 This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
-
-TODO: do we interpolate pressure? this would add more complexity because of the staggered grid.
 
 As interpolation function, a linear hat function is sufficient. Any higher degree function would have a bigger kernel, therefore include particles that lie farther away. This increases the smoothing of the data which in turn acts as a numeric diffusion.
 
@@ -931,7 +932,7 @@ This skips all the computations where the particle is not in the kernel and $W_{
 
 TODO?: picture of particle not in side the kernel of a node
 
-### Grid to Particle
+### Grid to Particle {#sec-grid-to-particle}
 
 TODO: Bild für grid to particle am besten auch wieder distance functoin
 
@@ -999,7 +1000,7 @@ This change got rid of the boundary artifacts and ensures clean boundaries betwe
 
 TODO: Pictures of boundary conditions where particles do stuff and forces apply in the right direction
 
-#### Boundary conditions
+#### Boundary conditions {#sec-boundary-conditions}
 
 Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008).
 
@@ -1033,11 +1034,7 @@ Output: new positions of the centres of mass and particle velocities at the end 
 
 3.  staggered grid ?
 
-## Validation
-
-TODO: Auf paper beziehen? Dam Break (Quelle Dambreak\
-daten:<https://www.sciencedirect.com/science/article/pii/S0889974614000656>)\
-TODO: Dambreak picture ( Exagoop! ) Picture Sequence
+## Validation ![](images/Exagoop.png){height="300"}
 
 In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
 
@@ -1065,6 +1062,8 @@ The recently described experimental configuration can be translated into an MPM 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce. In order to compare our specific simulation with the experiment, evolution of normalized position of the water-front with time will be compared.
 
 ![Fig.FIG3. Validation data](images/paste-33.png){width="485"}
+
+Quelle Dambreak daten:<https://www.sciencedirect.com/science/article/pii/S0889974614000656>
 
 ### Goal (Dam break)
 
