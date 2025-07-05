@@ -242,7 +242,7 @@ TODO physikalische gleichungen ( navier stokes + oberflächen spannung etc. )
 Navier Stokes equation
 
 $$
-\frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0
+\frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0 
 $$
 
 $$
@@ -267,7 +267,7 @@ $$
 -   $k$: Thermal conductivity (W/m·K)
 -   $T$: Temperature (K)
 
-We focus on incompressible surface flows for which we want to simulate the fluids movement. Therefore we make use of the incompressible Navier Stokes equation and we neglect the energy term as we do not need it for our calculations as far as we do not wish to calculate the temperature as well. This results in the following shorter euqtions:
+We focus on incompressible surface flows for which we want to simulate the fluids movement. Therefore we make use of the incompressible Navier Stokes equation and we neglect the energy term as we do not need it for our calculations as far as we do not wish to calculate the temperature as well. This results in the following shorter equations:
 
 $$
 \nabla \cdot \vec{v} = 0
@@ -305,7 +305,7 @@ $$
 
 ## Numerical Methods
 
-### General Steps in MPM 
+### General Steps in MPM
 
 TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
@@ -369,9 +369,7 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
     $\Delta t$: the timestep size for our current step
 
-### SPH Method
-
-#### calculating the pressure using the equations of state on the particles (SPH method)
+### SPH Method (for calculating the pressure)
 
 Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
 
@@ -379,7 +377,7 @@ SPH progress until 2005:<https://iopscience.iop.org/article/10.1088/0034-4885/68
 
 Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
-We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we stared with the following method:
+We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
 
 To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
 
@@ -457,7 +455,7 @@ TODO insert picture of mirrored particles
 
 in our simulation the SPH approach using the eqation of state to calculate the pressure led to significant numerical instabilities and therefore highly unphysical behavior. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in iMPM.
 
-### calculating the pressure using a fractional step method
+### fractional step method (for calculating the pressure)
 
 TODO: Free surface fractional step einfügen\
 TODO: Bild von Oberflächen kräften und wo sie wie wirken
@@ -470,31 +468,111 @@ Quelle: MPM, fractional step, incompressible, free surface flow: <https://www.sc
 
 -\>WICHTIGE QUELLE!!!
 
-For our approache we assume the incompressibility of the simulated fluid. This resolves into so called incompressible Material Point Methods (iMPM). The fractional step method is a method that originates directly from the Navier Stokes equation and can be implemented using the particles and the grids for calculations. The incompressible MAterial Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (Paper:<https://www.sciencedirect.com/science/article/pii/S0021999116305721#ab0020>). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
+For our approach we assume the incompressibility of the simulated fluid. This resolves into so called incompressible Material Point Methods (iMPM). The fractional step method is a method that originates directly from the Navier Stokes equation and can be implemented using the particles and the grids for calculations. The incompressible MAterial Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (Paper:<https://www.sciencedirect.com/science/article/pii/S0021999116305721#ab0020>). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
 
 Fractional steps are needed as the Pressure and the velocities are coupled in the Navier Stokes equations and therefore we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity and with this velocity we can then calculate a new pressure or a pressure update depending on the implementation. This pressure is again used to correct the velocity.
 
-The general idea is to create another equation which include the velocities and the pressure. From the conservation of mass in incompressible fluids we get that the velocities should be divergence free: $\nabla \cdot u = 0$. By transfering this divergence free equation onto the moment equations we create another equation:
+The general idea is to create another equation which include the velocities and the pressure. From the conservation of mass in incompressible fluids we get that the velocities should be divergence free: $\nabla \cdot u = 0$. By transferring this divergence free equation onto the moment equations we create another equation:
 
-$\nabla \cdot (momentumequations) =0$
+$$
+\nabla \cdot (momentumequations) =0 
+$$ {#eq-mom-div}
 
 Using this Ansatz and assumptions in example for the divergence free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure dependent on the velocity.
 
-$\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+$\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}${#eq-poisson-general}
+
+In our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included into $u^*$.
 
 This is the equation we use to decouple pressure and velocity in our fractional steps.
 
-#### the fractional step method steps
+#### the iMPM fractional step methods steps
+
+the incompressible Material Point Method implemented the fractional steps in the following way
+
+TODO Lukas: vectoren einfügen in die steps
+
+TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-div
+
+TODO iMPM und unsere zuende aufschreiben
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  advance momentum equation with our old velocities and pressure values (predictor step)
+2.  interpolate mass and momentum from the partciels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
+
+3.  trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{m_i u_i}{m_i}$
+
+    -   $u^{*} = u^{n} + \Delta t * H^{n}$
+
+    -   $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{A}{\rho}t$
+
+    -   which in our case reduces to $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{A}{\rho}t$
+
+    -   $\vec{t}$: traction, A: (artificial) surface for the tractional force, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface
+
+    -   BCs applied to $u^*$
+
+4.  Level set for free surface handling. Intialize the signes distance function and identify the fluid and air cells as well as the free surface (see level set)
+
+5.  solve Poisson for $p^{n+1}$ : $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+
+6.  $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+
+    -   BCs applied to $v^{n+1}$
+
+7.  hour glass damping
+
+8.  G2P PIC/FLIP linear interpolation to interpolate velocities back to the particles
+
+    -   $$
+        v_p^{n+1}=(1-\alpha)v_{p,PIC}^{n+1} + \alpha v_{p,FLIP}^{n+1}
+        $$
+
+    -   $$
+        \alpha \in [0,1] 
+        $$
+
+    -   $$
+        v_{p,PIC}^{n+1}= I_{G2P}(v_{i}^{n+1})
+        $$
+
+    -   $$
+        v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+        $$
+
+    -   where $I_{G2P}$ is the interpolation function from the grid to the particles
+
+    -   iMPM uses typical value foe the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ a FLIP only interpolation. **(Quelle: PIC/FLIP interpolation combination)**
+
+9.  Update Partciel position using RK3-TVD to create more stability by RK3 and TVD. But expensive as we have to make the calculations for v and p on the grid 3 beforehand times for every timestep
+
+#### the implemented fractional step method steps
+
+TODO Lukas: what we changed and why
+
+TODO Lukas: unsere frac step anpassen und mit P2G und so versehen
+
+gradPn **(Quelle: gradPn schon hinzufügen)**
+
+interpolate forces WCMPM
+
+direct update vn+1=vn+ an+1\*dt instead of RK3-TVD for faster computation but may have created instabilities
+
+this results in the following scheme:
+
+1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
+
+2.  
+
+3.  advance momentum equation with our old velocities and pressure values (predictor step)
 
     $u^{*} = u^{n} + \Delta t * H^{n}$
 
-    $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{1}{Re} \nabla^2 \mathbf{u^{n}}$
+    $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} + g$
 
-3.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
+    referenzieren von physical equation
+
+4.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
     $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
@@ -502,27 +580,31 @@ This is the equation we use to decouple pressure and velocity in our fractional 
 
     this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot u^{*}$ as a right hand side
 
-4.  update the pressure (pressure update step)
+5.  update the pressure (pressure update step)
 
     $p^{n+1} = p^{n} + p_{corr}^{n+1}$
 
-5.  velocity correction step
+6.  velocity correction step
 
     $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
-6.  Apply Boundary Conditions (see elaboration on boundary conditions)
+7.  Apply Boundary Conditions (see elaboration on boundary conditions)
 
     TODO: link zu Boundray conditions abschnitt
 
-7.  Repeat step 2. - 6.
+8.  Repeat step 2. - 6.
 
-TODO Finite differenz Gleichungen der Schritte einfügen
+TODO Finite differenz Gleichungen der Schritte einfügen ?
+
+TODO mehr zeichen erklären wie pcorr
 
 TODO Ström sim Zitieren dafür oder zählen Vorlesungen als eigenes wissen ?
 
 As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
 
-there are other methods which do not include the old pressure gradient into the momentum update-Equation but the inclusion of this term gives us a better approximation of the actual solution for $u^{*}$.
+there are other methods which do not include the old pressure gradient into the momentum update-Equation but the inclusion of this term gives us a better approximation of the actual solution for $u^{*}$ already.
+
+TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
 
 the derivatives can either be calculated using finite difference stencils in 3D or by using (linear or other) basisfunctions from finite elements.
 
@@ -592,11 +674,11 @@ For that reason another approach was tested.
 The staggered grid approach uses several (in our case two) different grids.\
 TODO Bild staggered grid
 
-In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure.
+In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
 
 this helps stability and helps to avoids non physical pressure oscillations
 
-TODO: because
+TODO: why moree stable?
 
 TODO: v (or p) cell or node centered?
 
@@ -625,6 +707,10 @@ When creating the MultiFab objects, this DistributionMapping is passed to both M
 The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
 
 ![](images/paste-20.png){width="214"}TODO: Prettier picture
+
+### Level Set
+
+TODO Lukas
 
 ### Stability
 
@@ -669,6 +755,8 @@ As node architectures have been changing dramatically, particularly with the gro
 Amrex provides block-structured adaptive mesh refinement algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
 
 In our Code and examples we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
+
+TODO: AMReX Vorteil auch viele Komponenetne/ Funktionen/ FUnktionalitäten wie linear oder poisson solver oder implicit functions die man benutzen kann und auf die man zurückgreifen kann um komplizierte pRobleme zu lösen
 
 ### Components
 
@@ -878,7 +966,15 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ![](images/paste-20.png){width="214"}TODO: Prettier picture
 
+#### Possibilities for a Level Set implementation in AMReX
+
+TODO Lukas:
+
+linear solver, implicit functions, poisson solver with BCs (and implicit function as input?)
+
 #### Ghost cells
+
+TODO: überschift MPI statt Ghostcells? und unter überschrift später Ghost Cells?
 
 TODO text schön machen und wiederholungen raus schneiden
 
