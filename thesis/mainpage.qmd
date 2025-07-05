@@ -488,23 +488,33 @@ TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-di
 
 TODO iMPM und unsere zuende aufschreiben
 
-1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
+1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time. Also initialize the Level set function with : $\phi_i = \min_{p}(\phi_{p,i})$ with $\phi_{p,i} = \|\mathbf{x_i - x_p}\|_2 -r$
 
-2.  interpolate mass and momentum from the parcels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
+2.  interpolate mass and momentum from the particles onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$
 
-3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{m_i u_i}{m_i}$
+3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
-    -   $u^{*} = u^{n} + \Delta t * H^{n}$
+    -   $\vec{u_i^{*}} = \vec{u_i^{n}} + \Delta t * \vec{H_i^{n}}$
 
-    -   $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{A}{\rho}t$
+    -   $\vec{H_i^{n}} = \nabla \cdot \sigma_{i,dev}^{n}+b_i^{n} + \frac{1}{\rho h}t_i^{n}$
 
-    -   which in our case reduces to $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{A}{\rho}t$
+    -   which in our case reduces to $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{1}{\rho h}t_i^{n}$
 
-    -   $\vec{t}$: traction, A: (artificial) surface for the tractional force, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface
+    -   $\vec{t}$: traction, A: (artificial) surface for the tractional force, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the tracion is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h. Deviatoric stress tensor which is the stress tensor without the pressure term: $\sigma_{dev}= \sigma -pI_d$, $I_d$: Identity matrix
 
     -   BCs applied to $u^*$
 
-4.  Level set for free surface handling. Intialize the signed distance function and identify the fluid and air cells as well as the free surface (see level set)
+4.  Update the signed distance function and identify the fluid and air cells as well as the free surface. This is based on a Level Set for free surface handling which is explained in more detail later (@sec-Level-Set)
+
+    To keep $\phi$ a signed distance function the following update is applied: $$
+    \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
+    $$
+
+    with $\tau$: artificial time
+
+    And in order to calculate the updated signed distance function for this timestep the following equation is solved with an RK3-TVD scheme in time and a Weno scheme in space:
+
+    $\frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
 
 5.  Solve Poisson for $p^{n+1}$ : $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
@@ -536,7 +546,7 @@ TODO iMPM und unsere zuende aufschreiben
 
     -   iMPM uses typical value foe the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ a FLIP only interpolation. **(Quelle: PIC/FLIP interpolation combination)**
 
-9.  Update Particle position using RK3-TVD to create more stability by RK3 and TVD. But expensive as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep
+9.  Update Particle position using RK3-TVD to create a more stable timestep. But expensive as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep
 
 #### the implemented fractional step method steps
 
@@ -552,15 +562,15 @@ this results in the following scheme:
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  Interpolate mass and momentum from the particels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
+2.  Interpolate mass and momentum from the particles onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and \$$\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$
 
-3.  advance momentum equation with our old velocities and pressure values (predictor step)
+3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
 
-    $u^{*} = u^{n} + \Delta t * H^{n}$
+    $u^{*} = u^{n} + \Delta t * H^{*}$
 
-    $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} + g$
+    $H^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} + g$
 
-    referenzieren von physical equation
+    Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-BC)
 
 4.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
@@ -572,16 +582,16 @@ this results in the following scheme:
 
     $p^{n+1} = p^{n} + p_{corr}^{n+1}$
 
-6.  velocity correction step
+6.  velocity and acceleration correction step
 
     $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
-7.  Apply Boundary Conditions (see elaboration on boundary conditions)
+    $H^{n+1} = H^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}$
 
-    @sec-boundary-conditions
+7.  Apply Boundary Conditions onto \$u\^{n+1} (see elaboration on boundary conditions @sec-boundary-conditions)
 
-8.  G2P interpolate the acceleration $H^{n+1}$ (FLIP interpolation): \
-    as $$v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ \$\$
+8.  G2P interpolate the acceleration $H^{n+1}$ (FLIP interpolation):\
+    as $v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ \$\$
 
     which is the same as the general FLIP interpolation only the mulitplication of $\Delta t$ is done on the particles:
 
@@ -589,7 +599,11 @@ this results in the following scheme:
     v_p^{n+1}=v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
     $$
 
-9.  Update velocity and position: $$v_p^{n+1}=v_p^{n}+\Delta t H_p^{n+1}$ \$\$ and $$x_p^{n+1}=x_p^{n}+\Delta t v_p^{n+1}$
+9.  Update velocity and position: $$
+    v_p^{n+1}=v_p^{n}+\Delta t H_p^{n+1}
+    $$ and $$
+    x_p^{n+1}=x_p^{n}+\Delta t v_p^{n+1}
+    $$
 
 10. Repeat step 2. - 9.
 
@@ -692,6 +706,82 @@ the data point where the gradient is calculated is not taken into consideration 
 When shifting the pressure half a cell, central differences work fine.
 
 ![](images/CellCentered.png){width="200"}
+
+???????????der Teil soll weg?    ?????????????
+
+To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
+
+When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
+
+The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+
+![](images/paste-20.png){width="214"}TODO: Prettier picture
+
+??????????????????????????
+
+### Particle Level Set {#sec-Level-Set}
+
+TODO Lukas The general idea of the Level Set method is to track the position of the surface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function is used whose evaluation is able to tell you for every grid point the distance to the surface or interface and if the position is situated within the liquid or the sourrounding gas.
+
+-    $\phi_i = 0$: the point is on the free surface
+
+-    $\phi_i < 0$: the point is in the liquid phase
+
+-    $\phi_i > 0$: the point is in the gas phase
+
+For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single point with a certain radius (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
+
+-    $\phi_{p,i} = 0$: the point is on the radius of the particle
+
+-    $\phi_{p,i} < 0$: the point is inside of the radius of the particle
+
+-    $\phi_{p,i} > 0$: the point is outside of the radius of the particle
+
+This is achieved by using the following function which approximates a signed distance function: $\phi_{p,i} = \|\mathbf{x_i - x_p}\|_2 -r$
+
+To determine the general function $\phi$ from these functions $\phi_p$ we take the minimum over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
+
+A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle: ???)** as we reinitialise the signed distance function $\phi$ in every timestep and assure some characteristics of a signes distance function by using the following equation:
+
+$$
+\frac{\partial \phi}{\partial \tau} + \operatorname{sgn}(\phi_0)\left( |\nabla \phi| - 1 \right) = 0
+$$
+
+This is solved using an explicit euler scheme which results into:
+
+$$
+\phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
+$$
+
+with $\tau$ being an artificial time
+
+This ensures that \$ \\\|\\mathbf{\\nabla \\phi}\\\|=1\$ which is essential for the stability and correctness of the signed distance function **(Quelle???) .**
+
+Instead of reevaluating the function in this way the aforementioned calculation is only used as the initialisation. Instead the isosurface and the signed distance function is advected with the fluid particles velocities.
+
+$\frac{d \phi}{d }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
+
+This equation is solved in iMPM with an explicit RK3-TVD method in time and a Weno in space.
+
+One issue is that a fitting amount of particles and a correct radius for the particles have to be found to create realistic and physically accurate interfaces. Because a radius that is too small or too few particles may not lead to a connected fluid representation but rather to a scatter of many droplets which do not create a combined isosurface. Other issues can arise as well during the usage of the level set method which are not further elaborated here as they are already described and solved in the iMPM paper (Quelle:iMPM) To track the surface an implicit function has to be solved $\phi=0$.
+
+TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am Anfang?
+
+### Surface tension
+
+The surface tension is model using the signed distance function. For that a model is used which correlates the surface tension to the curvature of the surface. surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa$ with:
+
+-   mean curvature: $\kappa = \nabla \cdot \vec{n}$
+
+-   surface normal of the free surface: $n_i= \frac{\nabla \phi_i}{\|\mathbf{\nabla \phi_i}\|}$
+
+-   surface tension coefficient $\gamma$ chosen as: $\gamma = 0.073 \frac{N}{m}$
+
+To accurately represent the second derivative of $\phi$ which is needed for $\sigma_i^{surface}$, $\phi$ is interpolated at first with 2nd order in all relevant directions.
+
+Afterwards the surface tension is added to the pressure as a boundary condition at the free surface.
+
+TODO Lukas: wo wird dieser druck eingefuegt?? poisson? RB? und wo wird phi benutzt?
 
 ### Stability
 
@@ -1104,8 +1194,8 @@ TODO: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, 
 
 ### Was klappt noch nicht und wieso:
 
--   Druck Berechnung mit fractional step -\> stabil aber unphysikalisch, wahrscheinlich fehlendes hourglass damping, kein RK3-TVD und kein Level-Set für Free surface BCs
+-   unphysical behaviour of the particles -\> stable but non physical probably due to a lack of hourglass damping, RK3-TVD timestepping of the positions and the Level Set method that applies correct boundary conditioms on the free surface.
 
--   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented
+-   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented TODO: wirklich particle nicht distributed auf MPI ranks???
 
--   luiquid-gas-interface -\> instable and difficult as you either simulate air particles or you track the boundary of the free surface/ liquid-gas interface and apply a pressure boundary condition there (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>)
+So further implementational work and research has to way it is described before for the aforementioned issues and missing parts to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework.
