@@ -225,7 +225,7 @@ Inspired from the PIC and the FLIP methods and based on a similar approach the M
 One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (Quelle: WCMPM). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior and simulation of free surface flows and especially for liquid sloshing. But the method also had issues with non physical compressibilities of the liquid and with pressure oscillations.\
 The newest method which is also the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM)(Quelle: iMPM). iMPM was created as an alternative to WCMPM and was based on the fully incompressible equations to see if the problems the WCMPM faced can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly **(Quelle: PIC/FIP combined)** to achieve a more stable simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method.
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation of the forces from the grid onto the particles and the calculation of the pressure using an equation of state which originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation (Quelle:WCMPM). Later on we changed the pressure calculation and included a splitting based fractional step velocity update which solves a Poisson equation to calculate the current pressure. Furthermore the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate.
+Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using a FLIP approach and the calculation of the pressure using an equation of state which originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation (Quelle:WCMPM). Later on we changed the pressure calculation and included a splitting based fractional step velocity update which solves a Poisson equation to calculate the current pressure. Furthermore the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate.
 
 frac step grad pn schon
 
@@ -331,43 +331,35 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
 #### General Idea of the timestepping
 
-1.  calculate forces dependend on the interpolations from the Grid
+1.  calculate acceleration dependend on the interpolations from the Grid
 
-2.  calculate the acceleration from the forces:
-
-    $$
-    a_p^{n} = \frac{f_p^{n}}{m_p}
-    $$
-
-3.  calculate the new velocity from the old velocity and the acceleration:
+2.  calculate the new velocity from the old velocity and the acceleration:
 
     $$
     v_p^{n+1} = v_p^{n}+\Delta t*a_p^{n}
     $$
 
-4.  position from old position and velocity (impicit)(explicit would use vn):
+3.  position from old position and velocity (impicit)(explicit would use vn):
 
     $$
     x_p^{n+1} = x_p^{n}+\Delta t*v_p^{n+1}
     $$
 
-5.  repeat step 1.-4.
+4.  repeat step 1.-4.
 
     the small indice p denotes the indice of the particle.
 
     $()^{n}$ and $(  )^{n+1}$ denote the old and the current timestep.
 
-    $a$: acceleration of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
+    $a$: acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $v$: velocity of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
+    $v$: velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $x$: position of the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
+    $x$: position of the particle \[$m$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $f$: the forces acting on the particle (in our case $\in \mathbb{R}^{3}$ for every particle)
+    $m$: the mass of the particle \[$kg$\] ($\in \mathbb{R}$)
 
-    $m$: the mass of the particle ($\in \mathbb{R}$)
-
-    $\Delta t$: the timestep size for our current step
+    $\Delta t$: the timestep size for our current step \[$s$\]($\in \mathbb{R}$)
 
 ### SPH Method (for calculating the pressure)
 
@@ -496,11 +488,11 @@ TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-di
 
 TODO iMPM und unsere zuende aufschreiben
 
-1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
+1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  interpolate mass and momentum from the partciels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
+2.  interpolate mass and momentum from the parcels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
 
-3.  trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{m_i u_i}{m_i}$
+3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{m_i u_i}{m_i}$
 
     -   $u^{*} = u^{n} + \Delta t * H^{n}$
 
@@ -512,9 +504,9 @@ TODO iMPM und unsere zuende aufschreiben
 
     -   BCs applied to $u^*$
 
-4.  Level set for free surface handling. Intialize the signes distance function and identify the fluid and air cells as well as the free surface (see level set)
+4.  Level set for free surface handling. Intialize the signed distance function and identify the fluid and air cells as well as the free surface (see level set)
 
-5.  solve Poisson for $p^{n+1}$ : $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+5.  Solve Poisson for $p^{n+1}$ : $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
 6.  $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
@@ -544,7 +536,7 @@ TODO iMPM und unsere zuende aufschreiben
 
     -   iMPM uses typical value foe the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ a FLIP only interpolation. **(Quelle: PIC/FLIP interpolation combination)**
 
-9.  Update Partciel position using RK3-TVD to create more stability by RK3 and TVD. But expensive as we have to make the calculations for v and p on the grid 3 beforehand times for every timestep
+9.  Update Particle position using RK3-TVD to create more stability by RK3 and TVD. But expensive as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep
 
 #### the implemented fractional step method steps
 
@@ -554,15 +546,13 @@ TODO Lukas: unsere frac step anpassen und mit P2G und so versehen
 
 gradPn **(Quelle: gradPn schon hinzufügen)**
 
-interpolate forces WCMPM
-
 direct update vn+1=vn+ an+1\*dt instead of RK3-TVD for faster computation but may have created instabilities
 
 this results in the following scheme:
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  
+2.  Interpolate mass and momentum from the particels onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $m_i u_i= I_{P2G}(m_p u_p)$
 
 3.  advance momentum equation with our old velocities and pressure values (predictor step)
 
@@ -592,7 +582,18 @@ this results in the following scheme:
 
     TODO: link zu Boundray conditions abschnitt
 
-8.  Repeat step 2. - 6.
+8.  G2P interpolate the acceleration $H^{n+1}$ (FLIP interpolation): \
+    as $$v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ \$\$
+
+    which is the same as the general FLIP interpolation only the mulitplication of $\Delta t$ is done on the particles:
+
+    $$
+    v_p^{n+1}=v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+    $$
+
+9.  Update velocity and position: $$v_p^{n+1}=v_p^{n}+\Delta t H_p^{n+1}$ \$\$ and $$x_p^{n+1}=x_p^{n}+\Delta t v_p^{n+1}$
+
+10. Repeat step 2. - 9.
 
 TODO Finite differenz Gleichungen der Schritte einfügen ?
 
@@ -848,27 +849,27 @@ we have to use several multifabs (two) two save the data for the velocities and 
 
 ![](images/graph_frac_step_amrex.png)
 
-TODO: calculate velocities (and a) on grid already and interpolating the velocities onto the particles instead of the forces (reduces
+TODO: change Re mu/rho, m*g nur g, Hn zu H\**
 
 $()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
 
-u: velocity of the particle or on the grid point ($\in \mathbb{R}^3$ for every particle and grid point)
+u: velocity of the particle or on the grid point \[$\frac{m}{s}$\]($\in \mathbb{R}^3$ for every particle and grid point)
 
-x: position of the particle ($\in \mathbb{R}^3$ for every particle)
+x: position of the particle \[$m$\]($\in \mathbb{R}^3$ for every particle)
 
-P: the impulses of the particle or on the grid point ($\in \mathbb{R}^3$ for every particsle and grid point)
+P: the impulses of the particle or on the grid point \[$kg \frac{m}{s}$\]($\in \mathbb{R}^3$ for every particsle and grid point)
 
-H: the momentum update ( $\in \mathbb{R}^3$ on every grid point)
+H: the momentum update which is an acceleration \[$\frac{m}{s^2}$\]( $\in \mathbb{R}^3$ on every grid point)
 
-p: the pressure on the grid points ($\in \mathbb{R}$ for every grid point)
+p: the pressure on the grid points \[$Pa$\]($\in \mathbb{R}$ for every grid point)
 
-$p_{corr}$: the pressure correction term on the grid points ($\in \mathbb{R}$ for every grid point)
+$p_{corr}$: the pressure correction term on the grid points \[$Pa$\]($\in \mathbb{R}$ for every grid point)
 
-m: the mass of the particle or on the grid point ($\in \mathbb{R}$ for every particle and grid point)
+m: the mass of the particle or on the grid point \[$kg$\]($\in \mathbb{R}$ for every particle and grid point)
 
-$g_z$ : gravitational acceleration in the z-direction ($\in \mathbb{R}$ for every grid point)
+$g_z$ : gravitational acceleration in the z-direction \[$\frac{m}{s^2}$\]($\in \mathbb{R}$ for every grid point)
 
-$\Delta t$: the timestep size for our current step
+$\Delta t$: the timestep size for our current step \[$s$\]
 
 MF1: the node centered multifab which mainly stores the velocities
 
@@ -1075,6 +1076,10 @@ For our experimental data we take an experiment conducted by C. Martin and W. J.
 
 ### Was klappt?
 
+In comparison to the full iMPM method, we were unable to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, and how to interpret and translate existing research into functioning code. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, components such as the level set method in combination with stable boundary conditions (especially at the free surface) hourglass damping, and the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+
+TODO: potential von grad(p^n^) in u\^\* schon
+
 TODO: Bilder zu den Test cases ( maybe zu jedem eines )
 
 TODO: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, g2p)?)
@@ -1099,8 +1104,8 @@ TODO: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, 
 
 ### Was klappt noch nicht und wieso:
 
--   Druck Berechnung mit fractional step -\> stabil aber unphysikalisch
+-   Druck Berechnung mit fractional step -\> stabil aber unphysikalisch, wahrscheinlich fehlendes hourglass damping, kein RK3-TVD und kein Level-Set für Free surface BCs
 
 -   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented
 
--   luiquid-gas-interface -\> instable and difficult as you either simulate air particles or you track the boundary of the free surface/ liquid-gas interface and apply a pressure boundary condition there (Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999116305721>)
+-   luiquid-gas-interface -\> instable and difficult as you either simulate air particles or you track the boundary of the free surface/ liquid-gas interface and apply a pressure boundary condition there (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>)
