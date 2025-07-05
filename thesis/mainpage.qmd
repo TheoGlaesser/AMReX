@@ -1,4 +1,4 @@
-# Project {.unnumbered}
+# Notes {.unnumbered}
 
 ### numerical schemes in MPM
 
@@ -104,7 +104,7 @@ first visualization of particles from our own code
 
 ------------------------------------------------------------------------
 
-# Project outline
+# Project {.unnumbered}
 
 ## Problem description/abstract
 
@@ -336,13 +336,13 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 2.  calculate the new velocity from the old velocity and the acceleration:
 
     $$
-    v_p^{n+1} = v_p^{n}+\Delta t*a_p^{n}
+    v_p^{n+1} = v_p^{n}+\Delta t a_p^{n}
     $$
 
 3.  position from old position and velocity (impicit)(explicit would use vn):
 
     $$
-    x_p^{n+1} = x_p^{n}+\Delta t*v_p^{n+1}
+    x_p^{n+1} = x_p^{n}+\Delta t v_p^{n+1}
     $$
 
 4.  repeat step 1.-4.
@@ -707,7 +707,7 @@ When shifting the pressure half a cell, central differences work fine.
 
 ![](images/CellCentered.png){width="200"}
 
-???????????der Teil soll weg?    ?????????????
+???????????der Teil soll weg? ?????????????
 
 To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
 
@@ -719,25 +719,31 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ??????????????????????????
 
-### Particle Level Set {#sec-Level-Set}
+### Level Set Method {#sec-Level-Set}
 
-TODO Lukas The general idea of the Level Set method is to track the position of the surface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function is used whose evaluation is able to tell you for every grid point the distance to the surface or interface and if the position is situated within the liquid or the sourrounding gas.
+TODO Lukas
 
--    $\phi_i = 0$: the point is on the free surface
+TODO Tara: Bild einfuegen so wie hier: Fig.3 a und b zu Level Sets aus : <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
--    $\phi_i < 0$: the point is in the liquid phase
+The general idea of the Level Set method is to track the position of the surface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function is used whose evaluation is able to tell you for every grid point the distance to the surface or interface and if the position is situated within the liquid or the sourrounding gas.
 
--    $\phi_i > 0$: the point is in the gas phase
+-   $\phi_i = 0$: the point is on the free surface
+
+-   $\phi_i < 0$: the point is in the liquid phase
+
+-   $\phi_i > 0$: the point is in the gas phase
 
 For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single point with a certain radius (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
 
--    $\phi_{p,i} = 0$: the point is on the radius of the particle
+-   $\phi_{p,i} = 0$: the point is on the radius of the particle
 
--    $\phi_{p,i} < 0$: the point is inside of the radius of the particle
+-   $\phi_{p,i} < 0$: the point is inside of the radius of the particle
 
--    $\phi_{p,i} > 0$: the point is outside of the radius of the particle
+-   $\phi_{p,i} > 0$: the point is outside of the radius of the particle
 
 This is achieved by using the following function which approximates a signed distance function: $\phi_{p,i} = \|\mathbf{x_i - x_p}\|_2 -r$
+
+TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distnaz zum Rand des Radius als Wert für phi gezeigt
 
 To determine the general function $\phi$ from these functions $\phi_p$ we take the minimum over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
@@ -871,7 +877,7 @@ TODO: Cooles bild von partikeln
 The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity and mass. AMReX provides the `ParticleContainer` class, which has to be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes is divided into 4 categories: integer or floating point data and for each of those if the data is stored AoS or SoA style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
 
 ::: callout-note
-Array of Structs (AoS) saves each Particle next to each other in Memory. ![Array of Structs](images/AoS.png){heigh="100"} \
+Array of Structs (AoS) saves each Particle next to each other in Memory. ![Array of Structs](images/AoS.png){heigh="100"}\
 Structs of Arrays (SoA) saves an array for every particle attribute. ![Structs of Arrays](images/SoA.png){heigh="100"}
 :::
 
@@ -1125,6 +1131,7 @@ Output: new positions of the centres of mass and particle velocities at the end 
 3.  staggered grid ?
 
 ## Validation
+
 ![](images/Exagoop.png){height="300"}
 
 In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
