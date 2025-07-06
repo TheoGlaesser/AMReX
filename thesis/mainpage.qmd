@@ -516,7 +516,13 @@ TODO iMPM und unsere zuende aufschreiben
 
     $\frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
 
-5.  Solve Poisson for $p^{n+1}$ : $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+5.  Solve Poisson (with a preconditioned conjugate gradient poisson solver) for $p^{n+1}$ :
+
+    $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+
+    and the pressure boundary conditions are applied in the Poisson solver (see pressure BC @sec-pressure-boundary-condition)
+
+    TODO: Referenz zu pressure BCs
 
 6.  $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
@@ -773,7 +779,7 @@ One issue is that a fitting amount of particles and a correct radius for the par
 
 TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am Anfang?
 
-### Surface tension
+### Surface tension  {#sec-Surface_tension}
 
 The surface tension is model using the signed distance function. For that a model is used which correlates the surface tension to the curvature of the surface. surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa$ with:
 
@@ -948,7 +954,7 @@ For the implementation we use a staggered grid approach, so there have to be two
 
 ![](images/graph_frac_step_amrex.png)
 
-TODO: change Re mu/rho, m*g nur g, Hn zu H\**
+TODO Lukas: change Re mu/rho, m*g nur g, Hn zu H\**
 
 $()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
 
@@ -1066,7 +1072,7 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 #### Possibilities for a Level Set implementation in AMReX
 
-TODO Lukas:
+TODO Lukas/ Leif:
 
 linear solver, implicit functions, poisson solver with BCs (and implicit function as input?)
 
@@ -1130,6 +1136,46 @@ Output: new positions of the centres of mass and particle velocities at the end 
 
 3.  staggered grid ?
 
+##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
+
+There are two different types of boundary conditions in this Free surface flow.
+
+The first pressure boundary conditions are at the interface between the fluid and the walls. As the walls, no interpolation needed as we assume a constant pressure p in that direction and therefore it does not make difference in which distance the wall and therefore the pressure boundary condition is applied exactly. We assume that the walls are orthogonal in one direction and parallel in the other dimensions in respect to our mesh. Therefore: $\frac{\partial p^{wall}}{\partial x} = 0$ holds in 1D and using finite differences this results to: $\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$ from which we can follow, that $p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
+
+TODO Tara: Bild wall-fluid BC
+
+This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the poisson solver).
+
+The second pressure boundary condition is imposed at the free surface. In order to determine the positions or distance of our grid node in respect to the free surface interface the signed distance function $\phi$ is used (\@sec-Level-Set). The condition imposed at these points is a dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependend on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
+
+$p_i^{surface} = p^{air} + \sigma_i^{surface}$
+
+As the liquid-gas-interface is rarely exactly at the grid point a linear extrapolation is utilized (see ghost fluid method in **Quelle:IMPM**). To calculate the pressure at the grid point we extrapolate our pressure using the pressure at the free surface and at the next node within the liquid phase. The linear extrapolation:
+
+$$
+x_{i+1}^{ghost} = x_i^{fluid} + \frac{x_i^{fluid} - x^{surface}}{\Delta x_1} \Delta x
+$$
+
+can be reformulated as:
+
+$$
+p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta}
+$$
+
+with
+
+-    $\beta = |\frac{\Delta x_1}{\Delta x}|$
+
+-    $\Delta x = x_{i+1}^{ghost} -  x_i^{fluid}$
+
+-    $\Delta x_1 = x^{surface} -  x_i^{fluid}$
+
+-    $\Delta x_2 = x_{i+1}^{ghost} - x^{surface}$
+
+TODO Tara: Bild extrapolation pressure BCs ghost/fluid-air
+
+TODO Lukas: traction pressure stress tensor in equations and BCs
+
 ## Validation
 
 ![](images/Exagoop.png){height="300"}
@@ -1173,13 +1219,13 @@ Quelle Dambreak daten:<https://www.sciencedirect.com/science/article/pii/S088997
 
 ### Was klappt?
 
-In comparison to the full iMPM method, we were unable to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, and how to interpret and translate existing research into functioning code. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, components such as the level set method in combination with stable boundary conditions (especially at the free surface) hourglass damping, and the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, and how to interpret and translate existing research into functioning code. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, components such as the level set method in combination with stable boundary conditions (especially at the free surface) hourglass damping, and the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 TODO: potential von grad(p^n^) in u\^\* schon
 
 TODO: Bilder zu den Test cases ( maybe zu jedem eines )
 
-TODO: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, g2p)?)
+TODO Leif/Theo: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, g2p)?)
 
 -   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
 
