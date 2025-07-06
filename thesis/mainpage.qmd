@@ -1185,7 +1185,7 @@ TODO Lukas: traction pressure stress tensor in equations and BCs
 
 ## Validation
 
-![](images/Exagoop.png){height="300"}
+![](images/Exagoop.png)
 
 In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
 
