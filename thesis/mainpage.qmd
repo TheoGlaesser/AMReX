@@ -223,7 +223,7 @@ One major issue still remained the accurate representation and tracking of the f
 Inspired from the PIC and the FLIP methods and based on a similar approach the MPM methods (Quelle MPM) have been created. Most MPM methods still use a PIC, FLIP or combined PIC-FLIP interpolation to update the particles positions. The original MPM method (Quelle MPM) was created to solve rigid body problems but was later extended further to fluid simulations an free surface flows as well.
 
 One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (Quelle: WCMPM). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulation of free surface flows and especially for liquid sloshing. But the method also had issues with non physical compressibilities of the liquid and with pressure oscillations.\
-The newest method which is also the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM)(Quelle: iMPM). iMPM was created as an alternative to WCMPM and was based on the fully incompressible equations to see if the problems the WCMPM faced can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly **(Quelle: PIC/FIP combined)** to achieve a more stable simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method.
+The newest method which is also the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM)(Quelle: iMPM). iMPM was created as an alternative to WCMPM and was based on the fully incompressible equations to see if the problems the WCMPM faced can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly **(Quelle: PIC/FIP combined? or iMPM)** to achieve a more stable simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method.
 
 Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using a FLIP approach and the calculation of the pressure using an equation of state which originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation (Quelle:WCMPM). Later on we changed the pressure calculation and included a splitting based fractional step velocity update which solves a Poisson equation to calculate the current pressure. Furthermore the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate.
 
@@ -377,6 +377,8 @@ $W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3
 
 TODO: 2D Bild kernel funktion für diesen Kernel
 
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
+
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 (Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
@@ -409,7 +411,9 @@ Then the acceleration term of the Pressure is:
 
 ${\displaystyle {a_{p}^{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla W_{pj},}$
 
-Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
+
+Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 @Lee2007
 
@@ -516,9 +520,9 @@ TODO iMPM und unsere zuende aufschreiben
 
     TODO: Referenz zu pressure BCs
 
-6.  $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+6.  Update $u^{n+1}$ and apply the Boundary conditions to $v^{n+1}$
 
-    -   BCs applied to $v^{n+1}$
+    $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 7.  hour glass damping
 
@@ -552,7 +556,7 @@ TODO Lukas: what we changed and why
 
 TODO Lukas: unsere frac step anpassen und mit P2G und so versehen
 
-gradPn in v\* added already for a better approximation of the intermediate velocity v\*. and later on to update the pressure only a pressure correction term is utilizied. **(Quelle: gradPn schon hinzufügen)**
+One of our ideas was to already include $\nabla p^{n}$ from the previous timestep into the predictor step of the momentum equation for $u^*$. This is an approach often used in fractional step methods in Finite Elements (Quelle: <https://www.mdpi.com/2076-3417/8/1/119>) and Finite Differences (Quelle: <https://www.sciencedirect.com/science/article/pii/0021999179900883>) to increase the accuracy of the prediction step and to increase the stability of our method. As $\nabla p^{n}$ is already added to the predictor step we later only need to calcuolate the pressure correction term $p_{corr}^{n+1}$ with the poisson equation and add this term to the
 
 Interpolate H\^{n+1} which basically results in a FLIP interpolation **(Quelle:FLIP)**
 
@@ -562,7 +566,7 @@ this results in the following scheme:
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  Interpolate mass and momentum from the particles onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and \$$\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$
+2.  Interpolate mass, momentum and pressure from the particles onto the grid using the interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
 
 3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
 
@@ -580,7 +584,7 @@ this results in the following scheme:
 
 5.  update the pressure (pressure update step)
 
-    $p^{n+1} = p^{n} + p_{corr}^{n+1}$
+    $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
 
 6.  velocity and acceleration correction step
 
@@ -590,22 +594,29 @@ this results in the following scheme:
 
 7.  Apply Boundary Conditions onto \$u\^{n+1} (see elaboration on boundary conditions @sec-boundary-conditions)
 
-8.  G2P interpolate the acceleration $H^{n+1}$ (FLIP interpolation):\
-    as $v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ \$\$
+8.  Interpolate the acceleration $H^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
 
-    which is the same as the general FLIP interpolation only the mulitplication of $\Delta t$ is done on the particles:
+    $H_p^{n+1} = I_{G2P}(H_i^{n+1})$ \$\$
 
     $$
-    v_p^{n+1}=v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+    p_p^{n+1} = I_{G2P}(p_i^{n+1})
     $$
 
 9.  Update velocity and position: $$
     v_p^{n+1}=v_p^{n}+\Delta t H_p^{n+1}
-    $$ and $$
+    $$ $$
     x_p^{n+1}=x_p^{n}+\Delta t v_p^{n+1}
     $$
 
 10. Repeat step 2. - 9.
+
+Our interpolation of the acceleration term $H^{n}$ is the same as a FLIP interpolation as we calculate: $v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$
+
+on the grid which is the same as the general FLIP interpolation only the mulitplication with $\Delta t$ is done on the particles:
+
+$$
+v_p^{n+1}=v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+$$
 
 TODO Finite differenz Gleichungen der Schritte einfügen ?
 
@@ -773,7 +784,7 @@ One issue is that a fitting amount of particles and a correct radius for the par
 
 TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am Anfang?
 
-### Surface tension  {#sec-Surface_tension}
+### Surface tension {#sec-Surface_tension}
 
 The surface tension is model using the signed distance function. For that a model is used which correlates the surface tension to the curvature of the surface. surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa$ with:
 
@@ -1158,13 +1169,13 @@ $$
 
 with
 
--    $\beta = |\frac{\Delta x_1}{\Delta x}|$
+-   $\beta = |\frac{\Delta x_1}{\Delta x}|$
 
--    $\Delta x = x_{i+1}^{ghost} -  x_i^{fluid}$
+-   $\Delta x = x_{i+1}^{ghost} -  x_i^{fluid}$
 
--    $\Delta x_1 = x^{surface} -  x_i^{fluid}$
+-   $\Delta x_1 = x^{surface} -  x_i^{fluid}$
 
--    $\Delta x_2 = x_{i+1}^{ghost} - x^{surface}$
+-   $\Delta x_2 = x_{i+1}^{ghost} - x^{surface}$
 
 TODO Tara: Bild extrapolation pressure BCs ghost/fluid-air
 
@@ -1211,11 +1222,17 @@ Quelle Dambreak daten:<https://www.sciencedirect.com/science/article/pii/S088997
 -   Ergebnis ( hat es geklappt ? )
 -   Vergleich mit exagoop/paper results
 
-### Was klappt?
+### Conclusion (Was klappt?)
 
 In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, and how to interpret and translate existing research into functioning code. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, components such as the level set method in combination with stable boundary conditions (especially at the free surface) hourglass damping, and the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
-TODO: potential von grad(p^n^) in u\^\* schon
+TODO: potential von grad(p^n^) in u\^\* schon -\> more accurate u\*
+
+Especially the inclusion of the pressure gradient from the old time step proved to be very challenging and we suspect that this might be one of the big contributing factors for the unphysical behaviour of our simulation. Therefore we conclude that it is more stable and accurate to not use the pressure gradient $\nabla p^{n}$ for the momentum predictor step already. This is due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid as well as the non physical advection of the pressure with the particles. This advection of the pressure is only beneficial and improves accuracy for particle based methods **(Quelle???)** especially for methods which make use of an equation of state.
+
+But many aspects of the implementation of a free surface flow simulation worked already in the implemented code. Firstly the initialization of the data on the grids and particles with initial values like velocities as well as the creation of the datastructures for the grids and the particles worked. Also the visualization of these calculations in ParaView (Quelle: <https://www.paraview.org/>) worked well both for the grids and the particles. Additionally the interpolations from particle to grid and from grid to particle worked and we were able to interpolate mass, momentum, acceleration and other values. Calculations on the particles and the advection or update of the particles was also successful as well as calculating on the Grid. It was also achieved to distribute the grid nodes and therefore the calculations on the grid onto several MPI ranks and therefore we managed to parallelise this part already. Also the connection between the MPI ranks and using the Ghost cells to access neighboring data values to calculate derivatives and gradients using finite differences was implemented fully. From these derivatives we managed to calculate a working diffusive behavior for which the diffusive force and the resulting acceleration was interpolated from the grid onto the particles. Futhermore we managed to We were also able to create a realistic gravitational force as well as a bouncing boundary conditions which created realistic representation of bouncing balls.
+
+And this projectwork especially highlighted the possibilities of AMReX for the implementation of a Material point Method that combines Particle and Grid calculations. Especially the possibilities of mesh refinements and parallelisations hold
 
 TODO: Bilder zu den Test cases ( maybe zu jedem eines )
 
@@ -1241,8 +1258,10 @@ TODO Leif/Theo: Test cases tatsächlich auch machen (BC bounce, gravity, diffusi
 
 ### Was klappt noch nicht und wieso:
 
--   unphysical behaviour of the particles -\> stable but non physical probably due to a lack of hourglass damping, RK3-TVD timestepping of the positions and the Level Set method that applies correct boundary conditioms on the free surface.
+The simulation shows a stable but unphysical behaviour of the particles. This is probably due to a combination of several factors which mainly are the lack of an hourglass damping, an RK3-TVD position update and a good Level Set method implementation and due to the inaccurate interpolations and advections of the pressure.
+
+Also if the distribution of the particles onto the different MPI ranks has worked is still unclear to us but some tests implied that only the grid values and calculations on the grid were parallelized on different ranks but not the particle updates. Here we ran into issues as the AMReX documentation is very sparse and we implemented it similarly to examples from AMReX. But even these examples did not redistribute the particles at every timestep after advecting them and therefore the parallelisation would be limited as the particles from the same rank would not be close locally.
 
 -   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented TODO: wirklich particle nicht distributed auf MPI ranks???
 
-So further implementational work and research has to way it is described before for the aforementioned issues and missing parts to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework.
+So further implementational work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. And the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues and missing parts, which could not be finished due to the limited timeframe of the project , to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. And especially the possibilities and possible future implementation of the parallelisation and mesh refinement that are provided by AMReX give this approach a huge potential for large and high perfomant free surface flow simulations.
