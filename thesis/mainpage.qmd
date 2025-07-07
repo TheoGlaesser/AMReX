@@ -106,15 +106,19 @@ first visualization of particles from our own code
 
 # Project {.unnumbered}
 
-## Problem description/abstract
+## Problem description/abstract: Free Surface Flow
 
 TODO: Am ende einen guten schreiben\
-TODO: Bild von free surface als teaser einfügen ( eye candy )\
+TODO Tara: Bild von free surface als teaser einfügen ( eye candy )
+
+TODO Tara/Leif: echtes simuliertes gerendertes bild einer free surface?
+
+\
 In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
 
 The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0045793014003107>)
 
-An alternative approach to free surface flows recently, are Material Point Methods (MPM). These methods combine a particle based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems as it showed results which were very similar to physical experiments. Especially for large deformations, non-linear phenomenons like interfaces between phases or complex liquid-gas-interfaces MPM was found to be a very promising method. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440>)
+An alternative approach to free surface flows recently, are Material Point Methods (MPM). These methods combine a particle based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems as it showed results which were very similar to the physical experiments. Especially for large deformations, non-linear phenomenons like interfaces between phases or complex liquid-gas-interfaces MPM was found to be a very promising method. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999116305721#br0440>)
 
 ## State of the art
 
@@ -138,9 +142,17 @@ MPM was chosen as it combines the strength of both particle and grid methods to 
 
 #### MPM advantages compared to (Eulerian) grid-based methods
 
-The most commomly known Eularian methods which are also utilized for free surface flow simulations are the FInite Element Method (FEM) **(Quelle: FEM)** and the Finite Volume Method (FVM) **(Quelle: FVM)**
+Quellen free surface flow with FEM: 1) <https://books.google.de/books?hl=de&lr=&id=Hh0ZEQAAQBAJ&oi=fnd&pg=PR11&dq=Finite+element+method+for+free+surface+flows&ots=2FklJJ6Zbj&sig=OKVBkj9Vld7-BOeIq_6ZR3o50IA&redir_esc=y#v=onepage&q=Finite%20element%20method%20for%20free%20surface%20flows&f=false>
 
-FEM and FVM have the drawback that the advection term in the navier stokes equation is descretized on the grid or mesh which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid based method as MPM advects particles and only the interpolation functions create a numerical diffusion.
+2\) <https://onlinelibrary.wiley.com/doi/abs/10.1002/1097-0363(20000615)33:3%3C375::AID-FLD13%3E3.0.CO;2-O>
+
+3\) <https://www.sciencedirect.com/science/article/pii/S0021999199963465>
+
+Quelle free surface FVM: <http://aero-comlab.stanford.edu/Papers/jameson_numerical_ship_hydrodynamics_1993-2.pdf>
+
+The most commomly known Eularian methods which are also utilized for free surface flow simulations are the Finite Element Method (FEM) **(Quelle:free surface with FEM 1), 2) and 3) )** and the Finite Volume Method (FVM) **(Quelle: free surface FVM)**
+
+FEM and other grid based methods have the drawback that the advection term in the navier stokes equation is descretized on the grid or mesh which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid based method **(Quelle:free surface with FEM 3) )** as MPM advects particles instead and only the interpolation functions create a numerical diffusion.
 
 Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
 
@@ -150,21 +162,23 @@ Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via
 
 #### MPM advantages compared to (Lagragian) particle-based methods
 
-One important lagragian approach that is also utilized for simulating free surface flows are the Smoothed particle Hydrodynamics methods (SPH) **(Quelle: SPH)**. These methods make use of an equation of state to get an equation that connects the pressure and the density. ......
+Quelle free surface flow SPH: <https://www.sciencedirect.com/science/article/pii/S0021999184710345>
 
-But SPH and similar Lagragian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities.
+One important lagragian approach that is also utilized for simulating free surface flows are the Smoothed particle Hydrodynamics methods (SPH) **(Quelle: free surface flow SPH)**. These methods make use of an equation of state to get an equation that connects the pressure and the density and calculate the pressure, velocities, positions and other unknowns on the particles only.
 
-Additionally in particle based method we do not have a direct spatial structure which we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
+But SPH and similar Lagragian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities as the pressure in example results from the density gradient which is again dependent on the amount and the density of the particles. This way large density gradients and therefore large forces will be created which in turn lead to numerical instabilities. **(Quelle)**
 
-MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities limited in particle-based methods. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies.
+Additionally in particle based method we do not have a direct spatial structure which we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue as it is unclear in which distance to search for neighboring particles. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
 
-Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows but also general fluids and the combination of fluid and granular flows.
+MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities are limited in particle-based methods as the values cannot be calculated independently. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies. Only the often used poisson solver for MPM methods is non local but AMReX provides parallelised implementations for these solvers already.
+
+Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows, free surface flows and the combination of fluid and granular flows.
 
 #### Disadvantages:
 
-But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This may also lead to numerical instabilities in certain cases.
+But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This is especially if linear interpolations are used and they neglect structures of higher order. In example an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may to inaccurate results or to numerical instabilities in certain cases due to a loss of information.
 
-Furthermore we also have a higher computational effort as we calculate on Particles and on the grid and keep interpolating every particle. This is of course also linked to higher memory usage.
+Furthermore we also have a higher computational effort as we calculate on Particles and on the grid and keep interpolating every particle and grid point in every timestep. This is of course also linked to higher memory usage.
 
 The Boundary Conditions also become more complex as it is now possible and (depending on the application) necessary to apply boundary conditions on the grid and on the particles. Also the influence of the boundary conditions on the grid may lead to unwanted changes or complications on the particles and vice versa.
 
@@ -172,31 +186,9 @@ But still MPM gains popularity due to the methods ability to create simulations 
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via%3Dihub>
 
-### Free Surface Flow
-
-TODO: echtes simuliertes gerendertes bild einer free surface?
-
--   how to model:
-
-    -   PIC/FLIP, WCMPM...
-
-    -   level set, VOF ( no air )
-
-    -   multi phase ( air included )
-
-### What combines them
-
--   MPM aka SPH
-
--   iMPM
-
--   what are similarities ....
-
 ### Eularian-Lagragian Methods
 
 TODO: PIC/FLIP bilder wenn das geht
-
--   What methods are available (PIC, MAC-\> VOF, Level Set, FLIP, hybrid FLIP/PIC on staggered grid, SPH, MPM)
 
 Quelle MPM: <https://www.sciencedirect.com/science/article/pii/0045782594901120>
 
@@ -357,7 +349,7 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
 Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
 
-SPH progress until 2005:<https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
+SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
 
 Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
@@ -455,6 +447,8 @@ Quelle:fractional step mit MPM (aber fuer Schnee nicht fuer free surface flow):<
 Quelle: MPM, fractional step, incompressible, free surface flow: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
 -\>WICHTIGE QUELLE!!!
+
+Quelle Chorin fractional step invention: <https://www.ams.org/journals/mcom/1968-22-104/S0025-5718-1968-0242392-2/>
 
 For our approach we assume the incompressibility of the simulated fluid. This resolves into so called incompressible Material Point Methods (iMPM). The fractional step method is a method that originates directly from the Navier Stokes equation and can be implemented using the particles and the grids for calculations. The incompressible MAterial Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (Paper:<https://www.sciencedirect.com/science/article/pii/S0021999116305721#ab0020>). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
 
@@ -1269,3 +1263,5 @@ TODO zu text oben MPI particle
 -   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented TODO: wirklich particle nicht distributed auf MPI ranks???
 
 So further implementational work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. And the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues and missing parts, which could not be finished due to the limited timeframe of the project , to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. And especially the possibilities and possible future implementation of an even further parallelisation and mesh refinement that are supported by AMReX give this approach a huge potential for large and high perfomant free surface flow simulations.
+
+future possibilities: try higher order interpolation like B-Spline, implement missing RK3-TVD, Level set, hourglass damping
