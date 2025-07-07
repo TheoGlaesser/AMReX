@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 cd ..
 eval "$(micromamba shell hook --shell bash)"
