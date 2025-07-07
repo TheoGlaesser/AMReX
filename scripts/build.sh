@@ -1,11 +1,15 @@
 #!/bin/bash
 set -e
 
+quarto --version
+
 cd ..
 rm -rf _html
 rm -rf _pdf
 eval "$(micromamba shell hook --shell bash)"
 micromamba activate student-project
+
+echo quarto --version
 
 echo "BUILD outer webpage"
 quarto render
