@@ -683,7 +683,9 @@ Also the indices would need to be adapted to the collocated or staggered grid wi
 
 <https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>
 
-<https://www.sciencedirect.com/science/article/pii/S0021999116305721> )
+<https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+
+Quelle semi explicit granular and fluid https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007 )
 
 One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglects the value at i:
 
@@ -723,13 +725,15 @@ For that reason another approach was tested and utilised.
 
 #### staggered grid approaches {#sec-staggered-grid}
 
-The staggered grid approach uses several (in our case two) different grids.\
+The staggered grid approach uses several different grids to store different variables.\
 
 TODO Tara: Bild staggered grid
 
-In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
+TODO Leif: add node/cell centered velocities/pressure
 
-A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure.
+In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes **(the velocities in all 3 dimensions/ the pressure)** while the other set of data is stored on the cell-centers **(the velocities in all 3 dimensions/ the pressure)** . This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
+
+A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one sided stencils effectively.
 
 If we assume Central differences on a collocated grid with the equations
 
@@ -737,13 +741,13 @@ $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
-the data point where the gradient is calculated is not taken into consideration (no $f_i$). This can lead to shallow gradients, even if the pressure is wildly oscillating.
+the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
 ![](images/NodeCentered.png){width="200"}
 
 > Gradients are in Blue, Pressure is in Black
 
-When shifting the pressure half a cell, central differences work fine.
+When shifting the pressure values by half a cell, the central differences work fine.
 
 ![](images/CellCentered.png){width="200"}
 
@@ -765,7 +769,7 @@ TODO Lukas
 
 TODO Tara: Bild einfuegen so wie hier: Fig.3 a und b zu Level Sets aus : <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
-The general idea of the Level Set method is to track the position of the surface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function is used whose evaluation is able to tell you for every grid point the distance to the surface or interface and if the position is situated within the liquid or the sourrounding gas.
+The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
 
 -   $\phi_i = 0$: the point is on the free surface
 
@@ -773,7 +777,7 @@ The general idea of the Level Set method is to track the position of the surface
 
 -   $\phi_i > 0$: the point is in the gas phase
 
-For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single point with a certain radius (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
+For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single particle with a certain radius $r$$ (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
 
 -   $\phi_{p,i} = 0$: the point is on the radius of the particle
 
@@ -781,13 +785,15 @@ For that a function is implemented for every particle that calculates the signed
 
 -   $\phi_{p,i} > 0$: the point is outside of the radius of the particle
 
-This is achieved by using the following function which approximates a signed distance function: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$
+This is achieved by using the following function which approximates a signed distance function for each particle: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$
 
-TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distnaz zum Rand des Radius als Wert für phi gezeigt
+where $\vec{x}_p$$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
 
-To determine the general function $\phi$ from these functions $\phi_p$ we take the minimum over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
+TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distanz zum Rand des Radius als Wert für phi gezeigt
 
-A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle: ???)** as we reinitialise the signed distance function $\phi$ in every timestep and assure some characteristics of a signes distance function by using the following equation:
+To determine the general function $\phi$ from these functions $\phi_p$ we take the minima over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
+
+A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle: ???)** as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
 
 $$
 \frac{\partial \phi}{\partial \tau} + \operatorname{sgn}(\phi_0)\left( |\nabla \phi| - 1 \right) = 0
@@ -799,47 +805,51 @@ $$
 \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
 $$
 
-with $\tau$ being an artificial time
+with $\tau$ being an artificial time.
 
-This ensures that $\|\mathbf{\nabla \phi}\|=1$ which is essential for the stability and correctness of the signed distance function **(Quelle???) .**
+This ensures $\|\mathbf{\nabla \phi}\|=1$ which is essential for the stability and correctness of the signed distance function **(Quelle???) .**
 
-Instead of reevaluating the function in this way the aforementioned calculation is only used as the initialisation. Instead the isosurface and the signed distance function is advected with the fluid particles velocities.
+Instead of reevaluating the function in this way the aforementioned calculation is only used for the initialisation. Instead the isosurface of the interface and the signed distance function are advected with the fluid particles velocities.
 
 $\frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
 
-This equation is solved in iMPM with an explicit RK3-TVD method in time and a Weno in space.
+This equation is solved in iMPM with an explicit RK3-TVD scheme in time and a Weno scheme in space.
 
-One issue is that a fitting amount of particles and a correct radius for the particles have to be found to create realistic and physically accurate interfaces. Because a radius that is too small or too few particles may not lead to a connected fluid representation but rather to a scatter of many droplets which do not create a combined isosurface. Other issues can arise as well during the usage of the level set method which are not further elaborated here as they are already described and solved in the iMPM paper (Quelle:iMPM) To track the surface an implicit function has to be solved $\phi=0$.
+One issue is that a fitting amount of particles and a correct radius for the particles have to be found to create realistic and physically accurate interfaces. Because a radius that is too small or too few particles may not lead to a connected fluid representation but rather to a scatter of many droplets which do not create a combined isosurface. Other issues can arise as well during the usage of the level set method which are not further elaborated here as they are already described and solved in the iMPM paper **(Quelle:iMPM)**. To track the surface an implicit function has to be solved $\phi=0$.
 
 TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am Anfang?
 
 ### Surface tension {#sec-Surface_tension}
 
-The surface tension is model using the signed distance function. For that a model is used which correlates the surface tension to the curvature of the surface. surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa$ with:
+The surface tension is modeled and approximated using the signed distance function. The utilized model correlates the surface tension to the curvature of the surface.
 
--   mean curvature: $\kappa = \nabla \cdot \vec{n}$
+-   surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa_i$
+
+-   mean curvature: $\kappa_i = \nabla \cdot \vec{n}_i$
 
 -   surface normal of the free surface: $\vec{n}_i= \frac{\nabla \phi_i}{\|\mathbf{\nabla \phi_i}\|}$
 
 -   surface tension coefficient $\gamma$ chosen as: $\gamma = 0.073 \frac{N}{m}$
 
-To accurately represent the second derivative of $\phi$ which is needed for $\sigma_i^{surface}$, $\phi$ is interpolated at first with 2nd order in all relevant directions.
+To accurately represent the second derivative of $\phi$ which is needed for $\sigma_i^{surface}$, $\phi$ is interpolated first with 2nd order in all space dimension.
 
-Afterwards the surface tension is added to the pressure as a boundary condition at the free surface.
+Afterwards the surface tension is added to the pressure as a boundary condition at the free surface (\@sec-pressure-boundary-condition).
 
-TODO Lukas: wo wird dieser druck eingefuegt?? poisson? RB? und wo wird phi benutzt?
+TODO Lukas: wo wird dieser druck eingefuegt?? poisson? RB? und wo wird phi benutzt? und ist das traction oder druck?
 
 ### Stability
 
-The formal proof or prediction of the stability of Material Point Methods is very complex as the formulation holds several interpolations and
+The formal proof or prediction of the stability of Material Point Methods is very complex as the formulation holds several interpolations and an Eularian and Lagragian view.
 
 But there are several approaches to at least try to fulfill some criteria which could have a positive impact on the stability.
 
-#### CFL Conditions (for finite explicit finite differences)
+#### CFL Conditions (for finite differences)
 
-CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was used to try and avoid instabilities (Quelle: GIMP). As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles.
+Quelle Generalized interpolation Method (GIMP): <https://www.sci.utah.edu/~guilkey/MPMPubs/BardenhagenKober%20copy.pdf>
 
-TODO: Bild geschwindigkeit\*dt kleiner als Grid size
+CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was also used to try and avoid instabilities **(Quelle: GIMP)**. As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
+
+TODO Tara: Bild geschwindigkeit\*dt kleiner als Grid size
 
 $$
 \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
@@ -855,15 +865,13 @@ with:
 
 \- C : the CFL-number (typical( $C \leq 1$ ) for explicit methods)
 
-We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C.
+We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C. We chose C$\approx \mathcal{O}(0.1)$ .
 
-For implicit finite differences the CFL conditions would nearly always be fulfilled automatically.
+#### LBB Conditions (for the finite element approach) 
 
-#### LBB Conditions (for finite element approach with coupled pressure and velocity equations)
+Quelle LBB Conditions: <https://www.numdam.org/item/PSMIR_1974___S4_A1_0.pdf>
 
-This Condition is also known as the inf-sub condition which is used to ensure stability for a finite element method. Basisfunctions can in example be quadratic ( $P_2$ ) for the velocities and linear ( $P_1$ ) for the pressure to fulfill the LBB Conditions (also known as Taylor-Hood elements)
-
-TODO Quellen: fractional step mpm how and illustration staggered grid indices picture-\> same as we use it? proof it should work? but what is fvis and if fdrag exists? correct that we drop only the convetiom term? link: https://www.sciencedirect.com/science/article/pii/S0045782524003207#sec0007
+This Condition is also known as the inf-sub condition which is used to ensure stability for a finite element method. Basisfunctions can in example be quadratic ( $P_2$ ) for the velocities and linear ( $P_1$ ) for the pressure to fulfill the LBB Conditions (also known as Taylor-Hood elements) **(Quelle LBB Conditions)**.
 
 ## AMReX
 
