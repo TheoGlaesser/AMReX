@@ -289,7 +289,7 @@ This leads to our implemented system of equations.
 
 $$
 \nabla \cdot \vec{v} = 0
-$${#eq-divergence-free-velocity}\
+$$ {#eq-divergence-free-velocity}\
 \
 $$
 \rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{v} + \rho \vec{g}
@@ -478,7 +478,7 @@ This is the equation we use to decouple pressure and velocity in our fractional 
 
 Even though in our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included into $u^*$.
 
-#### fractional step methods in iMPM 
+#### fractional step methods in iMPM
 
 TODO Lukas: vectoren einfügen in die steps
 
@@ -492,11 +492,13 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 2.  Apply the Boundary Conditions for the first time (\@sec-boundary-conditions)
 
-3.   Also initialize the signed distance Level set function $\phi$ :
+3.  Also initialize the signed distance Level set function $\phi$ :
 
-    -    $\phi_i = \min_{p}(\phi_{p,i})$
+```         
+-    $\phi_i = \min_{p}(\phi_{p,i})$
 
-    -   with: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$ (\@sec-Level-Set)
+-   with: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$ (\@sec-Level-Set)
+```
 
 4.  Interpolate mass $m$ and momentum $\vec{p}$ from the particles onto the grid using the interpolation function:
 
@@ -512,11 +514,11 @@ The incompressible Material Point Method implemented the fractional steps in the
 
         which in our case reduces to:
 
-    -    $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
+    -   $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
     -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
 
-    -    Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
+    -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
 6.  Apply boundary conditions to $\vec{u}^*$ (\@sec-boundary-conditions)
 
@@ -542,7 +544,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
-10. Apply the hour glass damping TODO: hourglass damping (Quelle: iMPM)
+10. Apply the hour glass damping as described in the iMPM method **(Quelle:iMPM)** to avoid numerical problems which result from the discretisation of the divergence of $\vec{u}^*$. This is as on a staggered grid with finite differences to calculate the divergence of $\vec{u}^*$ some non conservative and non divergence free patterns stay undetected due to the stencils structure. Therefore a term is added to subtract these patterns and assure a better and more stable result. But as this term is nonphysical the term should be added very cerefully and therefore only with a small amplification factor to ensure an accurate result. ~~TODO: hourglass damping (Quelle: iMPM)~~
 
 11. Interpolate the velocities from the grid onto the particles using a PIC-FLIP interpolation
 
@@ -570,7 +572,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 13. repeat steps 4.-12.
 
-#### Customized Fractional Step Approach  {#sec-our-fractional-step}
+#### Customized Fractional Step Approach {#sec-our-fractional-step}
 
 TODO Lukas: what we changed and why
 
