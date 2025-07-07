@@ -570,7 +570,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 13. repeat steps 4.-12.
 
-#### Customized Fractional Step Approach
+#### Customized Fractional Step Approach  {#sec-our-fractional-step}
 
 TODO Lukas: what we changed and why
 
@@ -598,9 +598,11 @@ $$
 
 Also for now we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to it's simplicity.
 
+As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
+
 this results in the following scheme:
 
-1.  initialize initial values $p^{0}$ for the pressure and $\vec{u}^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
+1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u}^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
 2.  Interpolate mass, momentum and pressure from the particles onto the grid using a linear interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p}_i^n = m_i \vec{u}_i^n= I_{P2G}(m_p \vec{u}_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
 
@@ -610,27 +612,29 @@ this results in the following scheme:
 
     $\vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} + \vec{g}$
 
-    Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-BC)
+4.  Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-BC)
 
-4.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
+5.  Calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
     $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}$
 
-    this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot \vec{u}^{*}$ as a right hand side
+    This equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot \vec{u}^{*}$ as a right hand side.
 
-5.  update the pressure (pressure update step)
+    And the pressure boundary conditions are applied in the Poisson solver ( @sec-pressure-boundary-condition)
+
+6.  Update the pressure
 
     $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
 
-6.  velocity and acceleration correction step
+7.  Velocity and acceleration correction step
 
     $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
     $H^{n+1} = H^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}$
 
-7.  Apply Boundary Conditions onto $\vec{u}^{n+1}$ (see elaboration on boundary conditions @sec-boundary-conditions)
+8.  Apply Boundary Conditions onto $\vec{u}^{n+1}$ (see elaboration on boundary conditions @sec-boundary-conditions)
 
-8.  Interpolate the acceleration $\vec{H}^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
+9.  Interpolate the acceleration $\vec{H}^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
 
     $\vec{H}_p^{n+1} = I_{G2P}(\vec{H}_i^{n+1})$
 
@@ -638,72 +642,66 @@ this results in the following scheme:
     p_p^{n+1} = I_{G2P}(p_i^{n+1})
     $$
 
-9.  Update velocity and position: $$
+10. Update velocities and positions of the particles: $$
     \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
     $$ $$
     \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
     $$
 
-10. Repeat step 2. - 9.
+11. Repeat steps 2. - 9.
 
 TODO Finite differenz Gleichungen der Schritte einfügen ?
 
-TODO mehr zeichen erklären wie pcorr
+TODO mehr zeichen erklären wie pcorr?
 
-Quelle: für fractional step <https://link.springer.com/book/10.1007/978-3-0348-8720-5>
+(Quelle: für fractional step <https://link.springer.com/book/10.1007/978-3-0348-8720-5>)
 
-As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
-
-there are other methods which do not include the old pressure gradient into the momentum update-Equation but the inclusion of this term gives us a better approximation of the actual solution for $u^{*}$ already.
-
-TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
-
-the derivatives can either be calculated using finite difference stencils in 3D or by using (linear or other) basisfunctions from finite elements.
+The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basisfunctions from finite elements. We used the finite difference stencils. For the Finit Element Basisfunctions the equations would simply have to be changed to integral form but the same fractional step scheme (@sec-our-fractional-step ) could be used.
 
 The finite difference stencils would use central differences for first derivatives and for second derivatives.
 
-first derivative central stencil of consistency order 2 for an arbitrary function f at position xi:
+First derivative central stencil of consistency order 2 for an arbitrary function f at position xi would in example have this form:
 
 $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
-second derivative central stencil of consistency order 2 for an arbitrary function f at position xi:
+Second derivative central stencil of consistency order 2 for an arbitrary function f at position xi would have the following form:
 
 $\left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}$
 
 where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
-Also the indices would need to be adapted to the collocated or staggered grid with half-step indices $i+\tfrac{1}{2}$ .
+Also the indices would need to be adapted to the collocated or staggered grid with potential half-step indices $i+\tfrac{1}{2}$ .
 
-Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf
+(Quellen: paper where general fractional step is explained link: https://tfaws.nasa.gov/TFAWS02/Data/Fluids/Westra.pdf)
 
-Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.
+(Quellen: fractional step mpm link: https://jzhao.people.ust.hk/home/PDFs/2021-NAG-3207.pdf#:\~:text=%2C%20which%20will%20be%20further%20explained%20in,fields%20within%20or%20near%20the%20incompressibility%20limit.)
 
-Quellen: <https://www.sciencedirect.com/science/article/pii/S004578252500372X>\
+(Quellen: <https://www.sciencedirect.com/science/article/pii/S004578252500372X>\
 <https://www.sciencedirect.com/science/article/pii/S0045782524003207>
 
 <https://onlinelibrary.wiley.com/doi/full/10.1002/nag.2146>
 
-<https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+<https://www.sciencedirect.com/science/article/pii/S0021999116305721> )
 
-One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglect the value at i:
+One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglects the value at i:
 
 $\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
 This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
-TODO: checkerboard pressure picture
+TODO Tara: checkerboard pressure picture
 
-Also upwind and downwind differences would be nonphysical and would only work well for advection terms and can therefore not be used for these parts as well. This creates the necessity to utilize stabilization techniques.
+Also upwind and downwind differences would be nonphysical in example for diffusional terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches
 
-TODO: collocated grid bild
+TODO Tara: collocated grid bild
 
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
-Quelle: Rhie Chow paper: **Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11),**
+Quelle: Rhie Chow paper: Rhie, C. M., & Chow, W. L. (1983). "Numerical study of the turbulent flow past an airfoil with a trailing edge separation." AIAA Journal, 21(11): <https://arc.aiaa.org/doi/abs/10.2514/3.8284>
 
-One of the best known approaches it the rhie chow interpolation for collocated grids. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled and therefore the velocities are divergence free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
+One of the best known approaches it the rhie chow interpolation for collocated grids **(Quelle Rhie Chow)**. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled and therefore the velocities are divergence free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
 
 The calculation (in 1D) is simply a linear interpolation with a calculated factor $\alpha$.
 
@@ -719,12 +717,13 @@ $$
 
 But this method is not always able to stabilize the methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure the method has a positive impact. Furthermore the accuracy, the convergence and the computational efficiency will be reduced by this method.
 
-For that reason another approach was tested.
+For that reason another approach was tested and utilised.
 
 #### staggered grid approaches {#sec-staggered-grid}
 
 The staggered grid approach uses several (in our case two) different grids.\
-TODO Bild staggered grid
+
+TODO Tara: Bild staggered grid
 
 In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes while the other set of data is stored on the cell-centers. This way we can decouple the velocities and the pressure. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
 
@@ -1109,6 +1108,8 @@ TODO Lukas/ Leif:
 
 linear solver, implicit functions, poisson solver with BCs (and implicit function as input?)
 
+TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
+
 #### Ghost cells
 
 TODO: überschift MPI statt Ghostcells? und unter überschrift später Ghost Cells?
@@ -1294,6 +1295,4 @@ TODO zu text oben MPI particle
 
 -   distribute particles onto different MPI Ranks/ Cores for parallelization using AMReX -\> AMReX Datastructure not well documented TODO: wirklich particle nicht distributed auf MPI ranks???
 
-So further implementational work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. And the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues and missing parts, which could not be finished due to the limited timeframe of the project , to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. And especially the possibilities and possible future implementation of an even further parallelisation and mesh refinement that are supported by AMReX give this approach a huge potential for large and high perfomant free surface flow simulations.
-
-future possibilities: try higher order interpolation like B-Spline, implement missing RK3-TVD, Level set, hourglass damping
+So further implementational work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally higher order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizsations as described in **(Quelle: iMPM)**, an RK3-TVD scheme for the positional update and an hourglass damping as described in the iMPM paper **(Quelle: iMPM)**. These parts could not be finished due to the limited timeframe of the project. Especially the possibilities and possible future implementation of an even further parallelisation and mesh refinement, that are both supported by AMReX, give this approach a huge potential for large and high perfomant free surface flow simulations.
