@@ -30,6 +30,6 @@ quarto render
 cd ..
 
 echo "COPY Thesis.pdf to the web version"
-cp _pdf/_thesis/Thesis.pdf _html/_thesis/Thesis.pdf
+cp _pdf/thesis/Thesis.pdf _html/thesis/Thesis.pdf
 
 echo "FINISHED"

@@ -1,5 +1,5 @@
 project:
-  output-dir: ../_html/_thesis/
+  output-dir: ../_html/thesis/
 book:
   chapters:
     - mainpage.qmd

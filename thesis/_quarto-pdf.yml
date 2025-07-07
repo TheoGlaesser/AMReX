@@ -1,5 +1,5 @@
 project:
-  output-dir: ../_pdf/_thesis/
+  output-dir: ../_pdf/thesis/
 
 book:
   chapters:
