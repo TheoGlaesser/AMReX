@@ -97,8 +97,9 @@ void Application::initializeGrid(amrex::RealBox const & real_box)
         amrex::Real x = (i+1.0) * dx[0];
         amrex::Real y = (j+1.0) * dx[1];
         amrex::Real z = (k+1.0) * dx[2];
-        amrex::Real rsquared = ((x-1.0)*(x-1.0) + (y-1.0)*(y-1.0) + (z-1.0)*(z-1.0));
-        mf_array(i,j,k, NId::comp1) = 1.0 + std::exp(-rsquared);
+/*         amrex::Real rsquared = ((x-1.0)*(x-1.0) + (y-1.0)*(y-1.0) + (z-1.0)*(z-1.0));
+        mf_array(i,j,k, NId::comp1) = 1.0 + std::exp(-rsquared); */
+        mf_array(i,j,k, NId::comp1) = x;
 
     });
 }
