@@ -190,7 +190,7 @@ Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782523007673?via
 
 TODO: PIC/FLIP bilder wenn das geht
 
-Quelle MPM: <https://www.sciencedirect.com/science/article/pii/0045782594901120>
+Quelle original MPM: <https://www.sciencedirect.com/science/article/pii/0045782594901120>
 
 Quelle iMPM: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
@@ -202,28 +202,32 @@ Quelle FLIP: <https://www.sciencedirect.com/science/article/pii/0021999186902111
 
 Quelle Level set: <https://www.sciencedirect.com/science/article/pii/0021999188900022>
 
-Two well known and currently available methods to simulate free surface flows are the particle-in-cell method (PIC)(Quelle PIC) and the fluid implicit particle method (FLIP)(Quelle FLIP) ~~and the generalized interpolation material point(GIMP)~~. ~~These will be shortly stated, comparing their benefits and drawbacks.~~ Particle in Cell methods were one of the first approaches that combined Grid and Particle calculations to simulate free surface flows. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity and adds the difference from the grid, which retains more motion detail. But because of that, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves.
+There are several approaches to combining Eularian and Lagragian methids for free surface flows. Two well known and currently available methods to simulate free surface flows are the particle in cell method (PIC) **(Quelle PIC)** and the fluid implicit particle method (FLIP) **(Quelle FLIP)** ~~and the generalized interpolation material point(GIMP)~~. ~~These will be shortly stated, comparing their benefits and drawbacks.~~ Particle in cell methods were one of the first approaches that combined Grid and Particle calculations to simulate free surface flows. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details **(Quelle??)**. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves **(Quelle???)** .
 
 (Quellen: GIMP: https://www.techscience.com/CMES/v5n6/33378/pdf
 
-APIC: https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf
+Quelle APIC: https://www.math.ucla.edu/\~cffjiang/research/apic/paper.pdf
 
-FLIP: https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
+Quelle FLIP: https://www.sciencedirect.com/science/article/pii/0021999186902111?fr=RR-2&ref=pdf_download&rr=9554d0ff7dfa18d2)
 
-One major issue still remained the accurate representation and tracking of the free surface. Level Set methods (Quelle: Level Set) try to solve exactly this issue with a signed distance function which gives us a distance from the free surface and an information if the particle is outside or inside the free surface and therefore part of the air or the liquid component.
+One major issue still remained the accurate representation and tracking of the free surface. Level Set methods **(Quelle: Level Set)** try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns an information if the particle is outside or inside of the region the free surface covers. And therefore this function can also tell us if a certain point in part of the gas or the liquid component **(Quelle: Level Set)** .
 
-Inspired from the PIC and the FLIP methods and based on a similar approach the MPM methods (Quelle MPM) have been created. Most MPM methods still use a PIC, FLIP or combined PIC-FLIP interpolation to update the particles positions. The original MPM method (Quelle MPM) was created to solve rigid body problems but was later extended further to fluid simulations an free surface flows as well.
+Inspired from the PIC and the FLIP methods and based on a similar approach the MPM methods **(Quelle original MPM)** have been created. Most MPM methods use a PIC, FLIP **(Quelle: WCMPM)** or combined PIC-FLIP **(Quelle:** **iMPM and** **another for** **PIC/FIP combined ???)** interpolation to update the particles positions. The original MPM method **(Quelle original MPM)** was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well **(Quelle iMPM and WCMPM)** .
 
-One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (Quelle: WCMPM). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulation of free surface flows and especially for liquid sloshing. But the method also had issues with non physical compressibilities of the liquid and with pressure oscillations.\
-The newest method which is also the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM)(Quelle: iMPM). iMPM was created as an alternative to WCMPM and was based on the fully incompressible equations to see if the problems the WCMPM faced can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly **(Quelle: PIC/FIP combined? or iMPM)** to achieve a more stable simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method.
+One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) **(Quelle: WCMPM)**. WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non physical compressibilities of the liquid and with pressure oscillations **(Quelle: WCMPM)**.\
+One of the newest methods which is also in parts the basis and approach for this paper is the implementation of an incompressible Material Point Method (iMPM) **(Quelle: iMPM)**. iMPM was created as an alternative to WCMPM and was based on the fully incompressible Navier Stokes equations to see if the problems the WCMPM faced while simulating free surface flows can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation and therefore simulation and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to loose energy through the interpolation, with the less stable FLIP interpolation which conserves the energy better **(Quelle: iMPM)**. For the tracking of the surface (liquid-gas-interface) the aforementioned Volume set method was utilized. iMPM showed even better result for the simulation of free surface flow as the WCMPM method and managed to reduce the errors WCMPM had faced.
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using a FLIP approach and the calculation of the pressure using an equation of state which originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation (Quelle:WCMPM). Later on we changed the pressure calculation and included a splitting based fractional step velocity update which solves a Poisson equation to calculate the current pressure. Furthermore the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate.
+Quelle FEM fractional step Grad pn included: <https://www.mdpi.com/2076-3417/8/1/119>
+
+Quelle FD fractional step Grad pn included: <https://www.sciencedirect.com/science/article/pii/0021999179900883>
+
+Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using an approach similar to the FLIP interpolation. First we tried the calculation of the pressure using an equation of state which originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation **(Quelle:WCMPM)**. Later on we changed the pressure calculation and included a splitting based fractional step velocity update which solves a Poisson equation to calculate the current pressure which is similar to the iMPM implementation again **(Quelle: iMPM)**. Furthermore the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Diffferences **(Quelle FD fractional step Grad pn included)** and Finite Elements **(Quelle FEM fractional step Grad pn included)** .
 
 ## Fundamental Equations
 
 TODO physikalische gleichungen ( navier stokes + oberflächen spannung etc. )
 
-Navier Stokes equation
+### The compressible Navier Stokes equation:
 
 $$
 \frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0 
@@ -253,6 +257,8 @@ $$
 
 We focus on incompressible surface flows for which we want to simulate the fluids movement. Therefore we make use of the incompressible Navier Stokes equation and we neglect the energy term as we do not need it for our calculations as far as we do not wish to calculate the temperature as well. This results in the following shorter equations:
 
+### Incompressible Navier Stokes equation without energy terms
+
 $$
 \nabla \cdot \vec{v} = 0
 $$
@@ -277,7 +283,9 @@ Due to the incompressibility of the fluid the divergence of the stress tensor re
 
 $\nabla \cdot {\tau} = \mu\nabla^2\vec{v}$
 
-This leads to our final system of equation:
+This leads to our implemented system of equations.
+
+### Simplified incompressible Navier Stokes Equations
 
 $$
 \nabla \cdot \vec{v} = 0
@@ -295,45 +303,47 @@ TODO Exagoop Vortrag: <https://docs.nrel.gov/docs/fy24osti/91212.pdf>
 
 TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities on the grid 3.new velocities/ forces on the grid 4.updated velocity on the particles 5.updated particle position)
 
-1.  Initial condition for every particle
+1.  Initial condition for every particle: position, velocities, mass, momentum (,stress/deformation) for every particle
 
-2.  position, velocities, mass, momentum, stress/deformation for every particle
+2.  particle to grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass)
 
-3.  particle to grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass)
+3.  calculate gradients and derivatives on the grid in order to calculate the force, acceleration and velocity at every necessary grid point
 
-4.  calculate gradients and forces in order to calculate the force, acceleration and velocity at every necessary grid point
+4.  grid to particle transfer to interpolate the velocities or accelerations from the grid point onto every particle
 
-5.  grid to particle transfer to interpolate the velocities or forces from the grid point onto every particle
+5.  calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6.  calculate the new velocities, positions and deformations/stress on the particles with the new values
-
-7.  repeat steps 2-6\
-
--   ~~different interpolations (e.g. GIMP) possible for step 3 and 4~~
-
--   timestepping method for the calculation of the new velocities depending on the old velocities and the forces/acceleration and calculation of the new position and deformation
+6.  repeat steps 2-6\
 
 #### General Idea of the timestepping
 
-1.  calculate acceleration dependend on the interpolations from the Grid
+1.  calculate acceleration or grid velocities dependend on the interpolations from the Grid
 
-2.  calculate the new velocity from the old velocity and the acceleration:
+2.  calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
 
     $$
-    v_p^{n+1} = v_p^{n}+\Delta t a_p^{n}
+    v_p^{n+1} = v_p^{n}+ I( \Delta t a_p^{n} )
     $$
 
-3.  position from old position and velocity (impicit)(explicit would use vn):
+    or immediately from the interpolated grid velocity (PIC):
+
+    $$
+    v_p^{n+1} = I( v_i^{n+1})
+    $$
+
+3.  position from old position and velocity:
 
     $$
     x_p^{n+1} = x_p^{n}+\Delta t v_p^{n+1}
     $$
 
-4.  repeat step 1.-4.
+4.  repeat step 1.-3.
 
-    the small indice p denotes the indice of the particle.
+    the small indice $()_p$ denotes the indice of the particle and $()_i$ denotes the indice of the grid.
 
-    $()^{n}$ and $(  )^{n+1}$ denote the old and the current timestep.
+    $( )^{n}$ and $(  )^{n+1}$ denote the old and the current timestep.
+
+    $I$: interpolation function
 
     $a$: acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
