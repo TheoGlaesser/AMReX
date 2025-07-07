@@ -234,11 +234,11 @@ $$
 $$
 
 $$
-\frac{\partial (\rho \vec{v})}{\partial t} + \nabla \cdot (\rho \vec{v} \otimes \vec{v}) = -\nabla p + \nabla \cdot {\tau} + \rho \vec{f}
+\frac{\partial (\rho \vec{v})}{\partial t} + \nabla \cdot (\rho \vec{v} \otimes \vec{v}) = -\nabla p + \nabla \cdot {\overline{\overline{\tau}}} + \rho \vec{f}
 $$
 
 $$
-\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{v} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot ({\tau} \cdot \vec{v}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{v}
+\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{v} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot (\overline{\overline{{\tau}}} \cdot \vec{v}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{v}
 $$
 
 -   $\rho$: Density of the fluid (kg/m³)
@@ -264,24 +264,24 @@ $$
 $$
 
 $$
-\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \nabla \cdot {\tau} + \vec{f}
+\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \nabla \cdot {\overline{\overline{\sigma}}_{dev}} + \vec{f}
 $$
 
 $$
-{\tau} = \mu \left[ \nabla \vec{v} + (\nabla \vec{v})^\top \right] - \frac{2}{3} \mu (\nabla \cdot \vec{v}) \mathbf{I}
+{\overline{\overline{\sigma}}_{dev}} = \mu \left[ \nabla \vec{v} + (\nabla \vec{v})^\top \right] - \frac{2}{3} \mu (\nabla \cdot \vec{v}) \mathbf{I}
 $$
 
 For our application the external body forces reduce to the gravitational force:
 
 $f_g=mg$
 
--   $g$: gravitational constant which is taken as g=-9.81 (m/s²)
+-   $\vec{g}$: gravitational constant which is taken as g=-9.81 (m/s²)
 
 -   $m$: mass (kg)
 
-Due to the incompressibility of the fluid the divergence of the stress tensor reduces to the diffusive term:
+Due to the incompressibility of the fluid the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
 
-$\nabla \cdot {\tau} = \mu\nabla^2\vec{v}$
+$\nabla \cdot {\overline{\overline{\sigma}}_{dev}} = \mu\nabla^2\vec{v}$
 
 This leads to our implemented system of equations.
 
@@ -322,19 +322,19 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 2.  calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
 
     $$
-    v_p^{n+1} = v_p^{n}+ I( \Delta t a_p^{n} )
+    \vec{v}_p^{n+1} = \vec{v}_p^{n}+ I( \Delta t \vec{a}_p^{n} )
     $$
 
     or immediately from the interpolated grid velocity (PIC):
 
     $$
-    v_p^{n+1} = I( v_i^{n+1})
+    \vec{v}_p^{n+1} = I( \vec{v}_i^{n+1} )
     $$
 
 3.  position from old position and velocity:
 
     $$
-    x_p^{n+1} = x_p^{n}+\Delta t v_p^{n+1}
+    \vec{x}_p^{n+1} = \vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
     $$
 
 4.  repeat step 1.-3.
@@ -345,11 +345,11 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
     $I$: interpolation function
 
-    $a$: acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
+    $\vec{a}$: acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $v$: velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
+    $\vec{v}$: velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $x$: position of the particle \[$m$\](in our case $\in \mathbb{R}^{3}$ for every particle)
+    $\vec{x}$: position of the particle \[$m$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
     $m$: the mass of the particle \[$kg$\] ($\in \mathbb{R}$)
 
@@ -472,7 +472,7 @@ $$ {#eq-mom-div}
 
 Using this Ansatz and assumptions in example (\@eq-divergence-free-velocity) for the divergence free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure, dependent on the velocity.
 
-$\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}${#eq-poisson-general}
+$\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}${#eq-poisson-general}
 
 This is the equation we use to decouple pressure and velocity in our fractional steps.
 
@@ -488,7 +488,7 @@ TODO iMPM und unsere zuende aufschreiben
 
 The incompressible Material Point Method implemented the fractional steps in the following way:
 
-1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case
+1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
 
 2.  Apply the Boundary Conditions for the first time (\@sec-boundary-conditions)
 
@@ -496,29 +496,29 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -    $\phi_i = \min_{p}(\phi_{p,i})$
 
-    -   with: $\phi_{p,i} = \|\mathbf{\vec{x_i} - \vec{x_p}}\|_2 -r$ (\@sec-Level-Set)
+    -   with: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$ (\@sec-Level-Set)
 
 4.  Interpolate mass $m$ and momentum $\vec{p}$ from the particles onto the grid using the interpolation function:
 
     $I_{P2G}$ : $m_i=I_{P2G}(m_p)$
 
-    $\vec{p_i^n} = m_i \vec{u_i^n}= I_{P2G}(m_p \vec{u_p^n})$
+    $\vec{p}_i^n = m_i \vec{u}_i^n= I_{P2G}(m_p \vec{u}_p^n)$
 
-5.  Trivially we calculate $u_i^{n}$ from the momentum $\vec{u_i^{n}}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
+5.  Trivially we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
-    -   $\vec{u_i^{*}} = \vec{u_i^{n}} + \Delta t * \vec{H_i^{n}}$
+    -   $\vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}$
 
-    -   $\vec{H_i^{n}} = \nabla \cdot \sigma_{i,dev}^{n}+b_i^{n} + \frac{1}{\rho h}t_i^{n}$
+    -   $\vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
         which in our case reduces to:
 
-    -    $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{1}{\rho h}t_i^{n}$
+    -    $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
-    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the tracion is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
+    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
 
-    -    Deviatoric stress tensor which is the stress tensor without the pressure term: $\sigma_{dev}= \sigma -pI_d$ with: $I_d$: Identity matrix
+    -    Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
-6.  Apply boundary conditions to $\vec{u^*}$ (\@sec-boundary-conditions)
+6.  Apply boundary conditions to $\vec{u}^*$ (\@sec-boundary-conditions)
 
 7.  Update the signed distance function $\phi$ and identify the fluid and air cells as well as the free surface (@sec-Level-Set)
 
@@ -534,20 +534,20 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 8.  Solve Poisson (with a preconditioned conjugate gradient poisson solver) for $p^{n+1}$ :
 
-    $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+    $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}$
 
     and the pressure boundary conditions are applied in the Poisson solver ( @sec-pressure-boundary-condition)
 
 9.  Update $u^{n+1}$ and apply the Boundary conditions to $v^{n+1}$
 
-    $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+    $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 10. Apply the hour glass damping TODO: hourglass damping (Quelle: iMPM)
 
 11. Interpolate the velocities from the grid onto the particles using a PIC-FLIP interpolation
 
     -   $$
-        v_p^{n+1}=(1-\alpha)v_{p,PIC}^{n+1} + \alpha v_{p,FLIP}^{n+1}
+        \vec{v}_p^{n+1}=(1-\alpha)\vec{v}_{p,PIC}^{n+1} + \alpha \vec{v}_{p,FLIP}^{n+1}
         $$
 
     -   $$
@@ -555,18 +555,18 @@ The incompressible Material Point Method implemented the fractional steps in the
         $$
 
     -   $$
-        v_{p,PIC}^{n+1}= I_{G2P}(v_{i}^{n+1})
+        \vec{v}_{p,PIC}^{n+1}= I_{G2P}(\vec{v}_{i}^{n+1})
         $$
 
     -   $$
-        v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+        \vec{v}_{p,FLIP}^{n+1} = \vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1} - \vec{v}_i^{n})
         $$
 
     -   where $I_{G2P}$ is the interpolation function from the grid to the particles
 
     -   iMPM uses typical value for the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ denotes a FLIP only interpolation. **(Quelle: iMPM)**
 
-12. Update Particle positions ( $x_p^{n+1}$) using a RK3-TVD scheme to create a more stable timestep (more expensive calculation as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep)
+12. Update Particle positions ( $\vec{x}_p^{n+1}$) using a RK3-TVD scheme to create a more stable timestep (more expensive calculation as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep)
 
 13. repeat steps 4.-12.
 
@@ -576,41 +576,47 @@ TODO Lukas: what we changed and why
 
 TODO Lukas: unsere frac step anpassen und mit P2G und so versehen
 
-One of our ideas was to already include $\nabla p^{n}$ from the previous timestep into the predictor step of the momentum equation for $u^*$. This is an approach often used in fractional step methods in Finite Elements (Quelle: <https://www.mdpi.com/2076-3417/8/1/119>) and Finite Differences (Quelle: <https://www.sciencedirect.com/science/article/pii/0021999179900883>) to increase the accuracy of the prediction step and to increase the stability of our method. As $\nabla p^{n}$ is already added to the predictor step we later only need to calculate the pressure correction term $p_{corr}^{n+1}$ with the poisson equation and add this term to the pressure from the last timestep : $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
+Quelle fractional step FEM grad pn included: <https://www.mdpi.com/2076-3417/8/1/119>
 
-But as the pressure is calculated by the velocities of the particles at the old position we would need to advect the pressure with the particles. Otherwise the pressure would be from a previous timestep at positions where there are partly no longer particles because they have been advected after the last pressure calculation. Therefore the pressure is interpolated onto the particles, then the particles are advected and then the pressure is interpolated onto the grid again. This might not provide the most accurate pressure term due to interpolations and a non physical advection of the pressure, but the idea was to create a better approximation of the predictor momentum step and the idea was that this might be a better approximation of the momentum than not including the pressure and that this suffices as a more accurate update of the value $v^*$ . In an implementation of a (Lagragian) Finite Point Method (FPM) for free surface flows a similar approach has been utilized which advects the pressure with the particles in order to use this pressure in the next timestep as a better prediction for the predictor momentum step. (Quelle: <https://www.sciencedirect.com/science/article/pii/S0045782516319399>)
+Quelle fractional step FD grad pn included: <https://www.sciencedirect.com/science/article/pii/0021999179900883>
 
-Another change we made to the method was to interpolate the acceleration $H^{n+1}$ which we calculated on the grid onto the particles which basically results in a FLIP interpolation **(Quelle:FLIP) .** This interpolation of the acceleration term $H^{n+1}$ is the same as a FLIP interpolation as we calculate:
+Quelle Finite Point Method grad pn included: <https://www.sciencedirect.com/science/article/pii/S0045782516319399>
 
-$v_i^{n+1}=v_i^{n}+\Delta t H_i^{n+1}$ and therefore $v_i^{n+1} - v_i^{n} = \Delta t H_i^{n+1}$
+Quelle FLIP: <https://www.sciencedirect.com/science/article/pii/0021999186902111>
 
-on the grid which is the same as the general FLIP interpolation with the only change being that the mulitplication with $\Delta t$ is done on the particles:
+One of our ideas was to already include $\nabla p^{n}$ from the previous timestep into the predictor step of the momentum equation for $u^*$. This is an approach often used in fractional step methods in Finite Elements **(Quelle fractional step FEM grad pn included)** and Finite Differences **(Quelle fractional step FD grad pn included)** to increase the accuracy of the prediction step and to potentially increase the stability of the method. As $\nabla p^{n}$ is already added to the predictor step we later only need to calculate the pressure correction term $p_{corr}^{n+1}$ with the poisson equation and add this term to the pressure from the last timestep : $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
+
+But as the pressure is calculated by the velocities of the particles at the old position we would need to advect the pressure with the particles. Otherwise the pressure would be from a previous timestep at positions where there are partly no longer particles because they have been advected after the last pressure calculation. Therefore the pressure is interpolated onto the particles, then the particles are advected and the pressure is interpolated onto the grid again. This might not provide the most accurate pressure term due to the linear interpolation functions and a non physical advection of the pressure. But in order to create a better approximation of the predictor momentum step this is very likely to create a better approximation of the intermediate verlocity $\vec{u}^*$ than without including the pressure. This of course needs a good interpolation and a sufficiently small timestep to keep the pressure as realistic and accurate as possible. In an implementation of a (Lagragian) Finite Point Method (FPM) for free surface flows a similar approach has been utilized which advects the pressure with the particles in order to use this pressure in the next timestep as a better prediction for the predictor momentum step **(Quelle Finite Point Method grad pn included) .**
+
+Another change we made to the method was to interpolate the acceleration $\vec{H}^{n+1}$, which we calculated on the grid, onto the particles. This interpolation of the acceleration term $\vec{H}^{n+1}$ is nearly the same as a FLIP interpolation **(Quelle:FLIP)** as we calculate:
+
+$\vec{v}_i^{n+1} = \vec{v}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{v}_i^{n+1} - \vec{v}_i^{n} = \Delta t \vec{H}_i^{n+1}$ on the grid. This is the same as the general FLIP interpolation with the only change being that the mulitplication with $\Delta t$ is done on the particles:
 
 $$
-v_p^{n+1}=v_{p,FLIP}^{n+1}=v_p^{n} + I_{G2P}(v_i^{n+1}-v_i^{n})
+\vec{v}_p^{n+1}=\vec{v}_{p,FLIP}^{n+1}=\vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1}-\vec{v}_i^{n})
 $$
 
-And for now we used the simple positional update: $x^{n+1} = x^{n} + \Delta t v^{n+1}$ instead of RK3-TVD for faster computation and due to it's simplicity.
+Also for now we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to it's simplicity.
 
 this results in the following scheme:
 
-1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
+1.  initialize initial values $p^{0}$ for the pressure and $\vec{u}^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  Interpolate mass, momentum and pressure from the particles onto the grid using a linear interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
+2.  Interpolate mass, momentum and pressure from the particles onto the grid using a linear interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p}_i^n = m_i \vec{u}_i^n= I_{P2G}(m_p \vec{u}_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
 
-3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
+3.  Trivially we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
 
-    $u^{*} = u^{n} + \Delta t * H^{*}$
+    $\vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*}$
 
-    $H^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} + g$
+    $\vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} + \vec{g}$
 
     Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-BC)
 
 4.  calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
-    $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
+    $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}$
 
-    this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot u^{*}$ as a right hand side
+    this equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot \vec{u}^{*}$ as a right hand side
 
 5.  update the pressure (pressure update step)
 
@@ -618,24 +624,24 @@ this results in the following scheme:
 
 6.  velocity and acceleration correction step
 
-    $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+    $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
     $H^{n+1} = H^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}$
 
-7.  Apply Boundary Conditions onto \$u\^{n+1} (see elaboration on boundary conditions @sec-boundary-conditions)
+7.  Apply Boundary Conditions onto $\vec{u}^{n+1}$ (see elaboration on boundary conditions @sec-boundary-conditions)
 
-8.  Interpolate the acceleration $H^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
+8.  Interpolate the acceleration $\vec{H}^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
 
-    $H_p^{n+1} = I_{G2P}(H_i^{n+1})$ \$\$
+    $\vec{H}_p^{n+1} = I_{G2P}(\vec{H}_i^{n+1})$
 
     $$
     p_p^{n+1} = I_{G2P}(p_i^{n+1})
     $$
 
 9.  Update velocity and position: $$
-    v_p^{n+1}=v_p^{n}+\Delta t H_p^{n+1}
+    \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
     $$ $$
-    x_p^{n+1}=x_p^{n}+\Delta t v_p^{n+1}
+    \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
     $$
 
 10. Repeat step 2. - 9.
@@ -726,7 +732,7 @@ A staggered grid is needed, to calculate the gradient of the pressure in the pre
 
 If we assume Central differences on a collocated grid with the equations
 
-$u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+$\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
@@ -774,7 +780,7 @@ For that a function is implemented for every particle that calculates the signed
 
 -   $\phi_{p,i} > 0$: the point is outside of the radius of the particle
 
-This is achieved by using the following function which approximates a signed distance function: $\phi_{p,i} = \|\mathbf{x_i - x_p}\|_2 -r$
+This is achieved by using the following function which approximates a signed distance function: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$
 
 TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distnaz zum Rand des Radius als Wert für phi gezeigt
 
@@ -798,7 +804,7 @@ This ensures that $\|\mathbf{\nabla \phi}\|=1$ which is essential for the stabil
 
 Instead of reevaluating the function in this way the aforementioned calculation is only used as the initialisation. Instead the isosurface and the signed distance function is advected with the fluid particles velocities.
 
-$\frac{d \phi}{d }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
+$\frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
 
 This equation is solved in iMPM with an explicit RK3-TVD method in time and a Weno in space.
 
@@ -812,7 +818,7 @@ The surface tension is model using the signed distance function. For that a mode
 
 -   mean curvature: $\kappa = \nabla \cdot \vec{n}$
 
--   surface normal of the free surface: $n_i= \frac{\nabla \phi_i}{\|\mathbf{\nabla \phi_i}\|}$
+-   surface normal of the free surface: $\vec{n}_i= \frac{\nabla \phi_i}{\|\mathbf{\nabla \phi_i}\|}$
 
 -   surface tension coefficient $\gamma$ chosen as: $\gamma = 0.073 \frac{N}{m}$
 
@@ -835,18 +841,18 @@ CFL-Conditions are generally used for discretized calculations of PDEs and they 
 TODO: Bild geschwindigkeit\*dt kleiner als Grid size
 
 $$
-\frac{\Delta t \cdot u_{\text{max}}}{\Delta x} \leq C \leq 1
+\frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
 $$
 
 with:
 
-\- ( $\Delta t$ ) the time step size
+\- $\Delta t$ : the time step size
 
-\- ( $u_{\text{max}}$ ) the maximum velocity in any direction
+\- $|u|_{\text{max}}$ : the maximum velocity in any direction
 
-\- ( $\Delta x$ ) the smallest grid size (equally spaced grids were utilized)
+\- $\Delta x$ : the smallest grid size (equally spaced grids were utilized)
 
-\- ( C ) the CFL-number (typical( $C \leq 1$ ) for explicit methods)
+\- C : the CFL-number (typical( $C \leq 1$ ) for explicit methods)
 
 We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C.
 
@@ -1039,9 +1045,9 @@ Quelle: <https://www.sciencedirect.com/science/article/pii/S0045794917303395#s00
 
 Where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
 
-Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $v$, impulse $p$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
+Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $\vec{v}$, impulse $\vec{p}$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
 
-$$v=\frac{p}{m}$$
+$$\vec{v}=\frac{\vec{p}}{m}$$
 
 This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
 
@@ -1075,7 +1081,7 @@ Here we can also speed up the computation by Looping over the particles an skipp
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
 
-$u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+$\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
 $\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
 
