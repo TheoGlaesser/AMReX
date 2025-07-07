@@ -289,7 +289,7 @@ This leads to our implemented system of equations.
 
 $$
 \nabla \cdot \vec{v} = 0
-$$\
+$${#eq-divergence-free-velocity}\
 \
 $$
 \rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{v} + \rho \vec{g}
@@ -454,33 +454,31 @@ Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface fl
 
 Quelle:fractional step mit MPM (aber fuer Schnee nicht fuer free surface flow):<https://alexey.stomakhin.com/research/siggraph2013_snow.pdf>
 
-Quelle: MPM, fractional step, incompressible, free surface flow: <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
+Quelle: iMPM (fractional step, incompressible, free surface flow): <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
 -\>WICHTIGE QUELLE!!!
 
 Quelle Chorin fractional step invention: <https://www.ams.org/journals/mcom/1968-22-104/S0025-5718-1968-0242392-2/>
 
-For our approach we assume the incompressibility of the simulated fluid. This resolves into so called incompressible Material Point Methods (iMPM). The fractional step method is a method that originates directly from the Navier Stokes equation and can be implemented using the particles and the grids for calculations. The incompressible MAterial Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (Paper:<https://www.sciencedirect.com/science/article/pii/S0021999116305721#ab0020>). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
+For our approach we assume the incompressibility of the simulated fluid. This leads to the incompressible Material Point Methods (iMPM) **(Quelle iMPM)**. Often used in fluid simulations is the fractional step method **(Quelle Chorin fractional step invention)**. The fractional step method originates directly from the Navier Stokes equation and breaks down the numerical update scheme for the momentum equation into a predictor and a corrector step. This can also be implemented using particles and grids for the calculations. The incompressible Material Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (Paper:<https://www.sciencedirect.com/science/article/pii/S0021999116305721#ab0020>). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
 
-Fractional steps are needed as the Pressure and the velocities are coupled in the Navier Stokes equations and therefore we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity and with this velocity we can then calculate a new pressure or a pressure update depending on the implementation. This pressure is again used to correct the velocity.
+Fractional steps are needed as the Pressure and the velocities are coupled in the Navier Stokes equations and therefore we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity: $u^*$. With this velocity we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to assure the mass conservation.
 
-The general idea is to create another equation which include the velocities and the pressure. From the conservation of mass in incompressible fluids we get that the velocities should be divergence free: $\nabla \cdot u = 0$. By transferring this divergence free equation onto the moment equations we create another equation:
+The general idea is to create another equation which include the velocities and the pressure. From the conservation of mass in incompressible fluids we get that the velocities should be divergence free: $\nabla \cdot u = 0$ (\@eq-divergence-free-velocity). By applying this divergence free condition onto the moment equations we create another equation:
 
 $$
 \nabla \cdot (momentumequations) =0 
 $$ {#eq-mom-div}
 
-Using this Ansatz and assumptions in example for the divergence free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure dependent on the velocity.
+Using this Ansatz and assumptions in example (\@eq-divergence-free-velocity) for the divergence free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure, dependent on the velocity.
 
 $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}${#eq-poisson-general}
 
-In our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included into $u^*$.
-
 This is the equation we use to decouple pressure and velocity in our fractional steps.
 
-#### the iMPM fractional step methods steps
+Even though in our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included into $u^*$.
 
-the incompressible Material Point Method implemented the fractional steps in the following way
+#### fractional step methods in iMPM 
 
 TODO Lukas: vectoren einfügen in die steps
 
@@ -488,23 +486,41 @@ TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-di
 
 TODO iMPM und unsere zuende aufschreiben
 
-1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time. Also initialize the Level set function with : $\phi_i = \min_{p}(\phi_{p,i})$ with $\phi_{p,i} = \|\mathbf{x_i - x_p}\|_2 -r$
+The incompressible Material Point Method implemented the fractional steps in the following way:
 
-2.  interpolate mass and momentum from the particles onto the grid using the interpolation function $I_{P2G}$ : $m_i=I_{P2G}(m_p)$ and $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$
+1.  Initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case
 
-3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
+2.  Apply the Boundary Conditions for the first time (\@sec-boundary-conditions)
+
+3.   Also initialize the signed distance Level set function $\phi$ :
+
+    -    $\phi_i = \min_{p}(\phi_{p,i})$
+
+    -   with: $\phi_{p,i} = \|\mathbf{\vec{x_i} - \vec{x_p}}\|_2 -r$ (\@sec-Level-Set)
+
+4.  Interpolate mass $m$ and momentum $\vec{p}$ from the particles onto the grid using the interpolation function:
+
+    $I_{P2G}$ : $m_i=I_{P2G}(m_p)$
+
+    $\vec{p_i^n} = m_i \vec{u_i^n}= I_{P2G}(m_p \vec{u_p^n})$
+
+5.  Trivially we calculate $u_i^{n}$ from the momentum $\vec{u_i^{n}}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
     -   $\vec{u_i^{*}} = \vec{u_i^{n}} + \Delta t * \vec{H_i^{n}}$
 
     -   $\vec{H_i^{n}} = \nabla \cdot \sigma_{i,dev}^{n}+b_i^{n} + \frac{1}{\rho h}t_i^{n}$
 
-    -   which in our case reduces to $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{1}{\rho h}t_i^{n}$
+        which in our case reduces to:
 
-    -   $\vec{t}$: traction, A: (artificial) surface for the tractional force, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the tracion is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h. Deviatoric stress tensor which is the stress tensor without the pressure term: $\sigma_{dev}= \sigma -pI_d$, $I_d$: Identity matrix
+    -    $H^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{u^{n}} +g + \frac{1}{\rho h}t_i^{n}$
 
-    -   BCs applied to $u^*$
+    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the tracion is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
 
-4.  Update the signed distance function and identify the fluid and air cells as well as the free surface. This is based on a Level Set for free surface handling which is explained in more detail later (@sec-Level-Set)
+    -    Deviatoric stress tensor which is the stress tensor without the pressure term: $\sigma_{dev}= \sigma -pI_d$ with: $I_d$: Identity matrix
+
+6.  Apply boundary conditions to $\vec{u^*}$ (\@sec-boundary-conditions)
+
+7.  Update the signed distance function $\phi$ and identify the fluid and air cells as well as the free surface (@sec-Level-Set)
 
     To keep $\phi$ a signed distance function the following update is applied: $$
     \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
@@ -512,25 +528,23 @@ TODO iMPM und unsere zuende aufschreiben
 
     with $\tau$: artificial time
 
-    And in order to calculate the updated signed distance function for this timestep the following equation is solved with an RK3-TVD scheme in time and a Weno scheme in space:
+    In order to calculate the updated signed distance function for this timestep the following equation is solved with an RK3-TVD scheme in time and a Weno scheme in space:
 
     $\frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
 
-5.  Solve Poisson (with a preconditioned conjugate gradient poisson solver) for $p^{n+1}$ :
+8.  Solve Poisson (with a preconditioned conjugate gradient poisson solver) for $p^{n+1}$ :
 
     $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$
 
-    and the pressure boundary conditions are applied in the Poisson solver (see pressure BC @sec-pressure-boundary-condition)
+    and the pressure boundary conditions are applied in the Poisson solver ( @sec-pressure-boundary-condition)
 
-    TODO: Referenz zu pressure BCs
-
-6.  Update $u^{n+1}$ and apply the Boundary conditions to $v^{n+1}$
+9.  Update $u^{n+1}$ and apply the Boundary conditions to $v^{n+1}$
 
     $u^{n+1} = u^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
 
-7.  hour glass damping
+10. Apply the hour glass damping TODO: hourglass damping (Quelle: iMPM)
 
-8.  G2P PIC/FLIP linear interpolation to interpolate velocities back to the particles
+11. Interpolate the velocities from the grid onto the particles using a PIC-FLIP interpolation
 
     -   $$
         v_p^{n+1}=(1-\alpha)v_{p,PIC}^{n+1} + \alpha v_{p,FLIP}^{n+1}
@@ -550,11 +564,13 @@ TODO iMPM und unsere zuende aufschreiben
 
     -   where $I_{G2P}$ is the interpolation function from the grid to the particles
 
-    -   iMPM uses typical value foe the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ a FLIP only interpolation. **(Quelle: PIC/FLIP interpolation combination)**
+    -   iMPM uses typical value for the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ denotes a FLIP only interpolation. **(Quelle: iMPM)**
 
-9.  Update Particle position using RK3-TVD to create a more stable timestep. But expensive as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep
+12. Update Particle positions ( $x_p^{n+1}$) using a RK3-TVD scheme to create a more stable timestep (more expensive calculation as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep)
 
-#### the implemented fractional step method steps
+13. repeat steps 4.-12.
+
+#### Customized Fractional Step Approach
 
 TODO Lukas: what we changed and why
 
@@ -580,7 +596,7 @@ this results in the following scheme:
 
 1.  initialize initial values $p^{0}$ for the pressure and $u^{0}$ for the 3D velocity vectors in our case and apply the Boundary Conditions for the first time
 
-2.  Interpolate mass, momentum and pressure from the particles onto the grid using the interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
+2.  Interpolate mass, momentum and pressure from the particles onto the grid using a linear interpolation function $I_{P2G}$ (P2G): $m_i=I_{P2G}(m_p)$ , $\vec{p_i^n} = m_i u_i^n= I_{P2G}(m_p u_p^n)$ and $p_i^n = I_{P2G}(p_p^{n})$
 
 3.  Trivially we calculate $u_i^{n}$ from the momentum $u_i^{n}= \frac{\vec{p_i^n}}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
 
