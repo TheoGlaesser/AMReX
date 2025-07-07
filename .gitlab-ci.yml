@@ -16,7 +16,7 @@ pages:
     - cat build.sh | /bin/bash
     - cd ..
     - mv _html public
-    - ls public/_thesis
+    - ls public/thesis
   artifacts:
     paths:
       - public/
