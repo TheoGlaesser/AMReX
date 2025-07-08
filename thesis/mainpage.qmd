@@ -739,7 +739,7 @@ $$ {#eq-collocated-grid-alpha}
 
 But this method is not always able to stabilize the methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure the method has a positive impact. Furthermore the accuracy, the convergence and the computational efficiency will be reduced by this method.
 
-For that reason another approach was tested and utilised.
+For that reason another approach was tested and utilized.
 
 #### staggered grid approaches {#sec-staggered-grid}
 
@@ -749,7 +749,7 @@ TODO Tara: Bild staggered grid
 
 TODO Leif: add node/cell centered velocities/pressure
 
-In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes **(the velocities in all 3 dimensions/ the pressure)** while the other set of data is stored on the cell-centers **(the velocities in all 3 dimensions/ the pressure)** . This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framwork.
+In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes **(the velocities in all 3 dimensions/ the pressure)** while the other set of data is stored on the cell-centers **(the velocities in all 3 dimensions/ the pressure)** . This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framework.
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one sided stencils effectively.
 
@@ -1058,7 +1058,7 @@ MPM Paper good explanation: <https://www.sciencedirect.com/science/article/pii/S
 
 ### Particle to Grid {#sec-particle-to-grid}
 
-![Interpolation with an radial e-functoin](images/Interpolation.png)
+![Interpolation with an radial e-function](images/Interpolation.png)
 
 To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
 
