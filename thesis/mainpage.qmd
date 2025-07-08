@@ -980,7 +980,6 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#ghost-cells>
 
-
 ## Implementation
 
 For the implementation we use a staggered grid approach, so there have to be two different Multifabs:
@@ -1238,7 +1237,7 @@ $$
 
 with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
-#### ![](images/paste-48.png)
+![](images/paste-48.png)
 
 The color of the particles represent the velocities in z-direction. Blue represents a high negative velocity, red represents a high positive velocity and white represents no velocity at all. As expected the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force oder other ecternal forces work as well in the implementation.
 
