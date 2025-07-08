@@ -686,7 +686,7 @@ Second derivative central stencil of consistency order 2 for an arbitrary functi
 
 $$
 \left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
-$$ {#eq-stencil-second-derivative}where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
+$$ {#eq-stencil-second-derivative} $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
 Also the indices would need to be adapted to the collocated or staggered grid with potential half-step indices $i+\tfrac{1}{2}$ .
 
@@ -707,7 +707,7 @@ One major problem, that arises during this method is that instabilities and pres
 
 $$
 \left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
-$$ {#eq-first-derivative-stability}This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+$$ {#eq-first-derivative-stability} creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
 TODO Tara: checkerboard pressure picture
 
@@ -1294,6 +1294,7 @@ And this projectwork especially highlighted the possibilities of AMReX for the i
 ### Test Cases {#seq-test-cases}
 
 #### Drag Forces {#seq-test-drag}
+
 TODO Leif/Theo: Test cases tatsächlich auch machen (BC bounce, ls, diffusion, (p2g, g2p)?)
 
 -   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
@@ -1324,11 +1325,11 @@ $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
 $$
 
-#### ![Fig.FIG4. test case drag forces](images/paste-45.png)
+#### ![](images/paste-49.png){width="513"}
 
 #### Gravity and Boundary Conditions {#seq-test-gravity-and-boundary}
-The colours represent the velocities of the particles in y-direction. Where red and blue are high positive and negative velocities and white denotes no or nearly no velocity. As expected the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in x and z direction). Therefore it is concluded, that the diffusive term works as expected. Also the advection term works as well as the particles are able to advect dependend on their current velocities.
 
+The colours represent the velocities of the particles in y-direction. Where red and blue are high positive and negative velocities and white denotes no or nearly no velocity. As expected the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in x and z direction). Therefore it is concluded, that the diffusive term works as expected. Also the advection term works as well as the particles are able to advect dependend on their current velocities.
 
 #### Gravity and partially inelastic Boundary Conditions
 
@@ -1340,9 +1341,10 @@ $$
 
 with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
-#### ![](images/paste-46.png)
+#### ![](images/paste-48.png)
 
 ### Was klappt noch nicht und wieso: {#seq-was-klappt-nicht}
+
 The color of the particles represent the velocities in z-direction. Blue represents a high negative velocity, red represents a high positive velocity and white represents no velocity at all. As expected the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force oder other ecternal forces work as well in the implementation.
 
 TODO Achse dazu machen?
@@ -1354,7 +1356,7 @@ TODO MPI use case?
 In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components such as the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potentials and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 So further implementational work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally higher order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizsations as described in **(Quelle: iMPM)**, an RK3-TVD scheme for the positional update and an hourglass damping as described in the iMPM paper **(Quelle: iMPM)**. These parts could not be finished due to the limited timeframe of the project. Especially the possibilities and possible future implementation of an even further parallelisation and mesh refinement, that are both supported by AMReX, give this approach a huge potential for large and high perfomant free surface flow simulations.
-=======
+
 #### Implemented Features and Achievements
 
 Quelle Paraview: <https://www.paraview.org/>
