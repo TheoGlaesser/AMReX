@@ -4,6 +4,12 @@
 
 ### numerical schemes in MPM
 
+#### LBB Conditions (for the finite element approach) {#seq-lbb-condition}
+
+Quelle LBB Conditions: <https://www.numdam.org/item/PSMIR_1974___S4_A1_0.pdf>
+
+This Condition is also known as the inf-sub condition which is used to ensure stability for a finite element method. Basisfunctions can in example be quadratic ( $P_2$ ) for the velocities and linear ( $P_1$ ) for the pressure to fulfill the LBB Conditions (also known as Taylor-Hood elements) **(Quelle LBB Conditions)**.
+
 #### (Overview over different MPM Methods and specialisations or approaches:)
 
 ![](images/paste-1.png)
@@ -859,7 +865,7 @@ TODO Lukas: wo wird dieser druck eingefuegt?? poisson? RB? und wo wird phi benut
 
 The formal proof or prediction of the stability of Material Point Methods is very complex as the formulation holds several interpolations and an Eularian and Lagragian view.
 
-But there are several approaches to at least try to fulfill some criteria which could have a positive impact on the stability.
+But there are some approaches to at least try to fulfill some criteria which could have a positive impact on the stability.
 
 #### CFL Conditions (for finite differences) {#seq-cfl-condition}
 
@@ -884,12 +890,6 @@ with:
 \- C : the CFL-number (typical( $C \leq 1$ ) for explicit methods)
 
 We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C. We chose C$\approx \mathcal{O}(0.1)$ .
-
-#### LBB Conditions (for the finite element approach) {#seq-lbb-condition}
-
-Quelle LBB Conditions: <https://www.numdam.org/item/PSMIR_1974___S4_A1_0.pdf>
-
-This Condition is also known as the inf-sub condition which is used to ensure stability for a finite element method. Basisfunctions can in example be quadratic ( $P_2$ ) for the velocities and linear ( $P_1$ ) for the pressure to fulfill the LBB Conditions (also known as Taylor-Hood elements) **(Quelle LBB Conditions)**.
 
 ## AMReX {#seq-amrex}
 
@@ -1292,7 +1292,6 @@ $$ {#eq-acceleration-use-case-diffusion}
 #### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
 
 The colours represent the velocities of the particles in y-direction. Where red and blue are high positive and negative velocities and white denotes no or nearly no velocity. As expected the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in x and z direction). Therefore it is concluded, that the diffusive term works as expected. Also the advection term works as well as the particles are able to advect dependend on their current velocities.
-
 
 In another test case we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation (\@eq-navier-stokes ???), as well as the boundary conditions for the particles (\@sec-boundary-condition ???). The particles start without an initial velocity and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form (\@eq H\^\* ???):
 
