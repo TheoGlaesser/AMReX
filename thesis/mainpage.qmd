@@ -1,3 +1,5 @@
+\pagenumbering{arabic}
+
 # Notes {.unnumbered}
 
 ### numerical schemes in MPM

@@ -3,9 +3,8 @@ project:
 
 book:
   chapters:
-    - mainpage.qmd
     - index.qmd
-    - chapters/00_intro.qmd
+    - mainpage.qmd
     - chapters/references.qmd
   appendices:
     - appendix/a1.qmd
