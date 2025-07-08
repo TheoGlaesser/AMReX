@@ -779,7 +779,7 @@ The general idea of the Level Set method is to track the position of the liquid-
 
 -   $\phi_i > 0$: the point is in the gas phase
 
-For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single particle with a certain radius $r$$ (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
+For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single particle with a certain radius $r$\$ (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
 
 -   $\phi_{p,i} = 0$: the point is on the radius of the particle
 
@@ -789,7 +789,7 @@ For that a function is implemented for every particle that calculates the signed
 
 This is achieved by using the following function which approximates a signed distance function for each particle: $\phi_{p,i} = \|\mathbf{\vec{x}_i - \vec{x}_p}\|_2 -r$
 
-where $\vec{x}_p$$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
+where $\vec{x}_p$\$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
 
 TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distanz zum Rand des Radius als Wert für phi gezeigt
 
@@ -869,7 +869,7 @@ with:
 
 We determine our timestep size based on our current velocities, the grid size and the CFL-number to ensure the stability of the method. For stability the CFL-number C has to be smaller or equal to one. Therefore we choose an CFL-number at the beginning of each simulation which influences the stability but also the timestep size. As we have a more stable method for small values of C but we achieve bigger timesteps with larger values for C. We chose C$\approx \mathcal{O}(0.1)$ .
 
-#### LBB Conditions (for the finite element approach) 
+#### LBB Conditions (for the finite element approach)
 
 Quelle LBB Conditions: <https://www.numdam.org/item/PSMIR_1974___S4_A1_0.pdf>
 
