@@ -369,9 +369,9 @@ SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/6
 
 Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
-We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
+We first started with an approach to calculate the pressure with an SPH method only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
 
-To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
+To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle.
 
 $$
 \rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)
@@ -387,7 +387,7 @@ $$
 W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}
 $$ {#eq-sph-kernel}
 
-TODO: 2D Bild kernel funktion für diesen Kernel
+(TODO: 2D Bild kernel funktion für diesen Kernel)
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
 
@@ -498,12 +498,6 @@ Even though in our implementation we only calculate a pressure correction $p_{co
 
 #### fractional step methods in iMPM {#seq-fractional-step-impm}
 
-TODO Lukas: vectoren einfügen in die steps
-
-TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-div
-
-TODO iMPM und unsere zuende aufschreiben
-
 The incompressible Material Point Method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
@@ -540,7 +534,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
         $h$: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density depended form (divided by volume) and therefore the multiplication by the surface is represented by the division by h
 
-        for now we assume like in iMPM (Quelle:iMPM) $\vec{t}=0$ but i could be added for different boundary condition implementations
+        for now we assume $\vec{t}=0$ but it could be added for different boundary condition implementations like in iMPM **(Quelle:iMPM)**
 
     -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
