@@ -773,18 +773,6 @@ When shifting the pressure values by half a cell, the central differences work f
 
 ![](images/CellCentered.png){width="200"}
 
-???????????der Teil soll weg? ?????????????
-
-To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
-
-When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
-
-The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
-
-![](images/paste-20.png){width="214"}TODO: Prettier picture
-
-??????????????????????????
-
 ### Level Set Method {#sec-Level-Set}
 
 TODO Lukas
@@ -992,17 +980,6 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#ghost-cells>
 
-### Staggered Grid
-
-What a staggered grid is and why it is needed is explained in @sec-staggered-grid.
-
-To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
-
-When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
-
-The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
-
-![](images/paste-20.png){width="214"}TODO: Prettier picture
 
 ## Implementation
 
@@ -1104,22 +1081,6 @@ Here we can also speed up the computation by Looping over the particles an skipp
 
 ### Staggered Grid
 
-A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Here we need to use central differences, as we do not have a "flow direction" of the pressure.
-
-$\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
-
-$\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
-
-But now, the data point where the gradient is calculated is not taken into consideration. This can lead to shallow gradients, even if the pressure is wildly oscillating.
-
-![](images/NodeCentered.png){width="200"}
-
-> Gradients are in Blue, Pressure is in Black
-
-When shifting the pressure half a cell, central differences work fine.
-
-![](images/CellCentered.png){width="200"}
-
 To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
 
 When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
@@ -1135,30 +1096,6 @@ TODO Lukas/ Leif:
 linear solver, implicit functions, poisson solver with BCs (and implicit function as input?)
 
 TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
-
-#### Ghost cells
-
-TODO: überschift MPI statt Ghostcells? und unter überschrift später Ghost Cells?
-
-TODO text schön machen und wiederholungen raus schneiden
-
-Why MPI: MPI allows us to run big Simulations on High Performance Clusters (for us Claix23). The benefit for this Project is that we acquire experience with a high performance environment and the quirks that come with that. We also are able to Simulate at much higher resolution or bigger domains, which not only gives prettier results but also gives more realistic results, so we can compare things like snow avalanches or crack propagation with our own intuitive understanding of those materials. This is not scientific, but gives us a quick an easy way to test our simulation for unrealistic behavior.
-
-Amrex abstracts a very huge part of the MPI interface away for us, but we still had to overcome some obstacles that we had to overcome manually, like when to synchronize the data at the domain interfaces and how exactly AMReX handles these things.
-
-Our first major obstacle came when we implemented the interpolation of the mass from the particles to the grid. The domain is subdivided into Boxes which get distributed over MPI Processes. When iterating over Particles we only pull the particle and grid data that belong to this box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" in the Data where mass is missing on Grid Points.
-
-![](images/paste-23.png){width="204"}
-
-![](images/MitScanLines.png){width="304"}
-
-We Fixed this issue with the AMReX Feature Grow/Ghost cells. This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
-
-This change got rid of the boundary artifacts and ensures clean boundaries between the different regions.
-
-![](images/paste-25.png){width="195"}
-
-![](images/paste-26.png){width="505"}
 
 TODO: Pictures of boundary conditions where particles do stuff and forces apply in the right direction
 
@@ -1287,7 +1224,7 @@ $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
 $$ {#eq-acceleration-use-case-diffusion}
 
-#### ![](images/paste-49.png){width="513"}
+![](images/paste-49.png){width="513"}
 
 #### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
 
