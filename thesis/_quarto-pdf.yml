@@ -3,6 +3,7 @@ project:
 
 book:
   chapters:
+    - mainpage.qmd
     - index.qmd
     - chapters/00_intro.qmd
     - chapters/references.qmd
