@@ -259,9 +259,9 @@ SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/6
 
 Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
-We first started with an approach to calculate the pressure only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
+We first started with an approach to calculate the pressure with an SPH method only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
 
-To calculate the Pressure of the Fluid, we first have to calculate the density. To calculate the Density we use a "Cubic Spline" Kernel Function to accumulate the Mass in the neighborhood of every Particle.
+To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle.
 
 $$
 \rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)
@@ -277,7 +277,7 @@ $$
 W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<x<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<x<2 \\ 0 & 2<x\end{cases}
 $$ {#eq-sph-kernel}
 
-TODO: 2D Bild kernel funktion für diesen Kernel
+(TODO: 2D Bild kernel funktion für diesen Kernel)
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
 
@@ -388,12 +388,6 @@ Even though in our implementation we only calculate a pressure correction $p_{co
 
 #### fractional step methods in iMPM {#seq-fractional-step-impm}
 
-TODO Lukas: vectoren einfügen in die steps
-
-TODO Lukas: Gleichungen und Überschriften benennen und referenzieren @eq-mom-div
-
-TODO iMPM und unsere zuende aufschreiben
-
 The incompressible Material Point Method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
@@ -422,7 +416,15 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -   $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
-    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
+    -   $\vec{t}$: traction
+
+        $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$
+
+        $\vec{n}$: unit normal of the surface
+
+        $h$: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density depended form (divided by volume) and therefore the multiplication by the surface is represented by the division by h
+
+        for now we assume $\vec{t}=0$ but it could be added for different boundary condition implementations like in iMPM **(Quelle:iMPM)**
 
     -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
@@ -552,9 +554,7 @@ this results in the following scheme:
 
 10. Update velocities and positions of the particles: $$
     \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
-    $$ $$
-    \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
-    $$
+    $$ \vec{x}\_p\^{n+1}=\vec{x}\_p\^{n}+\Delta t \vec{v}\_p\^{n+1} \$\$
 
 11. Repeat steps 2. - 9.
 
@@ -930,7 +930,9 @@ To Solve the PDE, the field variables that occur in the PDE have to be transferr
 
 To interpolate some field variable $\phi$ onto the grid, we use the formula:
 
-$$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$ {#eq-amrex-grid-to-particle}
+$$
+\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}
+$$ {#eq-amrex-grid-to-particle}
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0045794917303395#s0010> 2.2 Weighting functions
 
@@ -938,7 +940,9 @@ Where $W_{ij}$ is an interpolation function from Node i, evaluated at the positi
 
 Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $\vec{v}$, impulse $\vec{p}$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
 
-$$\vec{v}=\frac{\vec{p}}{m}$$ {#eq-amrex-velocity}
+$$
+\vec{v}=\frac{\vec{p}}{m}
+$$ {#eq-amrex-velocity}
 
 This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
 
@@ -948,9 +952,13 @@ TODO: picture of hat function and higher degree function in 1D as example. Mabe 
 
 Creating a sum over all particles for every node is way computationally way to expensive. It is more efficient to Loop over all the Particles and calculate the index of surrounding nodes from the particles position in the grid. For particle $P$ in $x$ direction this would be:
 
-$$i_{lower} = \lfloor P_x / \Delta x\rfloor$$ {#eq-amrex-index-lower}
+$$
+i_{lower} = \lfloor P_x / \Delta x\rfloor
+$$ {#eq-amrex-index-lower}
 
-$$i_{upper} = \lceil P_x / \Delta x\rceil$$ {#eq-amrex-index-upper}
+$$
+i_{upper} = \lceil P_x / \Delta x\rceil
+$$ {#eq-amrex-index-upper}
 
 Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added to node $i$.
 
@@ -964,7 +972,9 @@ TODO: Bild für grid to particle am besten auch wieder distance functoin
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
-$$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$ {#eq-amrex-particle-to-grid}
+$$
+\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}
+$$ {#eq-amrex-particle-to-grid}
 
 Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
 
@@ -1004,7 +1014,7 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 3.  Select the collision plane based on the particle's shortest trajectory.​
 
-4.  Reflect the centre of mass of the particle based on the collision plane identified
+4.  Reflect the center of mass of the particle based on the collision plane identified
 
 5.  Adjust the particle's velocity to account for the impact
 
@@ -1014,7 +1024,7 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 8.  Repeat steps 2 to 7 until particle returns to the domain​
 
-Output: new positions of the centres of mass and particle velocities at the end of each iteration
+Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -1160,3 +1170,21 @@ So further implementational work and research can be done regarding the implemen
 Moreover another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued to obtain derivatives of higher consistency order. Also the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues to create an accurate, stable and perfomant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in **(Quelle: iMPM)**, an RK3-TVD scheme for the positional update and an hourglass damping as described in the iMPM paper **(Quelle: iMPM)**. \~\~These parts could not be finished due to the limited timeframe of the project. \~\~ Furthermore the possibilities and possible future implementation of an even further parallelisation of the simulation could be pursued. Specifically the parallelisation of the interpolation (grid to particle and Particle to grid) could be verified or implemented. Also the possibilities of the speedups achieved using the parallelised AMReX on a HPC Cluster could be tested. Moreover the possibilities of mesh refinements for more accurate results, particularly at the liquid-air interface, may be interesting as well.
 
 This projectwork especially highlighted the possibilities of AMReX for the implementation of a Material point Method that combines Particle and Grid calculations. And especially the possibilities of the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation and the poisson solver show the huge potential of this implementation in AMReX for large and high perfomant free surface flow simulations.
+
+TODO everything:
+
+Prio gerade:
+
+-LevelSet in AMReX (Leif dran)
+
+-SPH einbinden (Lukas dran)
+
+-Bilder machen (Theo dran)
+
+generell:
+
+-cross references zu Equations, Überschriften, Figures
+
+-alle Quellen einbinden in bibliography (evtl Zotero)
+
+-abstract schreiben
