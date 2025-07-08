@@ -1271,7 +1271,17 @@ And this projectwork especially highlighted the possibilities of AMReX for the i
 
 TODO: Bilder zu den Test cases ( maybe zu jedem eines )
 
-TODO Leif/Theo: Test cases tatsächlich auch machen (BC bounce, gravity, diffusion, (p2g, g2p)?)
+### Test Cases
+
+#### Poisson
+
+AMReX Poisson Solver GMRES: ![Solution of the Poisson problem \$\\Delta u = 1\$](images/Poisson.png)
+
+#### Particle to Grid und Grid to Particle
+
+![](images/Interpolation.png)
+
+TODO Leif/Theo: Test cases tatsächlich auch machen (BC bounce, ls, diffusion, (p2g, g2p)?)
 
 -   kleine test cases erstellen und dann an bilder zeigen, dass es klappt
 
