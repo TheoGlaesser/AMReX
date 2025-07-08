@@ -3,11 +3,11 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 
 # --- Einträge ---
-g1= r"$u^{n} = \frac{P^{n}}{m}$ "+ "\n" + r"Momentum predictor step:"+ "\n" + r"$\bullet$ $H^{n} =  -\frac{1}{\rho}\nabla p^{n} + \frac{1}{Re} \nabla^2 u^{n} - m*g_{z}$ " + "\n" + r"$\bullet$ $u^{*} = u^{n} + \Delta t * H^{n}$" + "\n" + r"$\bullet$ $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$ " + "\n" + r" $\bullet$ solve poisson solver for p_corr" + "\n" + r"$\bullet$ $ p^{n+1} = p^{n} + p_{corr}^{n+1}$" + "\n" + r"Momentum Corrector Step:" + "\n" + r"$\bullet$ $H^{n+1} = \frac{1}{\rho}\nabla p_{corr}^{n+1} + H^{n}$" + "\n" + r"$\bullet$ where the data is stored in: " + "\n" + r" MF1: $H^{n}$, $u^{n}$, $u^{*}$, $f^{n+1}$  " + "\n" + r"  MF2: $p^{n}$, $p_{corr}$, $p^{n+1}$ " 
-g2= r"$\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$ " + "\n" + r" solve poisson solver for p_corr" + "\n" + r" $p^{n+1} = p^{n} + p_{corr}^{n+1}$"+ "\n" + r" $\nabla p^{n+1} = f_{press}^{n+1}$" + "\n" + r"where the data is stored in:" + "\n" + r" MF1: $u^{*}$, f_{press} " + "\n" + r"  MF2: $p^{n}, $p^{n+1}, $p_{corr}$ "
-p1= r" $\bullet$ $u^{n}$, m " + "\n" + r"$\bullet$ $P^{n} = m * u^{n}$ "
+g1= r"$\bullet$ $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ "+ "\n" + r"Momentum predictor step:"+ "\n" + r"$\bullet$ $\vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}$ " + "\n" + r"$\bullet$ $\vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*}$" + "\n" + r"$\bullet$ $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}$ " + "\n" + r" $\bullet$ solve poisson solver for p_corr:" + "\n" + r"$\bullet$ $ p^{n+1} = p^{n} + p_{corr}^{n+1}$" + "\n" + r"Momentum Corrector Step:" + "\n" + r"$\bullet$ $\vec{H}^{n+1} = \vec{H}^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}$" + "\n" + r"$\bullet$ where the data is stored in: " + "\n" + r" MF1: $\vec{H}^{*}$, $\vec{H}^{n+1}$, $\vec{u}^{n}$, $\vec{u}^{*}$  " + "\n" + r"  MF2: $p^{n}$, $p_{corr}$, $p^{n+1}$ " 
+#g2= r"$\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot u^{*}$ " + "\n" + r" solve poisson solver for p_corr" + "\n" + r" $p^{n+1} = p^{n} + p_{corr}^{n+1}$"+ "\n" + r" $\nabla p^{n+1} = f_{press}^{n+1}$" + "\n" + r"where the data is stored in:" + "\n" + r" MF1: $u^{*}$, f_{press} " + "\n" + r"  MF2: $p^{n}, $p^{n+1}, $p_{corr}$ "
+p1= r" $\bullet$ $\vec{u}^{n}$, m, $p^{n}$ " + "\n" + r"$\bullet$ $\vec{p}^{n} = m \vec{u}^{n}$ "
 #p2= r"$u^{*} = u^{n} + \Delta t * H^{n}$"
-p3 = r"Update velocity and position:" + "\n" + r"$\bullet$ $u^{n+1}= u^{n} +\Delta t * H^{n+1}$" + "\n" + r" $\bullet$ $x^{n+1}= x^{n} + \Delta t * u^{n+1}$"
+p3 = r"$\bullet$ $p^{n+1}$" + "\n" + r"Update velocity and position:" + "\n" + r"$\bullet$ $\vec{u}^{n+1}= \vec{u}^{n} +\Delta t \vec{H}^{n+1}$" + "\n" + r" $\bullet$ $\vec{x}^{n+1}= \vec{x}^{n} + \Delta t \vec{u}^{n+1}$"
 particle_entries = [p1, p3]
 
 grid_entries     = [g1]
@@ -56,7 +56,7 @@ for i, text in enumerate(grid_entries):
 # --- Pfeile mit Beschriftung ---
 # Pfeile von Particle -> Grid (links nach rechts)
 arrows = [
-    (0, 0, "interpolate mass and momentum from particles onto the grid"),
+    (0, 0, "interpolate mass, momentum and pressure"),
     #(1, 1, "interpolate from particles onto the grid"),
 ]
 
@@ -94,7 +94,7 @@ for p_idx, g_idx, label in arrows:
 
 # Pfeile von Grid -> Particle (rechts nach links)
 reverse_arrows = [
-    (0, 1, "interpolate forces from MF1 onto the particles"),   # Beispiel: Grid entry 1 -> Particle entry 0
+    (0, 1, "interpolate acceleration and pressure"),   # Beispiel: Grid entry 1 -> Particle entry 0
     #(1, 2, "apply and interpolate forces from MF1 onto the particle"), # Beispiel: Grid entry 1 -> Particle entry 2
 ]
 
