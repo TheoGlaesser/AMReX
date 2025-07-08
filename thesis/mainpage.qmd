@@ -532,7 +532,15 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -   $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
-    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
+    -   $\vec{t}$: traction
+
+        $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$
+
+        $\vec{n}$: unit normal of the surface
+
+        $h$: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density depended form (divided by volume) and therefore the multiplication by the surface is represented by the division by h
+
+        for now we assume like in iMPM (Quelle:iMPM) $\vec{t}=0$ but i could be added for different boundary condition implementations
 
     -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
@@ -1114,7 +1122,7 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 3.  Select the collision plane based on the particle's shortest trajectory.​
 
-4.  Reflect the centre of mass of the particle based on the collision plane identified
+4.  Reflect the center of mass of the particle based on the collision plane identified
 
 5.  Adjust the particle's velocity to account for the impact
 
@@ -1124,7 +1132,7 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 8.  Repeat steps 2 to 7 until particle returns to the domain​
 
-Output: new positions of the centres of mass and particle velocities at the end of each iteration
+Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
