@@ -349,11 +349,11 @@ To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles
 
 TODO insert picture of mirrored particles
 
-in our simulation the SPH approach using the eqation of state to calculate the pressure led to significant numerical instabilities and therefore highly unphysical behavior. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in iMPM.
+in our simulation the SPH approach using the eqation of state to calculate the pressure led to significant numerical instabilities and therefore highly unphysical behavior. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in iMPM. Also iMPM method style more numerically stable if it works as the pressure is calculated with a poisson equation instead of an equation of state approximation/assumption. Also we do not rely on the nearest neighbor function anymore which makes the code better to parallelize.
 
 see WCMPM for full implementation
 
-switch because: even WCMPM not working well, surface traction difficult, hard to combine with the velocity/ positional update we implemented -\> could use WCMPM Ansatz but complicated and worse results than iMPM so we switched to iMPM based approach
+switch because: even WCMPM not working well, surface traction difficult and how to calculate pressure there, hard to combine with the velocity/ positional update we implemented -\> could use WCMPM Ansatz but complicated and worse results than iMPM so we switched to iMPM based approach
 
 ### fractional step method (for calculating the pressure) {#seq-fractional-step}
 
