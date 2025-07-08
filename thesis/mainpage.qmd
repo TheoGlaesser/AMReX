@@ -1305,15 +1305,33 @@ To demonstrate that the implementation of gravitational force and boundary condi
 
 #### Drag Forces
 
-As one component of the Navier-Stokes equation we implemented a drag force that is ... As a demonstration gravity and pressure are neglected in this test case. The particles start with a random velocity, the damping factor $C$=1, as we want momentum to be conserved. After some time the particles approach the same speed, demonstrating conservation of momentum.
+As one component of the Navier-Stokes equation (\@eq-navier-stokes), we implemented the diffusive term in this example. As a demonstration gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 (\@sec-boundary-conditions) as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time the particles velocities decrease and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form (\@eq H\^\* ???):
+
+$$
+\vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
+$$
 
 #### ![Fig.FIG4. test case drag forces](images/paste-45.png)
 
-#### Gravity and Boundary Conditions 
+The colours represent the velocities of the particles in y-direction. Where red and blue are high positive and negative velocities and white denotes no or nearly no velocity. As expected the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in x and z direction). Therefore it is concluded, that the diffusive term works as expected.
 
-In another test case we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation, as well as the boundary conditions for the particles. The particles start without an initial velocity
+TODO Achse einzeichnen
+
+#### Gravity and Boundary Conditions
+
+In another test case we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation (\@eq-navier-stokes ???), as well as the boundary conditions for the particles (\@sec-boundary-condition ???). The particles start without an initial velocity and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form (\@eq H\^\* ???):
+
+$$
+\vec{H}_i^{n+1} = \vec{g}
+$$
+
+with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
 #### ![](images/paste-46.png)
+
+The color of the particles represent the velocities in z-direction. Blue represents a high negative velocity, red represents a high positive velocity and white represents no velocity at all. As expected the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force oder other ecternal forces work as well in the implementation.
+
+TODO Achse dazu machen?
 
 ### Was klappt noch nicht und wieso:
 
