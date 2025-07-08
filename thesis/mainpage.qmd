@@ -417,7 +417,7 @@ $c_0$ is the light speed in the medium we are simulating. For numerical simulati
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
-$$ {#eq-sph-water-constant}(for water)
+$$ {#eq-sph-water-constant} water)
 
 p is clamped between $-\alpha \cdot p_0 < p < p_{max}$. We clamp with $p_{max}$ to avoid drastic pressure changes and Pressure gradients to ensure Realistic Results. $\alpha$ is chosen so, that the gravitational force cancels out with the pressure at free surfaces (like in free surface flows). We don't clamp it with 0, because we still want a pressure gradient in horizontal direction ( not in gravitational direction). This way we assure, that we don't pull the particles in the "vacuum".
 
@@ -530,7 +530,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -   $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \mathbf{\vec{u}^{n}} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
 
-    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is musliplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
+    -   $\vec{t}$: traction (, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ added on the surface depending on the level set function, n: unit normal of the surface, h: artificial thickness of the Boundary layer which is used as the traction is multiplied by the Surface but our equations are in conservative density dependend form (divided by volume) and therefore the mulitplication by the surface is represented by the division by h.)
 
     -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
 
@@ -678,13 +678,15 @@ The finite difference stencils would use central differences for first derivativ
 
 First derivative central stencil of consistency order 2 for an arbitrary function f at position xi would in example have this form:
 
-$\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
+$$
+\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
+$$ {#eq-stencil-first-derivative}
 
 Second derivative central stencil of consistency order 2 for an arbitrary function f at position xi would have the following form:
 
-$\left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}$
-
-where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
+$$
+\left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
+$$ {#eq-stencil-second-derivative}where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
 Also the indices would need to be adapted to the collocated or staggered grid with potential half-step indices $i+\tfrac{1}{2}$ .
 
@@ -703,9 +705,9 @@ Quelle semi explicit granular and fluid https://www.sciencedirect.com/science/ar
 
 One major problem, that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact, that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basisfunctions the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglects the value at i:
 
-$\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
-
-This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+$$
+\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
+$$ {#eq-first-derivative-stability}This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
 TODO Tara: checkerboard pressure picture
 
@@ -727,11 +729,11 @@ The variables $\mathbf{u}_{i-1}$, $\mathbf{u}_{i+1}$, $\mathbf{p}_{i-1}$ and $\m
 
 $$
 \mathbf{u}_i = \mathbf{u}_{i-1} + \alpha \left( \mathbf{u}_{i+1} - \mathbf{u}_{i-1} \right)
-$$
+$$ {#eq-collocated-grid-velocity}
 
 $$
 \alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)}
-$$
+$$ {#eq-collocated-grid-alpha}
 
 But this method is not always able to stabilize the methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure the method has a positive impact. Furthermore the accuracy, the convergence and the computational efficiency will be reduced by this method.
 
@@ -751,9 +753,13 @@ A staggered grid is needed, to calculate the gradient of the pressure in the pre
 
 If we assume Central differences on a collocated grid with the equations
 
-$\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+$$
+\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
+$$ {#eq-collocated-grid-velocity-update}
 
-$\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}$
+$$
+\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
+$$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
@@ -783,7 +789,7 @@ TODO Lukas
 
 TODO Tara: Bild einfuegen so wie hier: Fig.3 a und b zu Level Sets aus : <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
-The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distnace function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
+The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distance function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
 
 -   $\phi_i = 0$: the point is on the free surface
 
@@ -811,13 +817,13 @@ A drawback from this method is that at the initialisation the function $\phi$ ca
 
 $$
 \frac{\partial \phi}{\partial \tau} + \operatorname{sgn}(\phi_0)\left( |\nabla \phi| - 1 \right) = 0
-$$
+$$ {#eq-level-set}
 
 This is solved using an explicit euler scheme which results into:
 
 $$
 \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
-$$
+$$ {#eq-level-set-euler-update}
 
 with $\tau$ being an artificial time.
 
@@ -825,7 +831,9 @@ This ensures $\|\mathbf{\nabla \phi}\|=1$ which is essential for the stability a
 
 Instead of reevaluating the function in this way the aforementioned calculation is only used for the initialisation. Instead the isosurface of the interface and the signed distance function are advected with the fluid particles velocities.
 
-$\frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
+$$
+\frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0
+$$ {#eq-level-set-time-derivative}
 
 This equation is solved in iMPM with an explicit RK3-TVD scheme in time and a Weno scheme in space.
 
@@ -1062,7 +1070,7 @@ To Solve the PDE, the field variables that occur in the PDE have to be transferr
 
 To interpolate some field variable $\phi$ onto the grid, we use the formula:
 
-$$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$
+$$\phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}}$$ {#eq-amrex-grid-to-particle}
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0045794917303395#s0010> 2.2 Weighting functions
 
@@ -1070,7 +1078,7 @@ Where $W_{ij}$ is an interpolation function from Node i, evaluated at the positi
 
 Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $\vec{v}$, impulse $\vec{p}$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
 
-$$\vec{v}=\frac{\vec{p}}{m}$$
+$$\vec{v}=\frac{\vec{p}}{m}$$ {#eq-amrex-velocity}
 
 This also has the benefit, that particles with high masses have a high impact on the resulting velocity.
 
@@ -1080,9 +1088,9 @@ TODO: picture of hat function and higher degree function in 1D as example. Mabe 
 
 Creating a sum over all particles for every node is way computationally way to expensive. It is more efficient to Loop over all the Particles and calculate the index of surrounding nodes from the particles position in the grid. For particle $P$ in $x$ direction this would be:
 
-$$i_{lower} = \lfloor P_x / \Delta x\rfloor$$
+$$i_{lower} = \lfloor P_x / \Delta x\rfloor$$ {#eq-amrex-index-lower}
 
-$$i_{upper} = \lceil P_x / \Delta x\rceil$$
+$$i_{upper} = \lceil P_x / \Delta x\rceil$$ {#eq-amrex-index-upper}
 
 Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added to node $i$.
 
@@ -1096,7 +1104,7 @@ TODO: Bild für grid to particle am besten auch wieder distance functoin
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
-$$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$
+$$\phi_{particle,j}=\sum_i{W_{ij} \phi_{grid,i}}$$ {#eq-amrex-particle-to-grid}
 
 Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
 
@@ -1200,19 +1208,21 @@ This is the equation that is utilized at the boundary for pressure distribution 
 
 The second pressure boundary condition is imposed at the free surface. In order to determine the positions or distance of our grid node in respect to the free surface interface the signed distance function $\phi$ is used (\@sec-Level-Set). The condition imposed at these points is a dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependend on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
-$p_i^{surface} = p^{air} + \sigma_i^{surface}$
+$$
+p_i^{surface} = p^{air} + \sigma_i^{surface}
+$$ {#eq-pressure-surface-update}
 
 As the liquid-gas-interface is rarely exactly at the grid point a linear extrapolation is utilized (see ghost fluid method in **Quelle:IMPM**). To calculate the pressure at the grid point we extrapolate our pressure using the pressure at the free surface and at the next node within the liquid phase. The linear extrapolation:
 
 $$
 x_{i+1}^{ghost} = x_i^{fluid} + \frac{x_i^{fluid} - x^{surface}}{\Delta x_1} \Delta x
-$$
+$$ {#eq-ghost-cells-position-update}
 
 can be reformulated as:
 
 $$
 p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta}
-$$
+$$ {#eq-ghost-cell-update-pressure}
 
 with
 
