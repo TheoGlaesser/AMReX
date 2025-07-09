@@ -257,15 +257,15 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
 ### SPH Method (for calculating the pressure) {#sec-sph-method}
 
-TODO welche Quellen behalten? wie WCMPM verlinken/ ähnlich? why changed
-
 Quelle SPH implementation 1): <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
 
-Quelle SPH implementation 2):<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+Quelle SPH implementation 2): <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
-We first started with an approach to calculate the pressure with an SPH method only on the particles similarly to some ideas of the WCMPM implementation. For that we used a typical SPH pressure calculation method based on an equation of state.
+Quelle SPH implementation 3) (Free surface):<https://www.sciencedirect.com/science/article/pii/S0021999184710345>
 
-To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle **(Quelle SPH implementation 1) and 2) )**.
+We first started with an approach to calculate the pressure with an SPH method only on the particles similarly to the implementation of a free surface flow SPH method **(Quelle SPH implementation 3) )** but with a different Kernel function. The implementation of MPM using an equation of state has also been implemented in WCMPM **(Quelle WCMPM)**. For the implementation we used a typical SPH pressure calculation method based on an equation of state.
+
+To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle **(Quelle SPH implementation 1), 2), 3) )**.
 
 $$
 \rho_p = \sum\limits_{i}\left(m_i W\left(\frac{r_p-r_i}{h}, h\right)\right)
@@ -276,8 +276,6 @@ This density calculation is based on the mass (and the amount or the number) of 
 $$
 W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<r_n<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<r_n<2 \\ 0 & 2<r_n\end{cases}
 $$ {#eq-sph-kernel}
-
-(TODO: 2D Bild kernel funktion für diesen Kernel)
 
 In order to find the particles that might contribute to the density of one particle, the build-in AMReX function nearest neighbor is used.
 
@@ -297,7 +295,7 @@ In numerical implementations the function is used in an adapted form, as we say 
 
 Also the variable $B$ is called $p_0$ in numerical methods as we assume the pressure changes in respect to a reference pressure and a ratio of the current density and the reference density.
 
-This means that the $p_0$ from Tait's original equation ( \@eq-sph-tait-equation ) is not the same as the $p_0$ from the adapted equation in numerical implementations ( \@eq-pressure-numerics-tait ) **(Quelle SPH implementation 1) and 2) )**.
+This means that the $p_0$ from Tait's original equation ( \@eq-sph-tait-equation ) is not the same as the $p_0$ from the adapted equation in numerical implementations ( \@eq-pressure-numerics-tait ) **(Quelle SPH implementation 1), 2), 3) )**.
 
 $$
 p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)
@@ -313,7 +311,7 @@ $\rho_0$ :is the average density of our incompressible fluid in the relaxed stat
 
 $c_0$ :is the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number which determine the strength of our pressure. This number is mostly determined from test depending on which values of $c_0$ create realistic and stable results.
 
-In this equation the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as **(Quelle SPH implementation 1) and 2))**:
+In this equation the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as **(Quelle SPH implementation 1), 2), 3))**:
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
@@ -321,7 +319,7 @@ $$ {#eq-sph-water-constant}
 
 Additionally we clamped p between $-p_{max} < p < p_{max}$. We clamp with $p_{max}$ to avoid drastic and nonphysical pressure changes and pressure gradients to ensure realistic results. These drastic pressure gradients would particularly occur in this calculations in regions with differing densities or amounts of particles. Therefore a clamping was necessary to assure the stability of the simulation and to create more realistic pressure approximations.
 
-Afterwards the acceleration term created by the pressure is calculated on the particles directly **(Quelle SPH implementation 1) and 2))**:
+Afterwards the acceleration term created by the pressure is calculated on the particles directly **(Quelle SPH implementation 1), 2), 3) )**:
 
 $$
 {\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{v}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{rn} W_{pj},}
@@ -337,15 +335,15 @@ This acceleration term is later added to the acceleration created by the diffusi
 
 To accomplish a Von Neumann boundary condition of the pressure, we used pseudo Mirrored Particles at the boundaries. When the Kernel of a particle overlaps with a wall we mirror certain particles to avoid large nonphysical pressure gradients towards the wall. The goal was to create a homogeneous von Neumann boundary condition at the wall or very close to the wall. But as the Kernel size and the size of the nearest neighbor radius might be relatively large we created an implementation that allowed for pressure gradients in a small distance to the wall. The idea was to only mirror particles in a way that the part of the Kernel that is within in the wall would be filled with particles in a similar density and pattern as the surrounding area.
 
-If a particle is mirrored, the mass of this particle is accumulated twice. Moreover the kernel of the particle could overlap with tha wall in two or three dimensions at the same time. In these cases the particles weight would be accumulated 4 times (overlapping with two walls) or it would be accumulated 8 times (overlapping with 3 walls in a corner). The same factors are also added for these mirrored particles in the calculation of the derivative of the kernel function in respect to $r_n$.
+If a particle is mirrored, the mass of this particle is accumulated twice. Moreover the kernel of the particle could overlap with tha wall in two or three dimensions at the same time. In these cases the particles weight would be accumulated 4 times (overlapping with two walls) or it would be accumulated 8 times (overlapping with 3 walls in a corner). The same factors are also added for these mirrored particles in the calculation of the derivative of the kernel function in respect to $r_n$. This way we add the ghost particles contribution to the density and the pressure gradient as well.
 
 ![](images/mirrored_particles_circle.png)
 
 #### Limitations of this approach and reasons for choosing an alternative approach
 
-In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach which was often used for Couette flows and Poiseuille flows ...... .Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) **(Quelle iMPM)**. The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
+In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) **(Quelle iMPM)**. The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
 
-But a similar full implementation of an MPM method which makes use of an equation of state can be seen in the WCMPM paper **(Quelle WCMPM)**. This approach ...... differently
+But a similar full implementation of an MPM method which makes use of an equation of state can be seen in the WCMPM paper **(Quelle WCMPM)**. And an implementation of an SPH method with the same approach can be compared in the Free Surface SPH Paper **(Quelle SPH implementation 3) (Free surface))**.
 
 In the WCMPM paper it can also be seen how difficult it is to implement correct boundary conditions with this approach. Also the paper shows how difficult it is to obtain physically accurate results from this implementation approach. And the results of WCMPM are still, despite many efforts and additional attempts at stabilizing the method, only partly accurate as an nonphysical compressibility of the fluid occurred as well as pressure oscillations.
 
