@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 
-# Project {.unnumbered}
+# Implementation of a Material Point Method in AMReX {.unnumbered}
 
 ## Problem description/abstract: Free Surface Flow {#seq-problem-free-surface}
 
@@ -123,8 +123,6 @@ Our implementation is a scheme similar to iMPM with changes at certain steps to 
 
 ## Fundamental Equations {#sec-fundamental-equations}
 
-TODO physikalische gleichungen ( navier stokes + oberflächen spannung etc. )
-
 ### The compressible Navier Stokes equation: {#sec-compressible-navier-stokes}
 
 $$
@@ -177,13 +175,13 @@ $f_g=mg$
 
 -   $m$: mass (kg)
 
-Due to the incompressibility of the fluid the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
+Due to the incompressibility of the fluid the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term: 
 
 $$
 \nabla \cdot {\overline{\overline{\sigma}}_{dev}} = \mu\nabla^2\vec{v}
 $$ {#eq-deviatoric-stress}
 
-This leads to our implemented system of equations.
+ This leads to our implemented system of equations.
 
 ### Simplified incompressible Navier Stokes Equations
 
@@ -263,7 +261,11 @@ SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/6
 
 Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
-We first started with an approach to calculate the pressure with an SPH method only on the particles. For that we used a typical SPH pressure calculation method based on an equation of state. But as we want to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. But originally in our work progress we started with the following method:
+We first started with an approach to calculate the pressure with an SPH method only on the particles similarly to some ideas of the WCMPM implementation. For that we used a typical SPH pressure calculation method based on an equation of state.
+
+(But as we wanted to implement an MPM method we wanted to make use of not only the particles but also the grid and therefore we later switched onto another method. )
+
+But originally we started with the following approach:
 
 To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle.
 
@@ -271,7 +273,7 @@ $$
 \rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)
 $$ {#eq-denstity-sph}
 
-![](images/kernel.png)
+
 
 (Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
 
@@ -286,6 +288,10 @@ $$ {#eq-sph-kernel}
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
 
 Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
+
+![](images/kernel.png)
+
+Fig ....??? visualizes the nearest neighbor functionality. The current particle is highlighted black with the assigned nearest neighbor distance visualized as the radius. Every particle within that radius belongs to the nearest neighbor vicinity of the the black particle (marked in blue) while the other particles are not part of the nearest neighbor region of the black particle (marked in red).
 
 (Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
 
@@ -313,7 +319,7 @@ Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 $\rho_0$ is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
 
-$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure. for water:
+$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure. for water: 
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
@@ -335,7 +341,7 @@ $\nabla W_{pj}$ is the derivative of the kernel function of particle p, at posit
 
 $r_n$ is distance of particle p and j.
 
-To get the final acceleration usedd to compute the new velocities and the new positions of the Particles the Viscous stress forces and other external body and surface forces must be taken into consideration.
+To get the final acceleration used to compute the new velocities and the new positions of the Particles the Viscous stress forces and other external body and surface forces must be taken into consideration.
 
 $$
 \frac{\mathrm{d} v_{p}}{\mathrm{d} t} = a_{p}^{\text{pressure}} + g - \sum_{j} m_{j} \cdot \tau_{jp}
@@ -362,6 +368,9 @@ see WCMPM for full implementation
 switch because: even WCMPM not working well, surface traction difficult and how to calculate pressure there, hard to combine with the velocity/ positional update we implemented -\> could use WCMPM Ansatz but complicated and worse results than iMPM so we switched to iMPM based approach
 
 ### fractional step method (for calculating the pressure) {#seq-fractional-step}
+
+\
+TODO Tara: Bild von Oberflächen kräften und wo sie wie wirken ![](images/forces_surface.png)
 
 Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): <https://www.sciencedirect.com/science/article/pii/S0010465515002660>
 
@@ -439,8 +448,8 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 7.  Update the signed distance function $\phi$ and identify the fluid and air cells as well as the free surface (@sec-Level-Set)
 
-    To keep $\phi$ a signed distance function the following update is applied:
-    
+    To keep $\phi$ a signed distance function the following update is applied: 
+
     $$
     \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
     $$
@@ -531,7 +540,7 @@ this results in the following scheme:
 
     $\vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}$
 
-4.  Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @seq-sph-boundary )
+4.  Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-boundary_conditions)
 
 5.  Calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
@@ -563,7 +572,7 @@ this results in the following scheme:
 
 10. Update velocities and positions of the particles: $$
     \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
-    $$ \vec{x}\_p\^{n+1}=\vec{x}\_p\^{n}+\Delta t \vec{v}\_p\^{n+1} \$\$
+    $$ $$\vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1} $$
 
 11. Repeat steps 2. - 9.
 
@@ -1007,7 +1016,7 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 #### Possibilities for a Level Set implementation in AMReX
 
-Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions:
+Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions: 
 
 $$
 f=\sum_i{W_i}
@@ -1206,7 +1215,9 @@ Prio gerade:
 
 -Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
 
--Bilder machen (Theo dran)
+-Bilder machen (Tara dran)
+
+-Bilder erklären (Lukas, Leif, Theo)
 
 -Quellen bei Quelle ??? einfuegen/finden zu den Aussagen davor (Wer?)
 
@@ -1214,7 +1225,7 @@ generell:
 
 -cross references zu Equations, Überschriften, Figures
 
--alle Quellen einbinden in bibliography (evtl Zotero)
+-alle Quellen einbinden in bibliography (evtl Zotero) (Tara dran)
 
 -abstract schreiben
 
