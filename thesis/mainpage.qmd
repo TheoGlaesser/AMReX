@@ -836,6 +836,10 @@ To iterate over the data the `MFIter` class can be used. It ensures that every M
 
 Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#fabarray-multifab-and-imultifab>
 
+##### MultiCutFab {#sec-amrex-multifabgrid}
+
+A `MulitCutFab` that holds data for arbitrary shapes placed in the grid. This is usefull for setting boundary conditions for moving boundaries, like a free surface, that not necessarily cut perfectly along the nodes of the grid.
+
 #### Particle Container {#seq-particle-container}
 
 ![](images/grid_partikel_pfeil.png)
@@ -1016,21 +1020,29 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 #### Possibilities for a Level Set implementation in AMReX
 
+<<<<<<< HEAD
 Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions: 
+=======
+AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this a new class has to be created, that overloads the `()` operator to act as a signed distance function $\phi$, that takes a position p and returns the distance to the nearest surface of the boundary.\
+$\phi$ is positive if the point lies inside the boundaries, negative if it is outside and zero if it is on the boundary.\
+$\phi$ acts as an implicit function for the level set problem.
+>>>>>>> cd7651d (added level set stuff)
 
-$$
-f=\sum_i{W_i}
-$$
+```         
+class MyLevelSet {
+public:
+    Real operator()(Position p) const {
+        return signed_distance_to_particles(p);
+    }
+};
+```
 
-The boundary is then where $f = 0$. TODO picture particles with kernels overlapping to form a boundary
+This Struct then gets passed into a *shop* which AMReX uses to cut the cells to match the given boundary.
 
-TODO Lukas/ Leif:
+The poisson problem for the pressure for example can then be solved with the `Embedded Boundaries` aware poisson solver `MLEBABecLap`.\
+As input the solver takes the *shop* that is created with our implicit function. Setting homogeneous dirichlet boundary conditions, needed for the pressure solver, is then as simple as calling `solver.setEBDirichlet(mf_boundary)` where `mf_boundary` is a `MultiCutFab` ( @sec-amrex-multifabgrid ) containing the values at the boundary.
 
-linear solver, implicit functions, poisson solver with BCs (and implicit function as input?)
-
-TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
-
-![](images/forces_surface.png)
+Quelle: <https://amrex-codes.github.io/amrex/docs_html/EB.html>
 
 #### Boundary conditions {#sec-boundary-conditions}
 
