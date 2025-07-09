@@ -581,7 +581,7 @@ this results in the following scheme:
     \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
     $$ $$\vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1} $$
 
-11. Repeat steps 2. - 9.
+11. Repeat steps 2. - 10.
 
 TODO Finite differenz Gleichungen der Schritte einfügen ?
 
