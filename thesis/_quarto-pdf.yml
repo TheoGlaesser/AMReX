@@ -26,7 +26,7 @@ format:
       - file: "tex/emptypage.tex"
       # - file: "tex/preface.tex"
       - file: "tex/abstract.tex"
-      - file: "tex/acknowledgements.tex"
+      # - file: "tex/acknowledgements.tex"
     toc: true
     toc-depth: 3
     lot: true

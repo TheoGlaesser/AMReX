@@ -325,9 +325,13 @@ Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 $\rho_0$ :is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
 
+<<<<<<< HEAD
 $c_0$ :is the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number which determine the strength of our pressure. This number is mostly determined from test depending on which values of $c_0$ create realistic and stable results.
 
 In this equation the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as:
+=======
+$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure. for water:
+>>>>>>> 77709bb (Added title page)
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
@@ -868,7 +872,7 @@ Quelle: <https://amrex-codes.github.io/amrex/docs_html/Particle.html#the-particl
 
 ### Parallelization {#sec-Parallelization}
 
-AMReX in its core is build to be run on MPI systems with GPU acceleration, so every feature is build around that. While the actual MPI code is abstracted away, utilizing the it comes not without thought.
+AMReX in its core is build to be run on MPI systems with GPU acceleration, so every feature is build around that. While the actual MPI code is abstracted away, utilizing it comes not without thought.
 
 The aforementioned implementation of MPM also allows for good scalability as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations form the grid onto the particles and from the particles onto the gird even though race consitions have to be kept in mind. Also the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the poisson solver has to be solved globally but for this solver AMReX has several well parallelized implementations.
 
