@@ -177,16 +177,20 @@ $f_g=mg$
 
 -   $m$: mass (kg)
 
-Due to the incompressibility of the fluid the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term: $$
+Due to the incompressibility of the fluid the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
+
+$$
 \nabla \cdot {\overline{\overline{\sigma}}_{dev}} = \mu\nabla^2\vec{v}
-$$ {#eq-deviatoric-stress} This leads to our implemented system of equations.
+$$ {#eq-deviatoric-stress}
+
+This leads to our implemented system of equations.
 
 ### Simplified incompressible Navier Stokes Equations
 
 $$
 \nabla \cdot \vec{v} = 0
-$$ {#eq-simplified-divergence-free-velocity}\
-\
+$$ {#eq-simplified-divergence-free-velocity}
+
 $$
 \rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{v} + \rho \vec{g}
 $$ {#eq-simplified-incompressivle-navier-stokes}
@@ -309,7 +313,9 @@ Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 $\rho_0$ is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
 
-$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure. for water: $$
+$c_0$ is the light speed in the medium we are simulating. For numerical simulations, we can choose arbitrary number which determine the strength of our pressure. for water:
+
+$$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
 $$ {#eq-sph-water-constant}
 
@@ -356,9 +362,6 @@ see WCMPM for full implementation
 switch because: even WCMPM not working well, surface traction difficult and how to calculate pressure there, hard to combine with the velocity/ positional update we implemented -\> could use WCMPM Ansatz but complicated and worse results than iMPM so we switched to iMPM based approach
 
 ### fractional step method (for calculating the pressure) {#seq-fractional-step}
-
-\
-TODO Tara: Bild von Oberflächen kräften und wo sie wie wirken ![](images/forces_surface.png)
 
 Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): <https://www.sciencedirect.com/science/article/pii/S0010465515002660>
 
@@ -436,7 +439,9 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 7.  Update the signed distance function $\phi$ and identify the fluid and air cells as well as the free surface (@sec-Level-Set)
 
-    To keep $\phi$ a signed distance function the following update is applied: $$
+    To keep $\phi$ a signed distance function the following update is applied:
+    
+    $$
     \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
     $$
 
@@ -663,11 +668,11 @@ $$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
-![](images/checkerboard_pressure.png)
+![](images/checkerboard_pressure.png) *Oscillating pressure*
 
 When shifting the pressure values by half a cell, the central differences work fine.
 
-![](images/checkerboard_pressure_gradient.png)
+![](images/checkerboard_pressure_gradient.png) *Pressure Gradient is zero, even tho the pressure oscillates*
 
 ### Level Set Method {#sec-Level-Set}
 
@@ -728,6 +733,8 @@ One issue is that a fitting amount of particles and a correct radius for the par
 TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am Anfang?
 
 ### Surface tension {#sec-Surface_tension}
+
+![](images/forces_surface.png) *f1 is the force in normal direction, f2 is the force in tangential direction*
 
 The surface tension is modeled and approximated using the signed distance function. The utilized model correlates the surface tension to the curvature of the surface.
 
@@ -1000,7 +1007,9 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 #### Possibilities for a Level Set implementation in AMReX
 
-Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions: $$
+Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions:
+
+$$
 f=\sum_i{W_i}
 $$
 
