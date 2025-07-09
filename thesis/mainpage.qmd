@@ -1020,13 +1020,9 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 #### Possibilities for a Level Set implementation in AMReX
 
-<<<<<<< HEAD
-Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions: 
-=======
 AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this a new class has to be created, that overloads the `()` operator to act as a signed distance function $\phi$, that takes a position p and returns the distance to the nearest surface of the boundary.\
 $\phi$ is positive if the point lies inside the boundaries, negative if it is outside and zero if it is on the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
->>>>>>> cd7651d (added level set stuff)
 
 ```         
 class MyLevelSet {
