@@ -694,6 +694,8 @@ When shifting the pressure values by half a cell, the central differences work f
 
 TODO Lukas
 
+![](images/level_set_boundary.png)
+
 TODO Tara: Bild einfuegen so wie hier: Fig.3 a und b zu Level Sets aus : <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
 The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distance function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
@@ -715,6 +717,8 @@ For that a function is implemented for every particle that calculates the signed
 This is achieved by using the following function which approximates a signed distance function for each particle: $\phi_{p,i} = \|\ \vec{x}_i - \vec{x}_p \|_2 -r$
 
 where $\vec{x}_p$\$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
+
+![](images/level_set_circle.png)
 
 TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distanz zum Rand des Radius als Wert für phi gezeigt
 
