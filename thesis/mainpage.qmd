@@ -283,9 +283,7 @@ In order to find the particles that might contribute to the density of one parti
 
 Fig ....??? visualizes the nearest neighbor functionality. The current particle is highlighted black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius belongs to the nearest neighbor vicinity of the the black particle (marked in blue) while the other particles are not part of the nearest neighbor region of the black particle (marked in red).
 
-(Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
-
-To calculate the Pressure, we use Tait's equation of State:
+To calculate the Pressure, Tait's equation of State is used:
 
 $$
 {\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}
@@ -339,6 +337,8 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 ![](images/mirrored_particles_circle.png)
 
+Fig ...? depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated and depending on the region and the number of walls within the kernel size the values in this region will be multiplied by factor 2 or factor 4. In this example only the values of the particles in the upper right hand region will be multiplied by 4 and the particle in the other mirrored regions will be multiplied by factor 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).
+
 #### Limitations of this approach and reasons for choosing an alternative approach
 
 In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) **(Quelle iMPM)**. The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
@@ -351,7 +351,7 @@ Also the pressure would be calculated entirely on the particles and only the dif
 
 In iMPM the pressure is calculated with a poisson equation (\@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also we do not rely on the nearest neighbor function anymore which increases the possibilities to parallelize the code as we have less dependencies on other results and values (\@sec-Parallelization). Moreover iMPM implementations consider incompressibilities and therefore allow for a higher maximum step sizes if no other constraint hinders this (\@seq-cfl-condition).
 
-Consequently we changed the approach for our pressure calculation to an approach more similar to iMPM.
+Consequently we changed the approach for our pressure calculation to an approach similar to iMPM.
 
 ### fractional step method (for calculating the pressure) {#seq-fractional-step}
 
@@ -604,15 +604,15 @@ $$
 \left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
 $$ {#eq-first-derivative-stability}
 
-creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
 ![](images/checkerboard_pressure.png)
 
-Also upwind and downwind differences would be nonphysical in example for diffusional terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
+Also upwind and downwind differences would be nonphysical in example for diffusion terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches {#seq-dollocated-grid-approaches}
 
-![Collocated Grid](images/collocated_grid.png)
+![Collocated Grid](images/collocated_grid.png){width="450"}
 
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
@@ -640,11 +640,11 @@ For that reason another approach was tested and utilized.
 
 The staggered grid approach uses several different grids to store different variables. In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes (the velocities in all 3 dimensions) while the other set of data is stored on the cell-centers (the pressure). This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framework.
 
-![Semi Staggered Grid](images/staggered_grid.png)
+![Semi Staggered Grid](images/staggered_grid.png){width="450"}
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one sided stencils effectively.
 
-If we assume Central differences on a collocated grid with the equations
+If we assume Central differences on a collocated grid with the equations:
 
 $$
 \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
@@ -658,13 +658,15 @@ the data at the point where the gradient is calculated ($f_i$) is not taken into
 
 ![](images/gradient_pressure.png) *Oscillating pressure*
 
-When shifting the pressure values by half a cell, the central differences work fine.
+The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the same discrete points. The Figure ....??? clearly shows that despite the large pressure oscillations the pressure gradients would be calculated as very small if the gradients are calculated on a collocated grid.
+
+When shifting the pressure values by half a cell, the central differences work fine and the pressure gradient is approximated well.
 
 ![](images/gradient_presssure_shift.png) *Pressure Gradient is zero, even tho the pressure oscillates*
 
-### Level Set Method {#sec-Level-Set}
+The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the shifted discrete points. In figure ....? the approximation of the pressure gradient can seen. In the given example they would be approximated accurately.
 
-![](images/level_set_boundary.png)
+### Level Set Method {#sec-Level-Set}
 
 The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distance function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
 
@@ -674,7 +676,7 @@ The general idea of the Level Set method is to track the position of the liquid-
 
 -   $\phi_i > 0$: the point is in the gas phase
 
-For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single particle with a certain radius $r$\$ (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
+For that a function is implemented for every particle that calculates the signed distance of the grid point only in respect to this single particle with a certain radius $r$ (coming from the Volume of each particle). This function is supposed to tell if the grid point is within the particles radius, on the radius or outside of the radius. Therefore we similarly have:
 
 -   $\phi_{p,i} = 0$: the point is on the radius of the particle
 
@@ -684,15 +686,19 @@ For that a function is implemented for every particle that calculates the signed
 
 This is achieved by using the following function which approximates a signed distance function for each particle: $\phi_{p,i} = \|\ \vec{x}_i - \vec{x}_p \|_2 -r$
 
-where $\vec{x}_p$\$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
+where $\vec{x}_p$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
 
 ![](images/level_set_circle.png)
 
-TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distanz zum Rand des Radius als Wert für phi gezeigt
+Fig .....? shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1) and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also it can be seen how values inside of the enclosed region have negative values, while points outside have positive values.
 
 To determine the general function $\phi$ from these functions $\phi_p$ we take the minima over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle: ???)** as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
+![](images/level_set_boundary.png)
+
+Fig ...? a) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also a smoothing of the surface is applied the way it is described in **(Quelle iMPM)** to create the surface of fig.....?? b). In Fig....? b) The region with positive values of $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in Fig ...?? b). Analogously the 0 value isocontours of the signed distance functions of the particles can be seen as the the black line and the dotted black lines.
+
+A drawback from this method is that at the initialization the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is negligible **(Quelle: ???)** as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
 
 $$
 \frac{\partial \phi}{\partial \tau} + \operatorname{sgn}(\phi_0)\left( |\nabla \phi| - 1 \right) = 0
@@ -736,7 +742,7 @@ To accurately represent the second derivative of $\phi$ which is needed for $\si
 
 Afterwards the surface tension is added to the pressure as a boundary condition at the free surface (\@sec-pressure-boundary-condition).
 
-![](images/forces_surface.png) *f1 is the force in normal direction, f2 is the force in tangential direction*
+![](images/forces_surface.png) *f1 is the force in normal direction of the surface and f2 is the force in tangential directio*n of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of f1. We do not apply boundary conditions in tangential direction as we assume the shear forces of the water and the effects of the surface tension in tangential direction are negligible.
 
 ### Stability {#seq-stability}
 
@@ -751,6 +757,10 @@ Quelle Generalized interpolation Method (GIMP): <https://www.sci.utah.edu/~guilk
 CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was also used to try and avoid instabilities **(Quelle: GIMP)**. As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
 ![](images/CFL_condition.png)
+
+Fig....?? depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable dependen on $\Delta t$.
+
+This results in the CFL Condition as follows:
 
 $$
 \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
@@ -1063,11 +1073,11 @@ There are two different types of boundary conditions in this Free surface flow.
 
 The first pressure boundary conditions are at the interface between the fluid and the walls. As the walls, no interpolation needed as we assume a constant pressure p in that direction and therefore it does not make difference in which distance the wall and therefore the pressure boundary condition is applied exactly. We assume that the walls are orthogonal in one direction and parallel in the other dimensions in respect to our mesh. Therefore: $\frac{\partial p^{wall}}{\partial x} = 0$ holds in 1D and using finite differences this results to: $\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$ from which we can follow, that $p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
 
-TODO Tara: Bild wall-fluid BC
+This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the poisson solver).
 
 ![](images/pressure_BC_wall.png)
 
-This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the poisson solver).
+Fig ....? shows how the homogeneous neumann pressure boundary condition is imposed at the wall. Also it can be seen that the homogeneous neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value the boundary condition can be applied at the nearest grid cell behind the wall as well.
 
 The second pressure boundary condition is imposed at the free surface. In order to determine the positions or distance of our grid node in respect to the free surface interface the signed distance function $\phi$ is used (\@sec-Level-Set). The condition imposed at these points is a dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
@@ -1097,11 +1107,9 @@ with
 
 -   $\Delta x_2 = x_{i+1}^{ghost} - x^{surface}$
 
-TODO Tara: Bild extrapolation pressure BCs ghost/fluid-air
-
 ![](images/pressure_BC.png)
 
-TODO Lukas: traction pressure stress tensor in equations and BCs
+Fig.... ? visualizes the different regions at the liquid-gas interface. Especially the determination of the position of the free surface $x^{surface}$ depending on $\phi =0$ can be seen. The position of $x^{surface}$ in respect to $x_i^{fluid}$ and $x_{i+1}^{ghost}$ determines the values of $\beta$ for the linear extrapolation.
 
 ## Validation {#seq-validation}
 
@@ -1251,3 +1259,5 @@ Good SPH explanation(crispe Bilder): <https://ieeexplore.ieee.org/abstract/docum
 TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
 
 TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
+
+(Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
