@@ -267,7 +267,7 @@ $$
 \rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)
 $$ {#eq-denstity-sph}
 
-TODO: nearest neighbor particle visualisation
+![](images/kernel.png)
 
 (Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
 
@@ -347,7 +347,7 @@ TODO fractional step SPH einfügen: <https://www.sciencedirect.com/science/artic
 
 To accomplish a Von Neumann boundary condition, we use pseudo Mirrored Particles at the boundaries. When the Kernal of a Particle overlaps with a wall, we check if all the other particles in its range would be in the Kernal range too, if they where mirrored at the wall. If so, the mass of this particle is accumulated twice ( or x4 / x8 depending on how many walls we overlap with).
 
-TODO insert picture of mirrored particles
+![](images/mirrored_particles.png)
 
 in our simulation the SPH approach using the eqation of state to calculate the pressure led to significant numerical instabilities and therefore highly unphysical behavior. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in iMPM. Also iMPM method style more numerically stable if it works as the pressure is calculated with a poisson equation instead of an equation of state approximation/assumption. Also we do not rely on the nearest neighbor function anymore which makes the code better to parallelize.
 
@@ -358,7 +358,7 @@ switch because: even WCMPM not working well, surface traction difficult and how 
 ### fractional step method (for calculating the pressure) {#seq-fractional-step}
 
 \
-TODO Tara: Bild von Oberflächen kräften und wo sie wie wirken
+TODO Tara: Bild von Oberflächen kräften und wo sie wie wirken ![](images/forces_surface.png)
 
 Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): <https://www.sciencedirect.com/science/article/pii/S0010465515002660>
 
@@ -582,7 +582,9 @@ Second derivative central stencil of consistency order 2 for an arbitrary functi
 
 $$
 \left.\frac{d^2f}{dx^2}\right|_{x_i} \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
-$$ {#eq-stencil-second-derivative} $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
+$$ {#eq-stencil-second-derivative}
+
+$\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
 Also the indices would need to be adapted to the collocated or staggered grid with potential half-step indices $i+\tfrac{1}{2}$ .
 
@@ -603,15 +605,17 @@ One major problem, that arises during this method is that instabilities and pres
 
 $$
 \left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
-$$ {#eq-first-derivative-stability} creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+$$ {#eq-first-derivative-stability}
 
-TODO Tara: checkerboard pressure picture
+creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+
+![](images/checkerboard_pressure.png)
 
 Also upwind and downwind differences would be nonphysical in example for diffusional terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches {#seq-dollocated-grid-approaches}
 
-TODO Tara: collocated grid bild
+![Collocated Grid](images/collocated_grid.png)
 
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
@@ -639,7 +643,7 @@ For that reason another approach was tested and utilized.
 
 The staggered grid approach uses several different grids to store different variables.\
 
-TODO Tara: Bild staggered grid
+![Staggered Grid](images/staggered_grid.png)
 
 TODO Leif: add node/cell centered velocities/pressure
 
@@ -820,7 +824,7 @@ Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#fabarray-mult
 
 #### Particle Container {#seq-particle-container}
 
-TODO: Cooles bild von partikeln
+![](images/grid_partikel_pfeil.png)
 
 The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity and mass. AMReX provides the `ParticleContainer` class, which has to be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes is divided into 4 categories: integer or floating point data and for each of those if the data is stored AoS or SoA style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
 
@@ -860,17 +864,21 @@ Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#mfiter-withou
 
 Because the domain is subdivided over many Boxes over MPI processes, there are problems when interpolating values from the particles to the grid ( more @sec-particle-to-grid ). When iterating over Particles we only pull the particle and grid data that belong to one box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
 
-![](images/paste-23.png){height="200"}
+::: {.grid}
+![](images/boxa_boxb.png)
 
-![](images/MitScanLines.png){height="200"}
+![](images/MitScanLines.png)
+:::
 
 This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
 
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
-![](images/paste-25.png){height="200"}
+::: {.grid}
+![](images/boxa_boxb_overlap.png)
 
-![](images/paste-26.png){height="200"}
+![](images/OhneScanLines.png)
+:::
 
 Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#ghost-cells>
 
@@ -968,7 +976,7 @@ Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added t
 
 This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
 
-TODO?: picture of particle not in side the kernel of a node
+![](images/kernel.png)
 
 ### Grid to Particle {#sec-grid-to-particle}
 
@@ -990,9 +998,15 @@ When creating the MultiFab objects, this DistributionMapping is passed to both M
 
 The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
 
-![](images/paste-20.png){width="214"}TODO: Prettier picture
+![](images/prettier_picture.png)
 
 #### Possibilities for a Level Set implementation in AMReX
+
+Level set is a technique to use boundary conditions on a moving boundary, like the surface in a free surface flow. In this technique, every particle gets a kernel function $W_i$. The level set function is then the superposition of all those kernel functions: $$
+f=\sum_i{W_i}
+$$
+
+The boundary is then where $f = 0$. TODO picture particles with kernels overlapping to form a boundary
 
 TODO Lukas/ Leif:
 
@@ -1000,7 +1014,7 @@ linear solver, implicit functions, poisson solver with BCs (and implicit functio
 
 TODO possibility of Level set in AMReX framwork due to implicit functions and linear solvers and fitting poisson solver for the BCs
 
-TODO: Pictures of boundary conditions where particles do stuff and forces apply in the right direction
+![](images/forces_surface.png)
 
 #### Boundary conditions {#sec-boundary-conditions}
 
