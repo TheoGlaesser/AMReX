@@ -1197,6 +1197,8 @@ Prio gerade:
 
 -SPH einbinden (Lukas dran)
 
+-Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
+
 -Bilder machen (Theo dran)
 
 -Quellen bei Quelle ??? einfuegen/finden zu den Aussagen davor (Wer?)
