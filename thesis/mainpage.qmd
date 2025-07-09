@@ -6,10 +6,12 @@
 
 ## Problem description/abstract: Free Surface Flow {#seq-problem-free-surface}
 
-TODO: Am ende einen guten schreiben\
+TODO: Am ende einen guten schreiben
+
+\
 TODO Tara: Bild von free surface als teaser einfügen ( eye candy )
 
-TODO Tara/Leif: echtes simuliertes gerendertes bild einer free surface?
+TODO Leif: echtes simuliertes gerendertes bild einer free surface?
 
 \
 In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
@@ -257,25 +259,19 @@ TODO: Bild general MPM steps (several frames 1.particle velocities 2.velocities 
 
 TODO welche Quellen behalten? wie WCMPM verlinken/ ähnlich? why changed
 
-Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+Quelle SPH implementation 1): <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
 
-SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
-
-Good SPH explanation: <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
+Quelle SPH implementation 2):<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 We first started with an approach to calculate the pressure with an SPH method only on the particles similarly to some ideas of the WCMPM implementation. For that we used a typical SPH pressure calculation method based on an equation of state.
 
-To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle.
+To calculate the Pressure of the Fluid, first the density has to be calculated. For that a "Cubic Spline" Kernel Function is used to accumulate the Mass in the neighborhood of every Particle **(Quelle SPH implementation 1) and 2) )**.
 
 $$
-\rho_p = \sum\limits_{i}\left(m_i\cdot W\left(\frac{r_p-r_i}{h}, h\right)\right)
+\rho_p = \sum\limits_{i}\left(m_i W\left(\frac{r_p-r_i}{h}, h\right)\right)
 $$ {#eq-denstity-sph}
 
-(Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
-
-(Source: <https://arxiv.org/pdf/1304.3692>)
-
-This density calculation is based on the mass (and the amount or the number) of the neighboring particles. The function adds the contributions of each particle weighted with an Kernel function $W$ which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence closer and more distant particles have on the density. A large value of h in example would also include particles that are further away into the density calculation .A typical Kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel:
+This density calculation is based on the mass (and the amount or the number) of the neighboring particles. The function adds the contributions of each particle weighted with an Kernel function $W$ which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence closer and more distant particles have on the density. A large value of h in example would also include particles that are further away into the density calculation .A typical Kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel **(Quelle SPH implementation 1) and 2) )**:
 
 $$
 W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<r_n<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<r_n<2 \\ 0 & 2<r_n\end{cases}
@@ -284,10 +280,6 @@ $$ {#eq-sph-kernel}
 (TODO: 2D Bild kernel funktion für diesen Kernel)
 
 In order to find the particles that might contribute to the density of one particle, the build-in AMReX function nearest neighbor is used.
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 ![](images/kernel.png)
 
@@ -301,33 +293,27 @@ $$
 {\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}
 $$ {#eq-sph-tait-equation}
 
-TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+In numerical implementations the function is used in an adapted form, as we say $p_0$ (from Tait's equation @eq-sph-tait-equation) is not relevant. This circumstance is given as for the velocity calculations only the derivative (gradient) of the Pressure is needed. Therefore a constant will not change our result and we can chose \$p_0 = 0 \$.
 
-TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
+Also the variable $B$ is called $p_0$ in numerical methods as we assume the pressure changes in respect to a reference pressure and a ratio of the current density and the reference density.
 
-In numerical implementations the function is used in an adapted form, as we say $p_0$ (from Tait's equation @eq-sph-tait-equation ) is not relevant. This cirmcumstance is given as for the velocity calculations only the derivative (gradient) of the Pressure is needed. Therefore a constant will not change our result and we can chose \$p_0 = 0 \$.
-
-Also the variable $B$ is called $p_0$ in numerical methods as we assume the pressure changes in respect to a reference pressure and a ...... of the current density and the reference density.
-
-This means that the $p_0$ from Tait's original equation (\@eq-sph-tait-equation) is not the same as the $p_0$ from the adapted equation in numerical implementations (\@eq-pressure_numerics-tait).
+This means that the $p_0$ from Tait's original equation ( \@eq-sph-tait-equation ) is not the same as the $p_0$ from the adapted equation in numerical implementations ( \@eq-pressure-numerics-tait ) **(Quelle SPH implementation 1) and 2) )**.
 
 $$
 p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)
 $$ {#eq-pressure_numerics-tait}
 
-The reference pressure $p_0$ for this equation is typically a constant value calculated with the following equation:
+The reference pressure $p_0$ for this equation is typically a constant value calculated with the following equation **(Quelle SPH implementation nur 2))**:
 
 $$
 p_0 = \frac{\rho_0 c_0^2}{\gamma}
 $$ {#eq-sph-p0}
 
-Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
-
 $\rho_0$ :is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
 
 $c_0$ :is the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number which determine the strength of our pressure. This number is mostly determined from test depending on which values of $c_0$ create realistic and stable results.
 
-In this equation the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as:
+In this equation the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as **(Quelle SPH implementation 1) and 2))**:
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
@@ -335,15 +321,11 @@ $$ {#eq-sph-water-constant}
 
 Additionally we clamped p between $-p_{max} < p < p_{max}$. We clamp with $p_{max}$ to avoid drastic and nonphysical pressure changes and pressure gradients to ensure realistic results. These drastic pressure gradients would particularly occur in this calculations in regions with differing densities or amounts of particles. Therefore a clamping was necessary to assure the stability of the simulation and to create more realistic pressure approximations.
 
-Afterwards the acceleration term created by the pressure is calculated on the particles directly:
+Afterwards the acceleration term created by the pressure is calculated on the particles directly **(Quelle SPH implementation 1) and 2))**:
 
 $$
-{\displaystyle {a_{p}^{pressure} = \frac {\mathrm {d} {{v}}_{p}^{pressure}}{\mathrm {d} t}}=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{rn} W_{pj},}
+{\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{v}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{rn} W_{pj},}
 $$ {#eq-sph-acceleration-pressure}
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999197957764>
-
-Quelle: <https://www.sciencedirect.com/science/article/pii/S0021999199962460>
 
 $\nabla W_{pj}$ is the derivative of the kernel function of particle p, at position of particle j $\nabla_{rn} W(r_n, h)$
 
@@ -351,25 +333,21 @@ $r_n$ is the distance between particle p and j.
 
 This acceleration term is later added to the acceleration created by the diffusion and other (external) forces which are calculated on the grid and interpolated onto the particles.
 
-Quelle:<https://www.sciencedirect.com/science/article/pii/S0021999199962460>
-
-TODO fractional step SPH einfügen: <https://www.sciencedirect.com/science/article/abs/pii/S0021999199962460?fr=RR-2&ref=pdf_download&rr=9554d9901e3b3a97>
-
 #### Boundary Conditions for our SPH approach {#seq-sph-boundary}
 
 To accomplish a Von Neumann boundary condition of the pressure, we used pseudo Mirrored Particles at the boundaries. When the Kernel of a particle overlaps with a wall we mirror certain particles to avoid large nonphysical pressure gradients towards the wall. The goal was to create a homogeneous von Neumann boundary condition at the wall or very close to the wall. But as the Kernel size and the size of the nearest neighbor radius might be relatively large we created an implementation that allowed for pressure gradients in a small distance to the wall. The idea was to only mirror particles in a way that the part of the Kernel that is within in the wall would be filled with particles in a similar density and pattern as the surrounding area.
 
 If a particle is mirrored, the mass of this particle is accumulated twice. Moreover the kernel of the particle could overlap with tha wall in two or three dimensions at the same time. In these cases the particles weight would be accumulated 4 times (overlapping with two walls) or it would be accumulated 8 times (overlapping with 3 walls in a corner). The same factors are also added for these mirrored particles in the calculation of the derivative of the kernel function in respect to $r_n$.
 
-![](images/mirrored_particles.png)
+![](images/mirrored_particles_circle.png)
 
 #### Limitations of this approach and reasons for choosing an alternative approach
 
-In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. Therefore we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) **(Quelle iMPM)**. The iMPM implementations showed more numerically stable results in papers and ......
+In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach which was often used for Couette flows and Poiseuille flows ...... .Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) **(Quelle iMPM)**. The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
 
 But a similar full implementation of an MPM method which makes use of an equation of state can be seen in the WCMPM paper **(Quelle WCMPM)**. This approach ...... differently
 
-But in WCMPM it can also be seen how difficult it is to implement correct bondary conditions with this approach. Also the paper shows how difficult it is to obtain physically accurate results from this implementation approach. And the results of WCMPM are still, despite many efforts and additional attempts at stabilizing the method, only partly accurate as an nonphysical compressibility of the fluid occurred as well as pressure oscillations.
+In the WCMPM paper it can also be seen how difficult it is to implement correct boundary conditions with this approach. Also the paper shows how difficult it is to obtain physically accurate results from this implementation approach. And the results of WCMPM are still, despite many efforts and additional attempts at stabilizing the method, only partly accurate as an nonphysical compressibility of the fluid occurred as well as pressure oscillations.
 
 Also the pressure would be calculated entirely on the particles and only the diffusion would be calculated on the grid. This implementation would therefore only benefit very scarcely of the aforementioned advantages of MPM in comparison to Lagragian methods.
 
@@ -662,13 +640,9 @@ For that reason another approach was tested and utilized.
 
 #### staggered grid approaches {#sec-staggered-grid}
 
-The staggered grid approach uses several different grids to store different variables.\
+The staggered grid approach uses several different grids to store different variables. In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes (the velocities in all 3 dimensions) while the other set of data is stored on the cell-centers (the pressure). This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framework.
 
-![Staggered Grid](images/staggered_grid.png)
-
-TODO Leif: add node/cell centered velocities/pressure
-
-In our application two grid were created to store the pressure and the velocities. For that one set of data is stored on the nodes **(the velocities in all 3 dimensions/ the pressure)** while the other set of data is stored on the cell-centers **(the velocities in all 3 dimensions/ the pressure)** . This way we can decouple the velocities and the pressure and their derivatives. Our application uses a semi staggered grid as it is more intuitive and better to implement in the AMReX framework.
+![Semi Staggered Grid](images/staggered_grid.png)
 
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one sided stencils effectively.
 
@@ -684,19 +658,15 @@ $$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
-![](images/checkerboard_pressure.png) *Oscillating pressure*
+![](images/gradient_pressure.png) *Oscillating pressure*
 
 When shifting the pressure values by half a cell, the central differences work fine.
 
-![](images/checkerboard_pressure_gradient.png) *Pressure Gradient is zero, even tho the pressure oscillates*
+![](images/gradient_presssure_shift.png) *Pressure Gradient is zero, even tho the pressure oscillates*
 
 ### Level Set Method {#sec-Level-Set}
 
-TODO Lukas
-
 ![](images/level_set_boundary.png)
-
-TODO Tara: Bild einfuegen so wie hier: Fig.3 a und b zu Level Sets aus : <https://www.sciencedirect.com/science/article/pii/S0021999116305721>
 
 The general idea of the Level Set method is to track the position of the liquid-air interface in order to be able to apply boundary conditions correctly and to accurately represent the free surface. For that in most cases a signed distance function $\phi$ is used whose evaluation is able to tell the distance to the surface or interface for every grid point and if this position is situated within the liquid or the sourrounding gas.
 
@@ -754,8 +724,6 @@ TODO Lukas: Quelle wieso loest advektion von phi dass alle werte maximal -r am A
 
 ### Surface tension {#sec-Surface_tension}
 
-![](images/forces_surface.png) *f1 is the force in normal direction, f2 is the force in tangential direction*
-
 The surface tension is modeled and approximated using the signed distance function. The utilized model correlates the surface tension to the curvature of the surface.
 
 -   surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa_i$
@@ -770,7 +738,7 @@ To accurately represent the second derivative of $\phi$ which is needed for $\si
 
 Afterwards the surface tension is added to the pressure as a boundary condition at the free surface (\@sec-pressure-boundary-condition).
 
-TODO Lukas: wo wird dieser druck eingefuegt?? poisson? RB? und wo wird phi benutzt? und ist das traction oder druck?
+![](images/forces_surface.png) *f1 is the force in normal direction, f2 is the force in tangential direction*
 
 ### Stability {#seq-stability}
 
@@ -784,7 +752,7 @@ Quelle Generalized interpolation Method (GIMP): <https://www.sci.utah.edu/~guilk
 
 CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was also used to try and avoid instabilities **(Quelle: GIMP)**. As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
-TODO Tara: Bild geschwindigkeit\*dt kleiner als Grid size
+![](images/CFL_condition.png)
 
 $$
 \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
@@ -823,7 +791,7 @@ Quellen: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#boxarray>\
 
 #### Multifab {#seq-armex-multifab}
 
-TODO: Unser bild/screenshot von einem Grid querschnitt in paraview
+TODO: Unser bild/screenshot von einem Grid querschnitt in paraview ?
 
 The MultiFab is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass velocity and gradients. As it is associated with the grid boxes it supports parallel communication via MPI and enables GPU offloading. In practice that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU.
 
@@ -849,9 +817,11 @@ Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#fabarray-mult
 
 ##### MultiCutFab {#sec-amrex-multifabgrid}
 
-A `MulitCutFab` that holds data for arbitrary shapes placed in the grid. This is usefull for setting boundary conditions for moving boundaries, like a free surface, that not necessarily cut perfectly along the nodes of the grid.
+A `MulitCutFab` that holds data for arbitrary shapes placed in the grid. This is useful for setting boundary conditions for moving boundaries, like a free surface, that not necessarily cut perfectly along the nodes of the grid.
 
 #### Particle Container {#seq-particle-container}
+
+TODO richtiges Bild? oder ist das richtig?
 
 ![](images/grid_partikel_pfeil.png)
 
@@ -904,6 +874,8 @@ Because the domain is subdivided over many Boxes over MPI processes, there are p
 This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
 
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
+
+TODO wieso das Bild doppelt? und diese Version ist nicht so gut wie die Version 2 drüber
 
 ::: grid
 ![](images/boxa_boxb_overlap.png)
@@ -1007,6 +979,8 @@ Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added t
 
 This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
 
+TODO richtiges Bild? oder ist das richtig?
+
 ![](images/kernel.png)
 
 ### Grid to Particle {#sec-grid-to-particle}
@@ -1028,6 +1002,8 @@ To create a Staggered grid in Amrex, there have to be two different BoxArray obj
 When creating the MultiFab objects, this DistributionMapping is passed to both MultiFab objects, to ensure spatially near data is on the same MPI rank. Else node $N_{ij}$ and $N_{i+\frac{1}{2},j+\frac{1}{2}}$ could lie on different MPI Nodes (This will of course be true anyways for Nodes at the Edge of a Box. @sec-ghostcells)
 
 The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
+
+TODO richtiges Bild? oder ist das richtig?
 
 ![](images/prettier_picture.png)
 
@@ -1081,6 +1057,8 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
+![](images/wall_bounce.png)
+
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
 There are two different types of boundary conditions in this Free surface flow.
@@ -1088,6 +1066,8 @@ There are two different types of boundary conditions in this Free surface flow.
 The first pressure boundary conditions are at the interface between the fluid and the walls. As the walls, no interpolation needed as we assume a constant pressure p in that direction and therefore it does not make difference in which distance the wall and therefore the pressure boundary condition is applied exactly. We assume that the walls are orthogonal in one direction and parallel in the other dimensions in respect to our mesh. Therefore: $\frac{\partial p^{wall}}{\partial x} = 0$ holds in 1D and using finite differences this results to: $\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$ from which we can follow, that $p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
 
 TODO Tara: Bild wall-fluid BC
+
+![](images/pressure_BC_wall.png)
 
 This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the poisson solver).
 
@@ -1121,6 +1101,8 @@ with
 
 TODO Tara: Bild extrapolation pressure BCs ghost/fluid-air
 
+![](images/pressure_BC.png)
+
 TODO Lukas: traction pressure stress tensor in equations and BCs
 
 ## Validation {#seq-validation}
@@ -1136,7 +1118,7 @@ In order to validate our numerical solver a dam break example is studied in this
 | $H0$   | 0.2 $𝑚$      |
 | $𝐿0$   | 0.1 $𝑚$      |
 
-![Fig.FIG. Dambreak problem setup:](images/paste-32.png){fig-cap="Sketch of dam-break problem in a tank" width="517"}
+![Fig.FIG. Dambreak problem setup:](images/dambreak.png){fig-cap="Sketch of dam-break problem in a tank" width="517"}
 
 The recently described experimental configuration can be translated into an MPM model with the following values boundary conditions and values.
 
@@ -1230,15 +1212,15 @@ TODO everything:
 
 Prio gerade:
 
--LevelSet in AMReX (Leif dran)
-
 -SPH einbinden (Lukas dran)
 
 -Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
 
--Bilder machen (Tara dran)
+-Bilder erklären und richtig und alle einfuegen (Lukas, Leif, Theo)
 
--Bilder erklären (Lukas, Leif, Theo)
+-Bild von Exagoop Simulation für den anfang von Exagoop (Leif)
+
+-neues Diffusions Use Case Bil einfuegen mit hoeheren Startgeschwindigkeiten und länggerer Laufzeut fuer staerkeren unterschied (Theo)
 
 -Quellen bei Quelle ??? einfuegen/finden zu den Aussagen davor (Theo, Leif)
 
@@ -1255,3 +1237,19 @@ eventuell (ganz am Ende):
 -MPI visualisation (Grid und particle Rank)
 
 -MPI benchmark (Grid und particle Rank)
+
+nichtgenutzte Quellen:
+
+Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+
+SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
+
+Good SPH explanation(crispe Bilder): <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
+
+(Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
+
+(Source: <https://arxiv.org/pdf/1304.3692>)
+
+TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+
+TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
