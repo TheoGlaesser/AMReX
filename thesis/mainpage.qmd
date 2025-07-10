@@ -303,7 +303,6 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 ![depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated and depending on the region and the number of walls within the kernel size the values in this region will be multiplied by factor 2 or factor 4. In this example only the values of the particles in the upper right hand region will be multiplied by 4 and the particle in the other mirrored regions will be multiplied by factor 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).](images/mirrored_particles_circle.png)
 
-
 #### Limitations of this approach and reasons for choosing an alternative approach {#sec-sph-limitations}
 
 In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) (@zhang_impm_2017). The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
@@ -598,7 +597,6 @@ This creates numerical difficulties as we can have a checkerboard like pattern t
 
 ![Oscillating pressure (black) and Gradient that is despite oscillations zero (blue)](images/checkerboard_pressure_gradi.png)
 
-
 Also upwind and downwind differences would be nonphysical in example for diffusion terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches {#seq-dollocated-grid-approaches}
@@ -683,7 +681,7 @@ To determine the general function $\phi$ from these functions $\phi_p$ we take t
 
 ![Level Set Bondary](images/level_set_boundary.png){#fig-level-set-boundary}
 
-*a) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also a smoothing of the surface is applied the way it is described in (@zhang_impm_2017) to create the surface of b). b) The region with positive values of $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in @fig-level-set-boundary b). Analogously the 0 value isocontours of the signed distance functions of the particles can be seen as the the black line and the dotted black lines.*
+*a) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also a smoothing of the surface is applied the way it is described in (@zhang_impm_2017) to create the surface of b). b) The region with positive values of* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in @fig-level-set-boundary b). Analogously the 0 value isocontours of the signed distance functions of the particles can be seen as the the black line and the dotted black lines.
 
 A drawback from this method is that at the initialization the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is negligible @sussman_level_1994 as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
 
@@ -741,7 +739,7 @@ But there are some approaches to at least try to fulfill some criteria which cou
 
 CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was also used to try and avoid instabilities (@bardenhagen_gimp_2004). As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
-![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable dependen on* $\Delta t$](images/CFL_condition.png)
+![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable dependen on\* $\Delta t$](images/CFL_condition.png)
 
 This results in the CFL Condition as follows:
 
@@ -1187,23 +1185,21 @@ Prio gerade:
 
 -Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
 
+-abstract schreiben (Zotero PDF dazu durchlesen erst)
+
 generell:
 
 -cross references zu Equations, Überschriften, Figures (Theo)
 
 -text auf grammatik und so durchlesen (Tara)
 
--abstract schreiben 
-
 eventuell (ganz am Ende):
 
 -MPI visualisation (Grid und particle Rank)
 
--Code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-> Lukas fragen  
+-Code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen
 
 -MPI benchmark (Grid und particle Rank)
-
-
 
 nichtgenutzte Quellen: (kann man Ende weg)
 
