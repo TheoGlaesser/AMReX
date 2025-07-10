@@ -8,7 +8,7 @@
 
 TODO: Am ende einen guten schreiben
 
-![](images/Exagoop3d.png) Fig ??: *3D simulation of a dam break, made with MPM framework Exagoop*
+![3D simulation of a dam break, made with MPM framework Exagoop](images/Exagoop3d.png)
 
 TODO Leif: echtes simuliertes gerendertes bild einer free surface?
 
