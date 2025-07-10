@@ -100,7 +100,7 @@ Quelle FLIP: <https://www.sciencedirect.com/science/article/pii/0021999186902111
 
 Quelle Level set: <https://www.sciencedirect.com/science/article/pii/0021999188900022>
 
-There are several approaches to combining Eularian and Lagragian methids for free surface flows. Two well known and currently available methods to simulate free surface flows are the particle in cell method (PIC) **(Quelle PIC)** and the fluid implicit particle method (FLIP) **(Quelle FLIP)**. Particle in cell methods were one of the first approaches that combined Grid and Particle calculations to simulate free surface flows. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details **(Quelle??)**. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves **(Quelle???)** .
+There are several approaches to combining Eularian and Lagragian methids for free surface flows. Two well known and currently available methods to simulate free surface flows are the particle in cell method (PIC) **(Quelle PIC)** and the fluid implicit particle method (FLIP) **(Quelle FLIP)**. Particle in cell methods were one of the first approaches that combined Grid and Particle calculations to simulate free surface flows. Particle in cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details**(**<https://www.researchgate.net/publication/220632322_Realistic_Animation_of_Liquids>**)**. The fluid implicit particle method was designed to reduce the numerical dissipation caused in PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves **(Quelle???)** .
 
 (Quellen: GIMP: https://www.techscience.com/CMES/v5n6/33378/pdf
 
@@ -701,7 +701,7 @@ TODO Tara: Bild einfuegen Grid Punkt in Particle Radius mit distanz zum Rand des
 
 To determine the general function $\phi$ from these functions $\phi_p$ we take the minima over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle: ???)** as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
+A drawback from this method is that at the initialisation the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is neglibe **(Quelle:**<https://www.sciencedirect.com/science/article/pii/S0021999184711557?via=ihub>**)** as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
 
 $$
 \frac{\partial \phi}{\partial \tau} + \operatorname{sgn}(\phi_0)\left( |\nabla \phi| - 1 \right) = 0
@@ -864,7 +864,7 @@ Quelle: <https://amrex-codes.github.io/amrex/docs_html/Basics.html#mfiter-withou
 
 Because the domain is subdivided over many Boxes over MPI processes, there are problems when interpolating values from the particles to the grid ( more @sec-particle-to-grid ). When iterating over Particles we only pull the particle and grid data that belong to one box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
 
-::: {.grid}
+::: grid
 ![](images/boxa_boxb.png)
 
 ![](images/MitScanLines.png)
@@ -874,7 +874,7 @@ This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows t
 
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
-::: {.grid}
+::: grid
 ![](images/boxa_boxb_overlap.png)
 
 ![](images/OhneScanLines.png)
@@ -1099,11 +1099,11 @@ In order to validate our numerical solver a dam break example is studied in this
 | $H0$   | 0.2 $𝑚$      |
 | $𝐿0$   | 0.1 $𝑚$      |
 
-![Fig.FIG. Dambreak problem setup:](images/paste-32.png){fig-cap="Sketch of dam-break problem in a tank" width="517"}
+![Dam Break Problem setup](images/paste-55.png){width="410"}
 
 The recently described experimental configuration can be translated into an MPM model with the following values boundary conditions and values.
 
-![Fig.FIG1. MPM problem setup:](images/paste-37.png){width="529"}
+![](images/paste-56.png){width="337"}
 
 |                           |             |
 |---------------------------|-------------|
