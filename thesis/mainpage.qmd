@@ -1198,17 +1198,17 @@ eventuell (ganz am Ende):
 
 nichtgenutzte Quellen:
 
-Original SPH Quelle: <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+Original SPH Quelle: @gingold_sph_1977 <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
 
-SPH progress until 2005: <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
+SPH progress until 2005: @monaghan_sphhistory_2005 <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
 
-Good SPH explanation(crispe Bilder): <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
+Good SPH explanation(crispe Bilder): @ihmsen_implicit_2014 <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
 
-(Source: <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
+(Source: @noauthor_smoothed-particle_2025 <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
 
-(Source: <https://arxiv.org/pdf/1304.3692>)
+(Source: @mayrhofer_investigation_2013 <https://arxiv.org/pdf/1304.3692>)
 
-TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: @noauthor_tait_nodate https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
 
 TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. failed? instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
 
