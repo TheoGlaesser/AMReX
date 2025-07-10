@@ -327,8 +327,6 @@ Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface fl
 
 Quelle:fractional step mit MPM (aber fuer Schnee nicht fuer free surface flow): @stomakhin_material_2013
 
--\>WICHTIGE QUELLE!!!
-
 Quelle Chorin fractional step invention: @chorin_numerical_nodate
 
 For our approach we assume the incompressibility of the simulated fluid. This leads to the incompressible Material Point Methods (iMPM) (@zhang_impm_2017). Often used in fluid simulations is the fractional step method (@chorin_numerical_nodate). The fractional step method originates directly from the Navier Stokes equation and breaks down the numerical update scheme for the momentum equation into a predictor and a corrector step. This can also be implemented using particles and grids for the calculations. The incompressible Material Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (@zhang_impm_2017). To solve the Navier Stokes equation a fractional step method is utilized in Zhangs approach and in our implementation as well.
@@ -373,13 +371,19 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 5.  Trivially we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
-    -   $\vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}$
+        $$
+        \vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}
+        $$ {#eq-impm-u-intermediate}
 
-    -   $\vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}$
+        $$
+        \vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}<
+        $$ {#eq-impm-Hn-general}
 
         which in our case reduces to:
 
-    -   $\vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}$
+        $$
+        vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
+        $$ {#eq-impm-Hn}
 
     -   $\vec{t}$: traction
 
@@ -488,15 +492,21 @@ this results in the following scheme:
 
 3.  Trivially we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with our old velocities and pressure values (predictor step)
 
-    $\vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*}$
+    $$
+    \vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*}
+    $$ {#eq-own-code-u-intermediate}
 
-    $\vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}$
+    $$
+    \vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}
+    $$ {#eq-own-code-H-star}
 
 4.  Apply Boundary Conditions onto $u^*$ (see elaboration on boundary conditions @sec-boundary_conditions)
 
 5.  Calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step)
 
-    $\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}$
+    $$
+    \nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
+    $$ {#eq-own-code-poisson}
 
     This equation is then solved for $p_{corr}$ using a Poisson solver with $\nabla \cdot \vec{u}^{*}$ as a right hand side.
 
@@ -504,19 +514,27 @@ this results in the following scheme:
 
 6.  Update the pressure
 
-    $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
+    $$
+    p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}
+    $$ {#eq-own-code-p-n1}
 
 7.  Velocity and acceleration correction step
 
-    $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+    $$
+    \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
+    $$ {#eq-own-code-u-n1}
 
-    $\vec{H}^{n+1} = \vec{H}^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}$
+    $$
+    \vec{H}^{n+1} = \vec{H}^{*} - \frac{1}{\rho} \nabla p_{corr}^{n+1}
+    $$ {#eq-own-code-H-n1}
 
 8.  Apply Boundary Conditions onto $\vec{u}^{n+1}$ (see elaboration on boundary conditions @sec-boundary-conditions)
 
 9.  Interpolate the acceleration $\vec{H}^{n+1}$ (FLIP interpolation) and the pressure $p_i^{n+1}$ from the grid onto the particles (G2P):
 
-    $\vec{H}_p^{n+1} = I_{G2P}(\vec{H}_i^{n+1})$
+    $$
+    \vec{H}_p^{n+1} = I_{G2P}(\vec{H}_i^{n+1})
+    $$ {#eq-own-code-H-p-n1}
 
     $$
     p_p^{n+1} = I_{G2P}(p_i^{n+1})
