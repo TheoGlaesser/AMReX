@@ -30,11 +30,11 @@ Even though several MPM solver exist already (and some of them solve free surfac
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
-MPM origin(steps but complicated): @sulsky_mpm_1994 
+MPM origin(steps but complicated): @sulsky_mpm_1994
 
-MPM FLIP (velocity interpolation onto particles): @brackbill_flip_1986 
+MPM FLIP (velocity interpolation onto particles): @brackbill_flip_1986
 
-Generalized interpolation Method (GIMP): @bardenhagen_gimp_2004 
+Generalized interpolation Method (GIMP): @bardenhagen_gimp_2004
 
 The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagragian (particle) and the Eulerian (grid) view.
 
@@ -251,7 +251,7 @@ In order to find the particles that might contribute to the density of one parti
 
 ![](images/kernel.png)
 
-Fig ....??? visualizes the nearest neighbor functionality. The current particle is highlighted black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius belongs to the nearest neighbor vicinity of the the black particle (marked in blue) while the other particles are not part of the nearest neighbor region of the black particle (marked in red).
+Fig ....??? *visualizes the nearest neighbor functionality. The current particle is highlighted black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius belongs to the nearest neighbor vicinity of the the black particle (marked in blue) while the other particles are not part of the nearest neighbor region of the black particle (marked in red).*
 
 To calculate the Pressure, Tait's equation of State is used:
 
@@ -307,7 +307,7 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 ![](images/mirrored_particles_circle.png)
 
-Fig ...? depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated and depending on the region and the number of walls within the kernel size the values in this region will be multiplied by factor 2 or factor 4. In this example only the values of the particles in the upper right hand region will be multiplied by 4 and the particle in the other mirrored regions will be multiplied by factor 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).
+Fig ...? *depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated and depending on the region and the number of walls within the kernel size the values in this region will be multiplied by factor 2 or factor 4. In this example only the values of the particles in the upper right hand region will be multiplied by 4 and the particle in the other mirrored regions will be multiplied by factor 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).*
 
 #### Limitations of this approach and reasons for choosing an alternative approach
 
@@ -565,13 +565,17 @@ $$ {#eq-first-derivative-stability}
 
 This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
-![](images/checkerboard_pressure.png)
+![](images/checkerboard_pressure_gradi.png)
+
+Fig ??: *Oscillating pressure (black) and Gradient that is despite oscillations zero (blue)*
 
 Also upwind and downwind differences would be nonphysical in example for diffusion terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches {#seq-dollocated-grid-approaches}
 
 ![Collocated Grid](images/collocated_grid.png){width="450"}
+
+Fig ??: *A Collocated grid, where velocity and pressure are both saved for every node in the mesh*
 
 As staggerd grid approaches come with a lot of complications regarding the implementation in AMReX we first tried to find a solution which includes only collocated grids.
 
@@ -599,6 +603,8 @@ The staggered grid approach uses several different grids to store different vari
 
 ![Semi Staggered Grid](images/staggered_grid.png){width="450"}
 
+Fig ??: *A staggered grid, where velocity is saved on the nodes of the grid, and the pressure is saved for every cell in the grid*
+
 A staggered grid is needed, to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one sided stencils effectively.
 
 If we assume Central differences on a collocated grid with the equations:
@@ -613,13 +619,13 @@ $$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
-![](images/gradient_pressure.png) *Oscillating pressure*
+![](images/checkerboard_pressure_gradi.png) Fig ??: *Despite oscillating pressure (blackk), the gradients (blue) are still close to zero*
 
 The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the same discrete points. The Figure ....??? clearly shows that despite the large pressure oscillations the pressure gradients would be calculated as very small if the gradients are calculated on a collocated grid.
 
 When shifting the pressure values by half a cell, the central differences work fine and the pressure gradient is approximated well.
 
-![](images/gradient_presssure_shift.png) *Pressure Gradient is zero, even tho the pressure oscillates*
+![](images/checkerboard_pressure_wlines.png) *Pressure Gradient (blue) perfectly representing the underlying pressure (black) when saving the pressure in the cells (at* $x_{i+\frac{1}{2}}$)
 
 The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the shifted discrete points. In figure ....? the approximation of the pressure gradient can seen. In the given example they would be approximated accurately.
 
@@ -645,15 +651,12 @@ This is achieved by using the following function which approximates a signed dis
 
 where $\vec{x}_p$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point).
 
-![](images/level_set_circle.png)
-
-Fig .....? shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1) and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also it can be seen how values inside of the enclosed region have negative values, while points outside have positive values.
+![](images/level_set_circle.png) Fig ??: *shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1) and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also it can be seen how values inside of the enclosed region have negative values, while points outside have positive values.*
 
 To determine the general function $\phi$ from these functions $\phi_p$ we take the minima over all (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-![](images/level_set_boundary.png)
-
-Fig ...? a) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also a smoothing of the surface is applied the way it is described in (@zhang_impm_2017) to create the surface of fig.....?? b). In Fig....? b) The region with positive values of $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in Fig ...?? b). Analogously the 0 value isocontours of the signed distance functions of the particles can be seen as the the black line and the dotted black lines.
+![](images/level_set_boundary.png) Fig ?? *a) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also a smoothing of the surface is applied the way it is described in (@zhang_impm_2017) to create the surface of fig ?? b).*\
+Fig ?? b) *The region with positive values of\** $\phi$ *is denoted as* $\Omega^+$ *and the region with negative values of* $\phi$ *is denoted as* $\Omega^-$*. The 0 value isocontour of the combined signed distance function can be seen as the black line in Fig ...?? b). Analogously the 0 value isocontours of the signed distance functions of the particles can be seen as the the black line and the dotted black lines.*
 
 A drawback from this method is that at the initialization the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is negligible @sussman_level_1994 as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep and assuring some characteristics of a signed distance function is done by using the following equation:
 
@@ -699,7 +702,7 @@ To accurately represent the second derivative of $\phi$ which is needed for $\si
 
 Afterwards the surface tension is added to the pressure as a boundary condition at the free surface (\@sec-pressure-boundary-condition).
 
-![](images/forces_surface.png) *f1 is the force in normal direction of the surface and f2 is the force in tangential directio*n of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of f1. We do not apply boundary conditions in tangential direction as we assume the shear forces of the water and the effects of the surface tension in tangential direction are negligible.
+![](images/forces_surface.png)Fig ??: *f1 is the force in normal direction of the surface and f2 is the force in tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of f1. We do not apply boundary conditions in tangential direction as we assume the shear forces of the water and the effects of the surface tension in tangential direction are negligible.*
 
 ### Stability {#seq-stability}
 
@@ -711,9 +714,7 @@ But there are some approaches to at least try to fulfill some criteria which cou
 
 CFL-Conditions are generally used for discretized calculations of PDEs and they are meant to check that in every timestep the information of one cell should only be transported the distance of one discretized grid step. In other MPM implementations the CFL-Condition was also used to try and avoid instabilities (@bardenhagen_gimp_2004). As incompressibility is assumed no shock waves occur (which would travel with the speed of sound) and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
-![](images/CFL_condition.png)
-
-Fig....?? depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable dependen on $\Delta t$.
+![](images/CFL_condition.png) Fig ??: *Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large* $\Delta t$*. This shows that for the same velocity* $v$ *the simulation could be stable or unstable dependen on* $\Delta t$*.*
 
 This results in the CFL Condition as follows:
 
@@ -783,16 +784,11 @@ A `MulitCutFab` that holds data for arbitrary shapes placed in the grid. This is
 
 #### Particle Container {#seq-particle-container}
 
-TODO richtiges Bild? oder ist das richtig?
-
-![](images/grid_partikel_pfeil.png)
-
 The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity and mass. AMReX provides the `ParticleContainer` class, which has to be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes is divided into 4 categories: integer or floating point data and for each of those if the data is stored AoS or SoA style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
 
-::: callout-note
-Array of Structs (AoS) saves each Particle next to each other in Memory. ![Array of Structs](images/AoS.png){heigh="100"}\
-Structs of Arrays (SoA) saves an array for every particle attribute. ![Structs of Arrays](images/SoA.png){heigh="100"}
-:::
+![Array of Structs](images/AoS.png) Fig ??: *Array of Structs (AoS) saves each Particle next to each other in Memory.*
+
+![Structs of Arrays](images/SoA.png) Fig ??: *Structs of Arrays (SoA) saves an array for every particle attribute.*
 
 > There is also a `NeighborParticleContainer` which extends the `ParticleContianer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods, as they often calculate forces directly between two particles. For MPM this is not needed.
 
@@ -828,9 +824,9 @@ Quelle: @MFIter
 Because the domain is subdivided over many Boxes over MPI processes, there are problems when interpolating values from the particles to the grid ( more @sec-particle-to-grid ). When iterating over Particles we only pull the particle and grid data that belong to one box. When a particle in Box A now Writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
 
 ::: grid
-![](images/boxa_boxb.png)
+![](images/boxa_boxb.png) Fig ??: *Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in Box A may interpolate onto grid points in Box B.*
 
-![](images/MitScanLines.png)
+![](images/MitScanLines.png) Fig ??: *Lines arise, where particles interpolate to another box they not belong to*
 :::
 
 This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows the Boxes that Divide the Domain so they overlap. Becuase every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
@@ -838,9 +834,9 @@ This issue can be fixed with ghost cells ( or grow cells in AMReX). This Grows t
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
 ::: grid
-![](images/boxa_boxb_overlap.png)
+![](images/boxa_boxb_overlap.png) Fig ??: *Green Zone now belongs to both Boxes. Particles have access to all the data they need*
 
-![](images/OhneScanLines.png)
+![](images/OhneScanLines.png) Fig ??: *When using Ghost cell, the lines from fig ?? get vanish.*
 :::
 
 Quelle: @GhostCells
@@ -899,8 +895,6 @@ MPM Paper good explanation: @zhang_impm_2017
 
 ### Particle to Grid {#sec-particle-to-grid}
 
-![Interpolation with an radial e-function](images/Interpolation.png)
-
 To Solve the PDE, the field variables that occur in the PDE have to be transferred to the underlying grid. In the Navier-Stokes case this would be the velocity $v$ of the particles.
 
 To interpolate some field variable $\phi$ onto the grid, we use the formula:
@@ -923,6 +917,8 @@ This also has the benefit, that particles with high masses have a high impact on
 
 As interpolation function, a linear hat function is sufficient. Any higher degree function would have a bigger kernel, therefore include particles that lie farther away. This increases the smoothing of the data which in turn acts as a numeric diffusion.
 
+(See @sec-test-p2g for a visualization)
+
 TODO: picture of hat function and higher degree function in 1D as example. Mabe even show diffusion
 
 Creating a sum over all particles for every node is way computationally way to expensive. It is more efficient to Loop over all the Particles and calculate the index of surrounding nodes from the particles position in the grid. For particle $P$ in $x$ direction this would be:
@@ -938,10 +934,6 @@ $$ {#eq-amrex-index-upper}
 Then for every surrounding node the influence $W_{ij}\phi_{particle}$ is added to node $i$.
 
 This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
-
-TODO richtiges Bild? oder ist das richtig?
-
-![](images/kernel.png)
 
 ### Grid to Particle {#sec-grid-to-particle}
 
@@ -963,9 +955,7 @@ When creating the MultiFab objects, this DistributionMapping is passed to both M
 
 The points of the cell centered grid do not lie on the boundary of the domain. This has to be taken into account when choosing an interpolation function for the nodes near the boundary.
 
-TODO richtiges Bild? oder ist das richtig?
-
-![](images/prettier_picture.png)
+![](images/prettier_picture.png) Fig ??: *Because there is no interpolation function for the data points outside of the domain, the interpolation function at the boundary has to adapt to always be one between boundary and the last layer of cells. Else conservation of interpolated values is not given.*
 
 #### Possibilities for a Level Set implementation in AMReX
 
@@ -1017,7 +1007,7 @@ Input: Geometry (geometric plane equations), initial and final positions of the 
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
-![](images/wall_bounce.png)
+![](images/elastic_bounce.png) Fig ??: *A Particle bouncing of the wall. Blue shaded would have been the trajectory without wall.*
 
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -1029,7 +1019,7 @@ This is the equation that is utilized at the boundary for pressure distribution 
 
 ![](images/pressure_BC_wall.png)
 
-Fig ....? shows how the homogeneous neumann pressure boundary condition is imposed at the wall. Also it can be seen that the homogeneous neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value the boundary condition can be applied at the nearest grid cell behind the wall as well.
+Fig ??: *Shows how the homogeneous neumann pressure boundary condition is imposed at the wall. Also it can be seen that the homogeneous neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value the boundary condition can be applied at the nearest grid cell behind the wall as well.*
 
 The second pressure boundary condition is imposed at the free surface. In order to determine the positions or distance of our grid node in respect to the free surface interface the signed distance function $\phi$ is used (\@sec-Level-Set). The condition imposed at these points is a dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
@@ -1061,11 +1051,11 @@ with
 
 ![](images/pressure_BC.png)
 
-Fig.... ? visualizes the different regions at the liquid-gas interface. Especially the determination of the position of the free surface $x^{surface}$ depending on $\phi =0$ can be seen. The position of $x^{surface}$ in respect to $x_i^{fluid}$ and $x_{i+1}^{ghost}$ determines the values of $\beta$ for the linear extrapolation.
+Fig ??: *Visualizes the different regions at the liquid-gas interface. Especially the determination of the position of the free surface $x^{surface}$ depending on $\phi =0$ can be seen. The position of $x^{surface}$ in respect to $x_i^{fluid}$ and $x_{i+1}^{ghost}$ determines the values of $\beta$ for the linear extrapolation.*
 
 ## Validation {#seq-validation}
 
-![](images/Exagoop.png)
+![](images/Exagoop.png) Fig ??: *Example visualization, generated with the Exagoop framework.*
 
 In order to validate our numerical solver a dam break example is studied in this section and compared to experimental data. A rectangular water column is initially confined between the left wall of the tank and a dam inside the tank, as sketched in Figure FIG. The dam is instantaneously removed and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted at with the following values.
 
@@ -1076,11 +1066,11 @@ In order to validate our numerical solver a dam break example is studied in this
 | $H0$   | 0.2 $𝑚$      |
 | $𝐿0$   | 0.1 $𝑚$      |
 
-![Dam Break Problem setup](images/paste-55.png){width="410"}
+![](images/paste-55.png) Fig ??: *Setup for the Dam Break problem. A column of water being released against a wall.*
 
 The recently described experimental configuration can be translated into an MPM model with the following values boundary conditions and values.
 
-![](images/paste-56.png){width="337"}
+![](images/paste-56.png) Fig ??: *The container, where the Water is contained in, with corresponding boundary conditions.*
 
 |                           |             |
 |---------------------------|-------------|
@@ -1092,7 +1082,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce. In order to compare our specific simulation with the experiment, evolution of normalized position of the water-front with time will be compared.
 
-![Fig.FIG3. Validation data](images/paste-33.png){width="485"}
+![](images/paste-33.png) Fig ??: *This graph plots the advancement of the waterfront flooding the continer over time.*
 
 Quelle Dambreak daten: @dambreak
 
@@ -1102,13 +1092,15 @@ Quelle Dambreak daten: @dambreak
 
 #### Poisson
 
-AMReX Poisson Solver GMRES: ![Solution of the Poisson problem \$\\Delta u = 1\$](images/Poisson.png)
+To solve for the pressure correction in the fractional step method a poisson equation has to be solved (@seq-fractional-step). To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in fig ??.
 
-#### Particle to Grid and Grid to Particle
+AMReX Poisson Solver GMRES: ![](images/Poisson.png) Fig ??: *Solution of the Poisson problem $\Delta u = 1$. Left is the right hand side of the problem, where the whole doman is equal to one. Right is the solution u of the problem.*
 
-![](images/Interpolation.png)
+#### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
-To demonstrate that the implementation of gravitational force and boundary conditions worked correctly, we created the following test case.
+To test the particle to grid and grid to particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is the interpolated the otherway around onto the grid. 
+
+![](images/Interpolation.png) Fig ??: *Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.*
 
 #### Diffusion and fully elastic Boundary Conditions
 
@@ -1118,7 +1110,7 @@ $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
 $$ {#eq-acceleration-use-case-diffusion}
 
-![](images/paste-51.png){#fig-testcase-diffusion}
+![](images/paste-51.png){#fig-testcase-diffusion} Fig ??: *Left: Randomly spawned particles moving in random directions. Right: Through viscous forces the particles slow down and have reduced velocities.*
 
 #### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
 
@@ -1132,9 +1124,7 @@ $$ {#eq-testcase-gravity}
 
 with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
-![](images/paste-48.png){#fig-testcase-gravity}
-
-The color of the particles represent the velocities in z-direction. Blue represents a high negative velocity, red represents a high positive velocity and white represents no velocity at all. As expected the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force oder other ecternal forces work as well in the implementation.
+![](images/paste-48.png){#fig-testcase-gravity} Fig ??: *The color of the particles represent the velocities in z-direction. Blue represents a high negative velocity, red represents a high positive velocity and white represents no velocity at all. As expected the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force oder other ecternal forces work as well in the implementation.*
 
 ## Conclusion {#seq-conclusion}
 
