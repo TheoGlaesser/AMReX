@@ -9,7 +9,7 @@
 TODO: Am ende einen guten schreiben
 
 
-TODO Tara: Bild von free surface als teaser einfügen ( eye candy )
+![](images/Exagoop3d.png) Fig ??: *3D simulation of a dam break, made with MPM framework Exagoop*
 
 TODO Leif: echtes simuliertes gerendertes bild einer free surface?
 
