@@ -393,7 +393,12 @@ The incompressible Material Point Method implemented the fractional steps in the
 
         for now we assume $\vec{t}=0$ but it could be added for different boundary condition implementations like in iMPM (@zhang_impm_2017)
 
-    -   Deviatoric stress tensor which is the stress tensor without the pressure term: $\overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d$ with: $I_d$: Identity matrix
+    -   Deviatoric stress tensor which is the stress tensor without the pressure term:\
+    $$
+    \overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d
+    $$ {#eq-stress-tensor}
+
+    with: $I_d$: Identity matrix
 
 6.  Apply boundary conditions to $\vec{u}^*$ (@sec-boundary-conditions)
 
@@ -403,23 +408,29 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     $$
     \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
-    $$
+    $$ {#eq-phi-update}
 
     with $\tau$: artificial time
 
     In order to calculate the updated signed distance function for this timestep the following equation is solved with an RK3-TVD scheme in time and a Weno scheme in space:
 
-    $\frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0$
+    $$
+    \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0
+    $$ {#eq-updated-signed-distance}
 
 8.  Solve Poisson (with a preconditioned conjugate gradient poisson solver) for $p^{n+1}$ :
 
-    $\nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}${#eq-poisson-impm}
+    $$
+    \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
+    $$ {#eq-poisson-impm}
 
     and the pressure boundary conditions are applied in the Poisson solver ( @sec-pressure-boundary-condition)
 
 9.  Update $u^{n+1}$ and apply the Boundary conditions to $v^{n+1}$
 
-    $\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}$
+    $$
+    \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
+    $$ {#eq-update-u-with-corrected-pressure}
 
 10. Apply the hour glass damping as described in the iMPM method (@zhang_impm_2017) to avoid numerical problems which result from the discretisation of the divergence of $\vec{u}^*$. This is as on a staggered grid with finite differences to calculate the divergence of $\vec{u}^*$ some non conservative and non divergence free patterns stay undetected due to the stencils structure. Therefore a term is added to subtract these patterns and assure a better and more stable result. But as this term is nonphysical the term should be added very cerefully and therefore only with a small amplification factor to ensure an accurate result.
 
@@ -427,19 +438,19 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -   $$
         \vec{v}_p^{n+1}=(1-\alpha)\vec{v}_{p,PIC}^{n+1} + \alpha \vec{v}_{p,FLIP}^{n+1}
-        $$
+        $$ {#eq-PIC-FLIP-Interpolation}
 
     -   $$
         \alpha \in [0,1] 
-        $$
+        $$ {#eq-alpha-in-zeortoone}
 
     -   $$
         \vec{v}_{p,PIC}^{n+1}= I_{G2P}(\vec{v}_{i}^{n+1})
-        $$
+        $$ {#eq-PIC}
 
     -   $$
         \vec{v}_{p,FLIP}^{n+1} = \vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1} - \vec{v}_i^{n})
-        $$
+        $$ {#eq-FLIP}
 
     -   where $I_{G2P}$ is the interpolation function from the grid to the particles
 
@@ -465,7 +476,7 @@ $\vec{v}_i^{n+1} = \vec{v}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{
 
 $$
 \vec{v}_p^{n+1}=\vec{v}_{p,FLIP}^{n+1}=\vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1}-\vec{v}_i^{n})
-$$
+$$ {#eq-FLIP-update}
 
 Also for now we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to it's simplicity.
 
@@ -511,11 +522,16 @@ this results in the following scheme:
 
     $$
     p_p^{n+1} = I_{G2P}(p_i^{n+1})
-    $$
+    $$ {#eq-G2P-pressure-update}
 
-10. Update velocities and positions of the particles: $$
+10. Update velocities and positions of the particles:\
+    $$
     \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
-    $$ $$\vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1} $$
+    $$ {#eq-G2P-pressure-update-2}
+
+    $$
+    \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
+    $$ {#eq-G2P-pressure-update-3}
 
 11. Repeat steps 2. - 10.
 
@@ -720,7 +736,7 @@ This results in the CFL Condition as follows:
 
 $$
 \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
-$$
+$$ {#eq-cfl-condition}
 
 with:
 
