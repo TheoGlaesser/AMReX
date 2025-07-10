@@ -8,12 +8,12 @@
 
 TODO: Am ende einen guten schreiben
 
-\
+
 TODO Tara: Bild von free surface als teaser einfügen ( eye candy )
 
 TODO Leif: echtes simuliertes gerendertes bild einer free surface?
 
-\
+
 In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
 
 The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (@li_wcmpm_2014)
@@ -157,7 +157,7 @@ $$ {#eq-deviatoric-stress}
 
 This leads to our implemented system of equations.
 
-### Simplified incompressible Navier Stokes Equations
+### Simplified incompressible Navier Stokes Equations {#sec-simplified-navier-stokes}
 
 $$
 \nabla \cdot \vec{v} = 0
@@ -309,7 +309,7 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 Fig ...? *depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated and depending on the region and the number of walls within the kernel size the values in this region will be multiplied by factor 2 or factor 4. In this example only the values of the particles in the upper right hand region will be multiplied by 4 and the particle in the other mirrored regions will be multiplied by factor 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).*
 
-#### Limitations of this approach and reasons for choosing an alternative approach
+#### Limitations of this approach and reasons for choosing an alternative approach {#sec-sph-limitations}
 
 In our simulation the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore highly nonphysical behavior. Especially implementing correct and physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) (@zhang_impm_2017). The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
 
@@ -804,7 +804,7 @@ AMReX in its core is build to be run on MPI systems with GPU acceleration, so ev
 
 The aforementioned implementation of MPM also allows for good scalability as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations form the grid onto the particles and from the particles onto the gird even though race consitions have to be kept in mind. Also the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the poisson solver has to be solved globally but for this solver AMReX has several well parallelized implementations.
 
-#### Accessing Data
+#### Accessing Data {#sec-parallelization-accessing-data}
 
 When iterating over data, there first has to be a loop iterating over the MPI representation of the Data ( Boxes for the Multifab and ParticleTiles for the ParticleContainer). There are Iterator Structs for the MultiFab and the ParticleContainer to streamline this operation. In this loop is another loop, accessing the actual data. This often is a dispatch to the graphics card to further parallelize the computation.
 
@@ -841,7 +841,7 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 Quelle: @GhostCells
 
-## Implementation
+## Implementation {#sec-impl}
 
 For the implementation we use a staggered grid approach, so there have to be two different Multifabs:
 
@@ -849,7 +849,7 @@ For the implementation we use a staggered grid approach, so there have to be two
 
 -   Multifab 2 (MF2) which holds the pressure in the grid cells.
 
-![](images/graph_frac_step_amrex.png)
+![](images/graph_frac_step_amrex.png) Fig ??
 
 $()^{n}$ , $(  )^{n+1}$ and $(  )^{*}$denote the old, the current and the intermediate/fractional timestep.
 
@@ -877,7 +877,7 @@ MF2: the cell centered multifab which mainly stores the pressures
 
 corrector
 
-### Time loop pseudo code
+### Time loop pseudo code {#sec-impl-timeloop}
 
 The time loop could look like this:
 
@@ -947,7 +947,7 @@ $$ {#eq-amrex-particle-to-grid}
 
 Here we can also speed up the computation by Looping over the particles an skipping nodes that do not intercept with the kernel of the nodes, by computing the indexes of our nodes directly and only looping over them.
 
-### Staggered Grid
+### Staggered Grid {#sec-impl-staggered-grid}
 
 To create a Staggered grid in Amrex, there have to be two different BoxArray objects. One for cell centered data and one for node centered data. Only one DistributionMapping is created with the node centered BoxArray.
 
@@ -957,7 +957,7 @@ The points of the cell centered grid do not lie on the boundary of the domain. T
 
 ![](images/prettier_picture.png) Fig ??: *Because there is no interpolation function for the data points outside of the domain, the interpolation function at the boundary has to adapt to always be one between boundary and the last layer of cells. Else conservation of interpolated values is not given.*
 
-#### Possibilities for a Level Set implementation in AMReX
+#### Possibilities for a Level Set implementation in AMReX {#sec-impl-levelset}
 
 AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this a new class has to be created, that overloads the `()` operator to act as a signed distance function $\phi$, that takes a position $x$ and returns the distance to the nearest surface of the boundary.\
 \$\\phi\$ is positive if the point lies inside the boundaries, negative if it is outside and zero if it is on the boundary.\
@@ -985,7 +985,7 @@ Imposing essential boundary conditions in Particle methods remains a significant
 
 For our implementation, we adopt an algorithm proposed by @Filho 2017, that uses reflective boundary conditions with collision detection. It is based on Newtons laws of motion and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. Figure FIG4 gives a step by step explanation of the algorithm.
 
-##### Algorithm. Physical reflective boundary conditions: collision detection and response
+##### Algorithm. Physical reflective boundary conditions: collision detection and response {#sec-impl-boundarycondition}
 
 Input: Geometry (geometric plane equations), initial and final positions of the particles LOOP: for each particle in the domain do:
 
@@ -1088,9 +1088,9 @@ Quelle Dambreak daten: @dambreak
 
 @lobovsky_experimental_2014
 
-### Test Cases {#seq-test-cases}
+### Test Cases {#sec-test}
 
-#### Poisson
+#### Poisson {#sec-tetst-poisson}
 
 To solve for the pressure correction in the fractional step method a poisson equation has to be solved (@seq-fractional-step). To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in fig ??.
 
@@ -1102,7 +1102,7 @@ To test the particle to grid and grid to particle functions, a simple gradient i
 
 ![](images/Interpolation.png) Fig ??: *Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.*
 
-#### Diffusion and fully elastic Boundary Conditions
+#### Diffusion and fully elastic Boundary Conditions {#sec-test-boundarycondition}
 
 As one component of the Navier-Stokes equation @eq-navier-stokes, we implemented the diffusive term in this example. As a demonstration gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 @sec-boundary-conditions, as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time the particles velocities decrease and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form @eq-acceleration-use-case-diffusion .
 
