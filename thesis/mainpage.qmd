@@ -368,19 +368,21 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 5.  Trivially we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
-        $$
-        \vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}
-        $$ {#eq-impm-u-intermediate}
+    ```         
+    $$
+    \vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}
+    $$ {#eq-impm-u-intermediate}
 
-        $$
-        \vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}<
-        $$ {#eq-impm-Hn-general}
+    $$
+    \vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}<
+    $$ {#eq-impm-Hn-general}
 
-        which in our case reduces to:
+    which in our case reduces to:
 
-        $$
-        vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
-        $$ {#eq-impm-Hn}
+    $$
+    vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
+    $$ {#eq-impm-Hn}
+    ```
 
     -   $\vec{t}$: traction
 
@@ -1034,7 +1036,7 @@ Input: Geometry (geometric plane equations) $n_{k}​⋅x+d_{k}​=0$, initial a
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
-![A Particle bouncing of the wall. Blue shaded would have been the trajectory without wall.](images/elastic_bounce.png)
+![A Particle bouncing of the wall. The blue shaded arrow would have been the trajectory without wall.](images/elastic_bounce.png)
 
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -1117,7 +1119,7 @@ To solve for the pressure correction in the fractional step method a poisson equ
 
 AMReX Poisson Solver GMRES:
 
-![Solution of the Poisson problem $\Delta u = 1$. Left is the right hand side of the problem, where the whole domain is equal to one. Right is the solution u of the problem.](images/Poisson.png)
+![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png)
 
 #### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
@@ -1133,7 +1135,7 @@ $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
 $$ {#eq-acceleration-use-case-diffusion}
 
-![Left: Randomly spawned particles moving in random directions. Right: Through viscous forces the particles slow down and have reduced velocities.](images/paste-60.png)
+![Left Figure: Randomly spawned particles moving in random directions. Right Figure: Through viscous forces the particles slow down and have reduced velocities(nearly all velocities are equal to zero after these timesteps).](images/paste-60.png)
 
 #### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
 
@@ -1183,33 +1185,27 @@ TODO everything:
 
 Prio gerade:
 
--SPH einbinden (Lukas dran)
-
 -Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
-
--Bilder erklären und richtig und alle einfuegen (Lukas, Leif, Theo)
-
--Bild von Exagoop Simulation für den anfang von Exagoop (Leif)
-
--neues Diffusions Use Case Bil einfuegen mit hoeheren Startgeschwindigkeiten und länggerer Laufzeut fuer staerkeren unterschied (Theo)
-
--Quellen bei Quelle ??? einfuegen/finden zu den Aussagen davor (Theo, Leif)
 
 generell:
 
--cross references zu Equations, Überschriften, Figures
+-cross references zu Equations, Überschriften, Figures (Theo)
 
--alle Quellen einbinden in bibliography (evtl Zotero) (Tara dran)
+-text auf grammatik und so durchlesen (Tara)
 
--abstract schreiben
+-abstract schreiben 
 
 eventuell (ganz am Ende):
 
 -MPI visualisation (Grid und particle Rank)
 
+-Code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-> Lukas fragen  
+
 -MPI benchmark (Grid und particle Rank)
 
-nichtgenutzte Quellen:
+
+
+nichtgenutzte Quellen: (kann man Ende weg)
 
 Original SPH Quelle: @gingold_sph_1977 <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
 
