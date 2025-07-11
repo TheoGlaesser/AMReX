@@ -769,9 +769,9 @@ Quelle: Amrex paper @zhang_amrex_2019
 
 ### Components {#seq-amrex-components}
 
-The most basic data structures in AMReX is a Box, which defines a rectangular index space, a BoxArray, which is a collection of boxes which covers up the computational domain and a DistributionMapping which specifies which boxes are distributed to which MPI rank.
+The most basic data structures in AMReX is a `Box`, which defines a rectangular index space, a `BoxArray`, which is a collection of boxes which covers up the computational domain and a `DistributionMapping` which specifies which boxes are distributed to which MPI rank.
 
-On top of that are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+On top of that are the two key data structures for our MPM implementation, the `MultiFab` and the `ParticleContainer`, which are explained below.
 
 Quellen:@BoxArray @DistributionMapping
 
@@ -803,7 +803,7 @@ Quelle: @FabArray
 
 ##### MultiCutFab {#sec-amrex-multifabgrid}
 
-A `MulitCutFab` that holds data for arbitrary shapes placed in the grid. This is useful for setting boundary conditions for moving boundaries, like a free surface, that not necessarily cut perfectly along the nodes of the grid.
+We also need a very similar data structure to the MultiFab, called the `MulitCutFab.` It is designed to work with geometric data, that is related to embedded boundaries EB. First of all, EB represents the geometry implicitly inside a regular Cartesian grid, instead of conforming the grid to the shape of an object. This leads to cut cells, where part of a grid cell is inside the object and part is outside. Examples of what the MultiCutFab might store are a volume fraction which tells how much of a cell is filled by a fluid, or boundary normals at the interface. This is useful for setting boundary conditions for moving boundaries, like a free surface, that not necessarily cut perfectly along the nodes of the grid.
 
 #### Particle Container {#seq-particle-container}
 
@@ -960,7 +960,7 @@ This skips all the computations where the particle is not in the kernel and $W_{
 
 ### Grid to Particle {#sec-grid-to-particle}
 
-TODO: Bild für grid to particle am besten auch wieder distance functoin
+TODO: Bild für grid to particle am besten auch wieder distance function
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
