@@ -799,7 +799,9 @@ Because the domain is subdivided over many Boxes over MPI processes, there are p
 ::: grid
 ![Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in Box A may interpolate onto grid points in Box B.](images/boxa_boxb.png){#fig-boxa_boxb}
 
-![Lines arise, where particles interpolate to another box they do not belong to.](images/MitScanLines.png){#fig-MitScanLines}
+![Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines}
+
+![scanlines also exist when interpolating from the Grid to the Particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d}
 :::
 
 This issue can be fixed with ghost cells (or grow cells in AMReX). This Grows the Boxes that divide the Domain so they overlap. Because every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
