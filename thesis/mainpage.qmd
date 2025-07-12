@@ -595,8 +595,6 @@ $$ {#eq-first-derivative-stability}
 
 This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
 
-![Oscillating pressure (black) and Gradient that is despite oscillations zero (blue)](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
-
 Also upwind and downwind differences would be nonphysical in example for diffusion terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 #### collocated grid approaches {#seq-dollocated-grid-approaches}
@@ -643,7 +641,7 @@ $$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
-![Despite oscillating pressure (blackk), the gradients (blue) are still close to zero](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
+![Despite oscillating pressure (blackk), the gradients (blue) are still close to zero](images/checkerboard_pressure_gradi.png)
 
 The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the same discrete points. The @fig-checkerboard_pressure_gradi clearly shows that despite the large pressure oscillations the pressure gradients would be calculated as very small if the gradients are calculated on a collocated grid.
 
@@ -861,7 +859,7 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 ::: grid
 ![Green Zone now belongs to both Boxes. Particles have access to all the data they need](images/boxa_boxb_overlap.png){#fig-boxa_boxb_overlap}
 
-![When using Ghost cell, the lines from fig ?? get vanish.](images/OhneScanLines.png){#fig-OhneScanLines}
+![When using Ghost cell, the lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines}
 :::
 
 Quelle: @GhostCells
@@ -1124,6 +1122,12 @@ AMReX Poisson Solver GMRES:
 To test the particle to grid and grid to particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is the interpolated the otherway around onto the grid.
 
 ![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png)
+
+#### MPI Funcionality {#sec-test-mpi}
+
+To confirm that MPI is working and the particles and the grid are Parallelized over all MPI ranks, each rank writes its identifier to the particles at every timestep. This proved, that the work is indeed distributed over all MPI ranks.
+
+![Different colors belong to different MPI ranks](images/MPI_Selection.png){#fig-test-mpi}
 
 #### Diffusion and fully elastic Boundary Conditions {#sec-test-boundarycondition}
 
