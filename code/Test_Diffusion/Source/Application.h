@@ -56,9 +56,9 @@ class Application
 
     // time
     public:
-    amrex::Real dt = 0.01;
-    amrex::Real stop_time = 10;
-    int max_step = 100;
+    amrex::Real dt = 0.1;
+    amrex::Real stop_time = 20;
+    int max_step = 300;
 
     // Problem Specific
     private:
@@ -142,8 +142,8 @@ void Application::loadProblem()
     pp.get("box_array_max_size", box_array_max_size);
     pp.get("number_of_particles", number_of_particles);
     pp.get("is_periodic", is_periodic);
-    amrex::RealBox domain({-1.0, -1.0, -1.0}, {-0.5, 1.0, 0.5});
-    starting_positions = ParticleListGrid(domain, {static_cast<int>(std::ceil(number_of_particles * 0.25)), number_of_particles, number_of_particles});
+    amrex::RealBox domain({-1.0, -1.0, -1.0}, {1.0, 1.0, 1.0});
+    starting_positions = ParticleListGrid(domain, {number_of_particles, number_of_particles, number_of_particles});
   }
 }
 

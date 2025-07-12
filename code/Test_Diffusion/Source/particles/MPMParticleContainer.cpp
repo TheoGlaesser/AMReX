@@ -249,28 +249,6 @@ void MPMParticleContainer::updateParticles(amrex::Real dt, amrex::Geometry& gm)
           particle_vz_array[i] += (particle_fz_array[i] / particle_m_array[i]) * dt;
     });
 
-    // Clamp Velocity for Debug purposes
-    amrex::ParallelFor(np, [=] AMREX_GPU_DEVICE (int i) noexcept {
-          amrex::Real max_velocity = 100;
-          if(particle_vx_array[i] > max_velocity) {
-            particle_vx_array[i] = max_velocity;
-          }
-          if(particle_vx_array[i] < -max_velocity) {
-            particle_vx_array[i] = -max_velocity;
-          }
-          if(particle_vy_array[i] > max_velocity) {
-            particle_vy_array[i] = max_velocity;
-          }
-          if(particle_vy_array[i] < -max_velocity) {
-            particle_vy_array[i] = -max_velocity;
-          }
-          if(particle_vz_array[i] > max_velocity) {
-            particle_vz_array[i] = max_velocity;
-          }
-          if(particle_vz_array[i] < -max_velocity) {
-            particle_vz_array[i] = -max_velocity;
-          }
-    });
 
     // std::cout << "grid:" << pti.index() << "";
     // Update Positions
