@@ -149,19 +149,19 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 
 ### General Steps in MPM {#sec-steps-in-mpm}
 
-TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocities on the grid, 3.new velocities/ forces on the grid, 4. updated velocity on the particles, 5. updated particle position)
-
 1.  Initial condition for every particle: position, velocities, mass, momentum (stress/deformation) for every particle
 
-2.  particle to grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass)
+2.  Particle to grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass) (P2G)
 
 3.  Calculate gradients and derivatives on the grid in order to calculate the force, acceleration, and velocity at every necessary grid point
 
-4.  Grid to particle transfer to interpolate the velocities or accelerations from the grid point onto every particle
+4.  Grid to particle transfer to interpolate the velocities or accelerations from the grid point onto every particle (G2P)
 
 5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
 6.  Repeat steps 2-5.
+
+![@fig-general_mpm_steps depicts the general steps of the material point method. P2G denotes the interpolation from particle to grid and G2P denotes the interpolation from grid to particle.](images/general_mpm_steps.png){#fig-general_mpm_steps}
 
 #### General Idea of timestepping {#sec-timestepping}
 
@@ -725,7 +725,7 @@ On top of that, there are the two key data structures for our MPM implementation
 
 #### Multifab {#seq-armex-multifab}
 
-The MultiFab is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity, and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
+The MultiFab is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
 
 ```         
 for every MultiFabRegion in MultiFab:
@@ -741,7 +741,7 @@ ba.convert(TheCellVector()); // cell centered
 ba.convert(TheNodeVector()); // node centered
 ```
 
-For node-centered data, the `BoxArray` gets extended by one in every spatial direction.
+For node-centered data, the `BoxArray` gets extended by one cell in every spatial direction.
 
 To iterate over the data, the `MFIter` class can be used. It ensures that every MPI rank only iterates over the data that is assigned to it.
 
@@ -759,7 +759,9 @@ The Lagrange representation of the fluid is saved on particles. All particles ho
 
 ![Structs of Arrays (SoA) saves an array for every particle attribute.](images/SoA.png){#fig-SoA}
 
-> There is also a `NeighborParticleContainer`, which extends the `ParticleContainer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods, as they often calculate forces directly between two particles. For MPM, this is not needed.
+**(???AoS erklaeren)**
+
+> There is also a `NeighborParticleContainer`, which extends the `ParticleContainer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods (@sec-sph-method), as they often calculate forces directly between two particles. For MPM, this is not needed.
 
 The `ParticleContainer` breaks the domain up into `ParticleTile`s **(??? Doesn’t look good)**. Each `ParticleTile` holds the subset of particles that lies in its domain. Those tiles get distributed over available MPI ranks. The Iterator `ParIter` object **(??? Is the object necessary? Disrupts the reading flow)**, which must be extended into a new class with the same number of particle attributes as the `ParticleContainer`, allows the iteration over all particles. When iterating over it, the MPI ranks automatically only iterate over particles in their `ParticleTile`.
 
@@ -771,7 +773,9 @@ Quelle: @ParticleContainer
 
 AMReX, in its core is built to be run on MPI systems with GPU acceleration, so every feature is built around that. While the actual MPI code is abstracted away, utilizing it comes not without thought.
 
-The aforementioned implementation of MPM also allows for good scalability, as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations from the grid onto the particles and from the particles onto the grid, even though race conditions have to be kept in mind. Also, the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the Poisson solver has to be solved globally, but for this solver, AMReX has several well-parallelized implementations.
+The aforementioned implementation of MPM also allows for good scalability, as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations from the grid onto the particles and from the particles onto the grid, even though race conditions have to be kept in mind in example for interpolations of values from different particles onto the same grid cell. Also, the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the Poisson solver has to be solved globally, but for this solver, AMReX has several well-parallelized implementations.
+
+**(???wieso hier Multifab und so nicht mehr in Lila?)**
 
 #### Accessing Data {#sec-parallelization-accessing-data}
 
@@ -814,11 +818,11 @@ Quelle: @GhostCells
 
 For the implementation, we use a staggered grid approach, so there must be two different Multifabs:
 
--   Multifab 1 (MF1), which holds the velocities on the grid points.
+-   Multifab 1 (MF1), which holds the velocities on the grid points (node centered).
 
--   Multifab 2 (MF2), which holds the pressure in the grid cells.
+-   Multifab 2 (MF2), which holds the pressure in the grid cells (cell centered).
 
-![Fractional Step Infographic](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex}
+![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which multifabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex}
 
 $()^{n}$, $(  )^{n+1}$, and $(  )^{*}$denote the old, the current, and the intermediate/fractional timestep.
 
@@ -851,8 +855,8 @@ The time loop could look like this:
 ```         
 for step in 0:max_time:
     Particle to grid
-    Calculate Forces
-    Grid to Particles
+    Calculate forces, acceleration and velocity
+    Grid to particles
     Move particles
 ```
 
@@ -886,9 +890,9 @@ As an interpolation function, a linear hat function is sufficient. Any higher de
 
 (See @sec-test-p2g for a visualization)
 
-TODO: picture of hat function and higher degree function in 1D as an example. Maybe even show diffusion.
+TODO: picture of hat function and higher degree function in 1D as an example. Maybe even show numerical diffusion. ???
 
-Creating a sum over all particles for every node is computationally too expensive. It is more efficient to loop over all the Particles and calculate the index of surrounding nodes from the particle's position in the grid. For particle $P$ in $x$ direction this would be:
+Creating a sum over all particles for every node is computationally too expensive. It is more efficient to loop over all the Particles and calculate the index of surrounding nodes from the particle's position in the grid. For particle $P$ in $x$ direction with grid size $\Delta x$ this would be:
 
 $$
 i_{lower} = \lfloor x_{pos} / \Delta x\rfloor
@@ -904,7 +908,7 @@ This skips all the computations where the particle is not in the kernel and $W_{
 
 ### Grid to Particle {#sec-grid-to-particle}
 
-TODO: Bild für grid to particle am besten auch wieder distance functoin
+TODO: Bild für grid to particle am besten auch wieder distance function ???
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
@@ -924,10 +928,12 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ![Because there is no interpolation function for the data points outside of the domain, the interpolation function at the boundary must adapt to always be one between the boundary and the last layer of cells. Else, conservation of interpolated values is not given.](images/prettier_picture.png){#fig-prettier_picture}
 
-#### Possibilities for a Level Set implementation in AMReX {#sec-impl-levelset}
+**(??? ich verstehe die Aussage und den Inhalt dieses Bildes nicht? Bitte genauer erklären)**
 
-AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary.\
-\$\\phi\$ is positive if the point lies inside the boundaries, negative if it is outside, and zero if it is on the boundary.\
+### Possibilities for a Level Set implementation in AMReX {#sec-impl-levelset}
+
+AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. **(??? was ist denn der () operator?)**\
+$\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
 
 ```         
@@ -950,11 +956,13 @@ Quelle: @noauthor_initializing_nodate
 
 Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems, repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008) **(??? Do we have a reference for this?)**.
 
-For our implementation, we adopt an algorithm proposed by @Filho 2017 **(??? Do we have a reference for this?)**, that uses reflective boundary conditions with collision detection. It is based on Newton's laws of motion, and changes in velocity due to friction or elasticity are modeled by adding a damping factor $C$, which is a number from zero to 1.0. Figure FIG4 **(??? Fix reference of figure)** gives a step-by-step explanation of the algorithm.
+For our implementation, we adopt an algorithm proposed by @Filho 2017 **(??? Do we have a reference for this?)**, that uses reflective boundary conditions with collision detection. It is based on Newton's laws of motion, and on the changes in velocity due to friction or elasticity which are modeled by adding a damping factor $C$, which is a factor from zero to one. Figure FIG4 **(??? Fix reference of figure)** gives a step-by-step explanation of the algorithm.
 
 ##### Algorithm. Physical reflective boundary conditions: collision detection and response {#sec-impl-boundarycondition}
 
 Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
+
+(??? d\^p, n_k und so erklaeren und wofuer die indizes stehen. )
 
 1.  Calculate how far away each particle's center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_1^{p}+d_k$.
 
@@ -966,7 +974,7 @@ Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and fin
 
     $x_{ref}^{p}=x_1^p−2(n_{k∗}⋅x_1^p+d_{k∗})n_k$
 
-5.  Adjust the particle's velocity to account for the impact $v^{p+1} = v^p - (1+C)*v^p$.
+5.  Adjust the particle's velocity to account for the impact $v^{p+1} = v^p - (1+C)v^p = - C v^p$.
 
 6.  Verify that the particle has returned to the interior of the domain after reflection.
 
@@ -978,11 +986,13 @@ Output: new positions of the centers of mass and particle velocities at the end 
 
 ![A Particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/elastic_bounce.png){#fig-elastic_bounce}
 
+**(??? e in the picture should be C right?)**
+
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
-There are two different types of boundary conditions in this free surface flow.
+There are two different types of boundary conditions in this free surface flow implementation.
 
-The first pressure boundary conditions are at the interface between the fluid and the walls. As **(??? Do you mean at?)** the walls, no interpolation is needed as we assume a constant pressure p in that direction, and therefore, it does not make a difference in which distance the wall, and therefore, the pressure boundary condition is applied to exactly. We assume that the walls are orthogonal in one direction and parallel in the other dimensions concerning our mesh. Therefore: $\frac{\partial p^{wall}}{\partial x} = 0$ holds in 1D, and using finite differences this results to: $\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$, from which we can follow that $p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
+The first pressure boundary conditions are at the interface between the fluid and the walls. At the walls, no interpolation is needed as we assume a constant pressure p in that direction (homogeneous neumann boundary condition). Consequently the exact distance at which the wall, and thus the pressure boundary condition, is applied exactly does not make a difference. We assume that the walls are orthogonal in one direction and parallel in the other dimensions concerning our mesh. Therefore: $\frac{\partial p^{wall}}{\partial x} = 0$ holds in 1D, and using finite differences this results to: $\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$, from which we can follow that $p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
 
 This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the Poisson solver).
 
@@ -1022,7 +1032,7 @@ with
 
 ![Example visualization, generated with the Exagoop framework.](images/Exagoop.png){#fig-Exagoop}
 
-To validate a MPM Solver, a dam break simulation can be conducted and compared to experimental data. The following setup was used to validate the Exagoop MPM Solver, which was also implemented in AMReX. The results of their dam break test case are shown in FigXXX **(??? Update figure reference)** and were generated by us with the following code @Exagoop_Code.
+To validate a MPM Solver, a dam break simulation can be conducted and compared to experimental data. The following setup was used to validate the Exagoop MPM Solver, which was also implemented in AMReX, as a reference example. The results of their dam break test case are shown in FigXXX **(??? Update figure reference)** and were generated by us with the following code @Exagoop_Code.
 
 The setup involves a rectangular water column that is initially confined between the left wall of the tank and a dam inside the tank, as sketched in @fig-setup_dambreak. The dam is instantaneously removed, and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted with the following values.
 
@@ -1047,11 +1057,11 @@ The recently described experimental configuration can be translated into an MPM 
 | Number of material points | 6250                              |
 | CFL number Max            | 0.1                               |
 
-For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce **(???reference)**. In order to compare our specific simulation with the experiment, evolution of normalized position of the waterfront with time will be compared.
+For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce **(???reference)**. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
 ![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront}
 
-### Test Cases {#sec-test}
+### Test Cases for our implementation {#sec-test}
 
 #### Poisson {#sec-tetst-poisson}
 
@@ -1071,25 +1081,25 @@ To test the particle-to-grid and grid-to-particle functions, a simple gradient i
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every timestep. This proved that the work is indeed distributed over all MPI ranks.
 
-![Different colors belong to different MPI ranks](images/MPI_Selection.png){#fig-test-mpi}
+![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi}
 
-Therefore, we can conclude that the parallelisation of the calculations on the particles, as well as the positional updates on the particles, are fully parallelised. Also, the calculations on the grid are parallelised. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the parallelisation of the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of the ghost cells (@sec-ghostcells) allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way, the structure of the grid and the particles onto the correct MPI ranks are guaranteed for every timestep. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX the solver is well optimized and adapted to the AMReX framework.
+Therefore, we can conclude that the parallelisation of the calculations on the particles, the positional updates on the particles and also the calculations on the grid are parallelised. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of the ghost cells (@sec-ghostcells) allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every timestep. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX the solver is well optimized and adapted to the AMReX framework.
 
 #### Diffusion and fully elastic Boundary Conditions {#sec-test-boundarycondition}
 
-As one component of the Navier-Stokes equation @eq-navier-stokes, we implemented the diffusive term in this example. As a demonstration, gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 @sec-boundary-conditions, as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time, the particles' velocities decrease, and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form @eq-acceleration-use-case-diffusion.
+As one component of the Navier-Stokes equation @eq-navier-stokes, we implemented the diffusive term in this example. As a demonstration, gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 @sec-boundary-conditions, as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time, the particles' velocities decrease, and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form:
 
 $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
 $$ {#eq-acceleration-use-case-diffusion}
 
-![Left Figure: Randomly spawned particles moving in random directions. Right Figure: Through viscous forces, the particles slow down and have reduced velocities (nearly all velocities are equal to zero after these timesteps).](images/paste-60.png){#fig-particles_velocity}
-
-#### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
+![Left Figure: Randomly spawned particles moving in random directions. Right Figure: The same simulation after several seconds. Through viscous forces, the particles slow down and have reduced velocities (nearly all velocities are equal to zero after several timesteps).](images/paste-60.png){#fig-particles_velocity}
 
 The colors represent the velocities of the particles in the y-direction. Where red and blue are high positive and negative velocities, and white denotes no or nearly no velocity. As expected, the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in the x and z-directions). Therefore, it is concluded that the diffusive term works as expected. Also, the advection term works as well as the particles are able to advect, dependent on their current velocities.
 
-In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form @eq-testcase-gravity
+#### Gravity and partially inelastic Boundary Conditions {#seq-Gravity-and-partially-inelastic-Boundary-Conditions}
+
+In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
 
 $$
 \vec{H}_i^{n+1} = \vec{g}
@@ -1097,17 +1107,17 @@ $$ {#eq-testcase-gravity}
 
 with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
-![The color of the particles represents the velocities in the z-direction. Blue represents a high negative velocity, red represents a high positive velocity, and white represents no velocity at all. As expected, the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force and other external forces work as well in the implementation.](images/paste-48.png){#fig-testcase-gravity}
+![The color of the particles represents the velocities in the z-direction. Blue represents a high negative velocity, red represents a high positive velocity, and white represents no velocity at all. As expected, the particles accelerate to the floor (gravitational force) and bounce back from the wall with a lower velocity than before. This shows that the partially elastic boundary conditions and the gravitational force (and potential other external forces) work as well in the implementation.](images/paste-48.png){#fig-testcase-gravity}
 
 ## Conclusion {#seq-conclusion}
 
-In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code, and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to (@li_wcmpm_2014). A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to (@li_wcmpm_2014). A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
-So, further implementation work and research have to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally, higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). These parts could not be finished due to the limited timeframe of the project. Especially the possibilities of mesh refinements, which are supported by AMReX, give this approach a huge potential for accurate and high-performing free surface flow simulations.
+So, further implementation work and research have to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally, higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach, using finite element basis functions and weak formulations to calculate the derivatives, could be pursued. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). These parts could not be finished due to the limited timeframe of the project. Especially the possibilities of mesh refinements, which are supported by AMReX, give this approach a huge potential for accurate and high-performing free surface flow simulations.
 
 ### Implemented Features and Achievements {#sec-Implemented-Features-and-Achievements}
 
-Many aspects of the implementation of a free surface flow simulation have already worked in the implemented code. Firstly, the creation of the data structures for the grids and the particles, as well as the initialization of the data on the grids and particles with initial values like velocities, worked well. Also, the 3D visualization of these calculations in ParaView (@paraview) was achieved both for the grids and the particles. Additionally, the interpolations from the particles to the grid and the interpolation from the grid to particles worked, and we were able to interpolate mass, momentum, acceleration, and other values successfully and correctly. Calculations on the particles and the advection or positional update of the particles were also successful, as well as calculating relevant equations on the Grid. Also, the entire Code was run and visualized on the CLAIX (@claix) High performance Cluster of RWTH Aachen University. It was achieved to distribute the grid nodes and therefore the calculations on the grid onto several MPI ranks, and therefore we managed to parallelise this part already. Similarly, the distribution of the particles onto different MPI ranks worked. Also, the connection between the MPI ranks and using the Ghost cells to access neighboring data values to calculate derivatives and gradients using finite differences was implemented fully. From these derivatives, we managed to calculate a working diffusive behavior for which the diffusive force and the resulting acceleration were interpolated from the grid onto the particles. And the redistribution of the particles after every step onto a MPI Rank, depending on their current position and the grid structure, worked. This means that the particles and the grid cells in the same regions access the same MPI Ranks and therefore, the interpolations from particles to grid and from grid to particles were parallelised as well. Also, we managed to solve equations using a Poisson solver given by AMReX. Due to the optimisations of this solver, which are included by AMReX, the entire code and calculation were parallelised (or optimised in the case of the non-local Poisson solver). Furthermore, we were able to create a realistic gravitational force as well as a bouncing boundary condition for fully elastic and partially inelastic collisions with the wall.
+Many aspects of the implementation of a free surface flow simulation have already worked in the implemented code. Firstly, the creation of the data structures for the grids and the particles, as well as the initialization of the data on the grids and particles with initial values like velocities, worked well. Also, the 3D visualization of these calculations in ParaView (@paraview) was achieved both for the grids and the particles. Additionally, the interpolations from the particles to the grid and the interpolation from the grid to particles worked, and we were able to interpolate mass, momentum, acceleration, and other values successfully and correctly. Calculations on the particles and the advection or positional update of the particles were also successful, as well as calculating relevant equations on the Grid. Also, the entire Code was run and visualized on the CLAIX (@claix) High performance Cluster of RWTH Aachen University. It was achieved to distribute the grid nodes and therefore the calculations on the grid onto several MPI ranks, and therefore we managed to parallelise this part already. Similarly, the distribution of the particles onto different MPI ranks worked. Also, the connection between the MPI ranks and using the Ghost cells to access neighboring data values to calculate derivatives and gradients using finite differences was implemented fully. From these derivatives, we managed to calculate a working diffusive behavior for which the diffusive force and the resulting acceleration were interpolated from the grid onto the particles. Furthermore the redistribution of the particles after every step onto a MPI Rank, depending on their current position and the grid structure, worked. This means that the particles and the grid cells in the same regions access the same MPI Ranks and therefore, the interpolations from particles to grid and from grid to particles were parallelised as well. Also, we managed to solve equations using a Poisson solver given by AMReX. Due to the optimisations of this solver, which are included by AMReX, the entire code and calculation were parallelised (or optimised in the case of the non-local Poisson solver). Furthermore, we were able to create a realistic gravitational force as well as a bouncing boundary condition for fully elastic and partially inelastic collisions with the wall.
 
 ### Unresolved Issues and Limitations {#sec-Unresolved-Issues-and-Limitations}
 
@@ -1117,17 +1127,15 @@ The inclusion of the pressure gradient from the old timestep proved to be very c
 
 ### Future Directions and Recommendations {#sec-Future-Directions-and-Recommendations}
 
-So, further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework. We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor could lead to more accurate and faster converging results. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Additionally, it should be tested if the condition of the divergence-free velocity field to create a correct mass conservation is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, maybe a few Poisson steps for the advected pressure or other techniques could be tested to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tested. This better predictor step could have a huge benefit for the computation, as it could reduce the steps needed for the Poisson solver to converge, as the initial prediction is already more accurate. Particularly as the Poisson solver mostly takes the most computational resources, and as the global problem is harder to parallelise and might therefore create a bottleneck.
+Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework. We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor could lead to more accurate and faster converging results. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Additionally, it should be tested if the condition of the divergence-free velocity field to create a correct mass conservation is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, maybe a few Poisson steps for the advected pressure or other techniques could be tested to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tested. This better predictor step could have a huge benefit for the computation, as it could reduce the steps needed for the Poisson solver to converge, as the initial prediction is already more accurate. This is particularly important as the Poisson solver mostly takes the most computational resources, and as the global problem is harder to parallelise and might therefore create a bottleneck.
 
-Moreover, another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued to obtain derivatives of higher consistency order. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). Furthermore, the possibilities and possible future implementation of an even further parallelisation of the simulation could be pursued. Specifically, the parallelisation of the interpolation (grid to particle and Particle to grid) could be verified or improved, as well as possible parallisations of the Level set function. Also, the possibilities of the speedups achieved using the parallelised Implementation with AMReX on an HPC Cluster could be tested. Moreover, the possibilities of mesh refinements for more accurate results, particularly at the liquid-air interface, may be interesting as well.
+Moreover, another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued to obtain derivatives of higher consistency order. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). Also, the possibilities of the speedups achieved using the parallelised Implementation with AMReX on an HPC Cluster could be tested. Moreover, the possibilities of mesh refinements for more accurate results, particularly at the liquid-air interface, may be interesting as well.
 
-This project work especially highlighted the possibilities of AMReX for the implementation of a Material Point Method that combines Particle and Grid calculations. And especially the possibilities of the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
+This project work highlighted the possibilities of AMReX for the implementation of a Material Point Method that combines Particle and Grid calculations. And especially the possibilities of the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
 
 TODO everything:
 
 Prio gerade:
-
--Texte durchegehen alle und korrrigieren (roter Faden) (Lukas dran)
 
 -fehlende Quelle bei: sec- mpm-advantages-compared-lagrangian suchen und einfuegen (Theo)
 
@@ -1138,6 +1146,8 @@ Prio gerade:
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
 
 -Fragezeichen (???) beantworten (Theo, Leif)
+
+-Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
 
