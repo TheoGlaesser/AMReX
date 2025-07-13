@@ -161,7 +161,7 @@ TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocit
 
 5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6. Repeat steps 2-5.
+6.  Repeat steps 2.-5.
 
 #### General Idea of timestepping {#sec-timestepping}
 
@@ -1103,7 +1103,7 @@ with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
 In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code, and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to (@li_wcmpm_2014). A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
-So, further implementation work and research have to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally, higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). These parts could not be finished due to the limited timeframe of the project. Especially the possibilities **(??? there is a possibilities too much or words missing, cuz possible future mesh refinements are still possibilities...)** and possible future mesh refinement, which are supported by AMReX, give this approach a huge potential for accurate and high-performing free surface flow simulations.
+So, further implementation work and research have to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally, higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). These parts could not be finished due to the limited timeframe of the project. Especially the possibilities of mesh refinements, which are supported by AMReX, give this approach a huge potential for accurate and high-performing free surface flow simulations.
 
 ### Implemented Features and Achievements {#sec-Implemented-Features-and-Achievements}
 
@@ -1155,78 +1155,75 @@ eventuell (ganz am Ende):
 
 spelling and writing questions:
 
-- american (-ize, -or, -er) or british (-ise, -our, -re) spelling?
+-   american (-ize, -or, -er) or british (-ise, -our, -re) spelling?
 
-- beginning of all words in title capitalized?
+-   beginning of all words in title capitalized?
 
-- write out numbers? 
+-   write out numbers?
 
-- For lists and bullet points, use complete sentences?
+-   For lists and bullet points, use complete sentences?
 
-- this: $m$: mass of the particle \[$kg$\] ($\in \mathbb{R}$)
-or that: $m$: Mass of the particle \[$kg$\] ($\in \mathbb{R}$)
+-   this: $m$: mass of the particle \[$kg$\] ($\in \mathbb{R}$) or that: $m$: Mass of the particle \[$kg$\] ($\in \mathbb{R}$)
 
-- uniform bullet points? 
+-   uniform bullet points?
 
-following words capitalized throughout text or not? 
+following words capitalized throughout text or not?
 
-- particle
+-   particle
 
-- particle in cell
+-   particle in cell
 
-- grid
+-   grid
 
-- level set 
+-   level set
 
-- kernel
+-   kernel
 
-- pressure
+-   pressure
 
-- poisson
+-   poisson
 
-- basis function
+-   basis function
 
-- volume
+-   volume
 
-- isosurface
+-   isosurface
 
-- implementation
+-   implementation
 
-- boxes
+-   boxes
 
-- box
+-   box
 
-- attributes
+-   attributes
 
-- multiFab
+-   multiFab
 
-- data
+-   data
 
-- domain
+-   domain
 
-- free surface flow
+-   free surface flow
 
-- code 
+-   code
 
 with - or wo -
 
-- particle-in-cell
+-   particle-in-cell
 
-- von-Neumann
+-   von-Neumann
 
-- central-differences
+-   central-differences
 
-- node-centered
+-   node-centered
 
-- cell-centered
+-   cell-centered
 
-- liquid-gas-interface or liquid-gas interface
+-   liquid-gas-interface or liquid-gas interface
 
-- particle to grid
+-   particle to grid
 
-- grid to particle
-
-
+-   grid to particle
 
 nichtgenutzte Quellen: (kann man Ende weg)
 
