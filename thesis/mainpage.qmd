@@ -42,7 +42,7 @@ And also, MPM allows contact and direct interactions between particles, which cr
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) (@monaghan_sphim3_1994). These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
-But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, as the pressure in example results from the density gradient, which is again dependent on the amount and the density of the particles **(??? somethings missing: x leads to y, as the pressure in an example, which depends on z, does something.)**. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities. **(Quelle)**
+But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities. **(Quelle)**
 
 Additionally, in particle-based methods, we do not have a direct spatial structure that we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities, this can be a big issue, as it is unclear at what distance to search for neighboring particles. MPM, on the other hand, uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDEs can be solved.
 
@@ -52,7 +52,7 @@ Therefore, MPM methods are good, especially for certain types of problems. These
 
 #### Disadvantages: {#sec-general-disadvantages}
 
-But we also must acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is **(??? word missing)** especially if linear interpolations are used and they neglect structures of higher order. For example, an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information (@chandra_stabilized_2024).
+But we also must acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used as they neglect structures of higher order. For example, an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information (@chandra_stabilized_2024).
 
 Furthermore, we also have a higher computational effort as we calculate on particles and on the grid and keep interpolating every particle and grid point in every timestep. This is of course also linked to higher memory usage.
 
@@ -66,7 +66,7 @@ There are several approaches to combining Eulerian and Lagrangian methods for fr
 
 One major issue remained: the accurate representation and tracking of the free surface. Level Set methods (@osher_levelset_1988) try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or the liquid component (@osher_levelset_1988).
 
-Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods (@sulsky_mpm_1994) have been created. Most MPM methods use a PIC, FLIP (@li_wcmpm_2014) or combined PIC-FLIP (@zhang_impm_2017) **(Quelle:** **iMPM and** **another for** **PIC/FIP combined ???)** interpolation to update the particles' positions. The original MPM method (@sulsky_mpm_1994) was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well (@zhang_impm_2017 and @li_wcmpm_2014).
+Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods (@sulsky_mpm_1994) have been created. Most MPM methods use a PIC, FLIP (@li_wcmpm_2014) or combined PIC-FLIP (@zhang_impm_2017) interpolation to update the particles' positions. The original MPM method (@sulsky_mpm_1994) was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well (@zhang_impm_2017 and @li_wcmpm_2014).
 
 One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (@li_wcmpm_2014). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations (@li_wcmpm_2014).\
 One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of an incompressible Material Point Method (iMPM) (@zhang_impm_2017). iMPM was created as an alternative to WCMPM and was based on the fully incompressible Navier-Stokes equations to see if the problems the WCMPM faced, while simulating free surface flows, can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation and therefore simulation, and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to lose energy through the interpolation, with the less stable FLIP interpolation, which conserves the energy better (@zhang_impm_2017). For the tracking of the surface (liquid-gas-interface), the aforementioned Volume set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
@@ -155,37 +155,37 @@ TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocit
 
 2.  particle to grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass)
 
-3. Calculate gradients and derivatives on the grid in order to calculate the force, acceleration, and velocity at every necessary grid point
+3.  Calculate gradients and derivatives on the grid in order to calculate the force, acceleration, and velocity at every necessary grid point
 
-4. Grid to particle transfer to interpolate the velocities or accelerations from the grid point onto every particle
+4.  Grid to particle transfer to interpolate the velocities or accelerations from the grid point onto every particle
 
-5. Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
+5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6. Repeat steps 2-6.\
+6. Repeat steps 2.-5.
 
 #### General Idea of timestepping {#sec-timestepping}
 
-1. Calculate acceleration or grid velocities dependent on the interpolations from the Grid
+1.  Calculate acceleration or grid velocities dependent on the interpolations from the Grid
 
-2. Calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
+2.  Calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
 
     $$
-    \vec{v}_p^{n+1} = \vec{v}_p^{n}+ I( \Delta t \vec{a}_p^{n} )
-    $$ {#eq-velocity-update-indirect}
+     \vec{v}_p^{n+1} = \vec{v}_p^{n}+ I( \Delta t \vec{a}_p^{n} )
+     $$ {#eq-velocity-update-indirect}
 
     Or immediately from the interpolated grid velocity (PIC):
 
     $$
-    \vec{v}_p^{n+1} = I( \vec{v}_i^{n+1} )
-    $$ {#eq-velocity-update-direct}
+     \vec{v}_p^{n+1} = I( \vec{v}_i^{n+1} )
+     $$ {#eq-velocity-update-direct}
 
-3.  position from old position and velocity: **(??? What happens with the position? Is it calculated?)**
+3.  Calculate the position from the old position and the calculated velocity:
 
     $$
     \vec{x}_p^{n+1} = \vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
     $$ {#eq-postion-update}
 
-4. Repeat steps 1-3.
+4.  Repeat steps 1-3.
 
     the small indice $()_p$ denotes the indice of the particle and $()_i$ denotes the indice of the grid.
 
@@ -279,7 +279,7 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 #### Limitations of this approach and reasons for choosing an alternative approach {#sec-sph-limitations}
 
-In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore, highly nonphysical behavior. Especially implementing correct and **(??? Why and?)** physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) (@zhang_impm_2017). The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
+In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore, highly nonphysical behavior. Especially implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in the incompressible Material Point Method (iMPM) (@zhang_impm_2017). The iMPM implementations showed more numerically stable and physically accurate results in papers and therefore seemed to be a promising approach.
 
 But a similar full implementation of an MPM method, which makes use of an equation of state, can be seen in the WCMPM paper (@li_wcmpm_2014). An implementation of an SPH method with the same approach can be compared in the Free Surface SPH Paper (@monaghan_sphim3_1994).
 
@@ -311,7 +311,11 @@ $$ {#eq-poisson-general}
 
 This is the equation we use to decouple pressure and velocity in our fractional steps.
 
-Even though in our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included in $u^*$. **(??? Even though what? E.g. Even though this happens, we do this)**
+In our implementation we only calculate a pressure correction $p_{corr}$ as the old pressure is already included in the velocity prediction $u^*$. Therefore for our implementation the equation results in:
+
+$$
+\nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
+$$
 
 #### fractional step methods in iMPM {#seq-fractional-step-impm}
 
@@ -357,7 +361,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
         $\vec{n}$: unit normal of the surface
 
-        $h$: Artificial thickness of the Boundary layer, which is used as the traction, is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by h. 
+        $h$: Artificial thickness of the Boundary layer, which is used as the traction, is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by h.
 
         For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM (@zhang_impm_2017).
 
@@ -442,7 +446,7 @@ $$
 \vec{v}_p^{n+1}=\vec{v}_{p,FLIP}^{n+1}=\vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1}-\vec{v}_i^{n})
 $$ {#eq-FLIP-update}
 
-Also, for now we used **(??? Do we still use(!) this or up until now we used(!) this?)** the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well (@li_wcmpm_2014).
+Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well (@li_wcmpm_2014).
 
 As our method is a MPM method, we do not need to include the advection term in the momentum equation. This is due to the fact that the advection is already included in the particles' positions and velocities as we utilize a Lagrangian View.
 
@@ -480,7 +484,7 @@ This results in the following scheme:
     p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}
     $$ {#eq-own-code-p-n1}
 
-7.  Velocity and acceleration correction step **(???use sentences?)**
+7.  The velocity and acceleration are corrected using the calculated pressure correction (corrector step)
 
     $$
     \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
@@ -567,7 +571,7 @@ $$
 \alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)}
 $$ {#eq-collocated-grid-alpha}
 
-But this method is not always able to stabilize the methods **(??? Stabilize which method?)**. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure, the method has a positive impact. Furthermore, the accuracy, the convergence and the computational efficiency will be reduced by this method.
+But this method is not always able to stabilize the fractional step methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure, the method has a positive impact. Furthermore, the accuracy, the convergence and the computational efficiency will be reduced by this method.
 
 For that reason, another approach was tested and utilized.
 
@@ -599,7 +603,7 @@ When shifting the pressure values by half a cell, the central differences work f
 
 ![Pressure Gradient (blue) perfectly representing the underlying pressure (black) when saving the pressure in the cells (at $x_{i+\frac{1}{2}}$).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
 
-The dark blue lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the shifted discrete points. In @fig-checkerboard_pressure_wlines, the approximation of the pressure gradient can be seen. In the given example **(??? Which example? Maybe reference?)**, they would be approximated accurately.
+The dark blue lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the shifted discrete points. In @fig-checkerboard_pressure_wlines, the approximation of the pressure gradient can be seen. In the given example ( @fig-checkerboard_pressure_wlines), the pressure gradient would be approximated accurately.
 
 ### Level Set Method {#sec-Level-Set}
 
@@ -620,7 +624,6 @@ For that, a function is implemented for every particle that calculates the signe
 -   $\phi_{p,i} > 0$: The point is outside of the radius of the particle.
 
 This is achieved by using the following function, which approximates a signed distance function for each particle, where $\vec{x}_p$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point) : $\phi_{p,i} = \|\ \vec{x}_i - \vec{x}_p \|_2 -r$
-
 
 ![Shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1), and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also, it can be seen how values inside the enclosed region have negative values, while points outside have positive values.](images/level_set_circle.png){#fig-level_set_circle}
 
@@ -708,7 +711,7 @@ We determine our timestep size based on our current velocities, the grid size, a
 
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns, and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
 
-Amrex provides block-structured adaptive mesh refinement algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
+Amrex provides block-structured adaptive mesh refinement (AMR) algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
 
 In our Code and examples, we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
 
@@ -953,7 +956,7 @@ For our implementation, we adopt an algorithm proposed by @Filho 2017 **(??? Do 
 
 Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
 
-1. Calculate how far away each particle's center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_1^{p}+d_k$.
+1.  Calculate how far away each particle's center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_1^{p}+d_k$.
 
 2.  Check for possible collision planes $d_k^{p}$ \< 0.
 
@@ -967,7 +970,7 @@ Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and fin
 
 6.  Verify that the particle has returned to the interior of the domain after reflection.
 
-7. If the particle has not returned to the domain, then **(??? Then what?)**
+7.  If the particle has not returned to the domain, then **(??? Then what?)**
 
 8.  Repeat steps 2-7 until the particle returns to the domain.
 
@@ -1036,13 +1039,13 @@ The recently described experimental configuration can be translated into an MPM 
 
 ![The container, where the Water is contained in, with corresponding boundary conditions.](images/paste-59.png){#fig-container_BC}
 
-|                           |             |
-|---------------------------|-------------|
-| Domain Size               | 0.5m x 0.4m |
-| Background grid size:     | 75x80       |
+|                           |                                   |
+|---------------------------|-----------------------------------|
+| Domain Size               | 0.5m x 0.4m                       |
+| Background grid size:     | 75x80                             |
 | Shape Functions           | Linear hat **(???Hat function?)** |
-| Number of material points | 6250        |
-| CFL number Max            | 0.1         |
+| Number of material points | 6250                              |
+| CFL number Max            | 0.1                               |
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce **(???reference)**. In order to compare our specific simulation with the experiment, evolution of normalized position of the waterfront with time will be compared.
 
@@ -1279,5 +1282,4 @@ Quelle semi explicit granular and fluid @he_high-performance_2024 )
 
 Quelle Paraview: @paraview
 
-Quelle CLAIX RWTH: @claix
-all our calculations happen only in directly (also diagonally) neighboring Cells.
+Quelle CLAIX RWTH: @claix all our calculations happen only in directly (also diagonally) neighboring Cells.
