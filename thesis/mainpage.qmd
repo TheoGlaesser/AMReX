@@ -161,7 +161,7 @@ TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocit
 
 5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6.  Repeat steps 2.-5.
+6.  Repeat steps 2-5.
 
 #### General Idea of timestepping {#sec-timestepping}
 
