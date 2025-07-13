@@ -1137,9 +1137,9 @@ Prio gerade:
 
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
 
--text auf grammatik und so durchlesen (Tara)
+-Fragezeichen (???) beantworten (Theo, Leif)
 
--Thesis in PDF form durchgehen und gucken ob alles gut aussieht
+-Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
 
 -abstract schreiben (Zotero PDF dazu durchlesen erst)
 
@@ -1155,19 +1155,19 @@ eventuell (ganz am Ende):
 
 spelling and writing questions:
 
--   american (-ize, -or, -er) or british (-ise, -our, -re) spelling?
+-   american (-ize, -or, -er) or british (-ise, -our, -re) spelling?-\> british oder das was schneller geht/weniger zu aendern ist
 
--   beginning of all words in title capitalized?
+-   beginning of all words in title capitalized? -\> alles klein ausser Satzanfang
 
--   write out numbers?
+-   write out numbers? -\> zahlen unter 10 ausschreiben ausser im Mathe Formeln
 
--   For lists and bullet points, use complete sentences?
+-   For lists and bullet points, use complete sentences? -\> ja
 
--   this: $m$: mass of the particle \[$kg$\] ($\in \mathbb{R}$) or that: $m$: Mass of the particle \[$kg$\] ($\in \mathbb{R}$)
+-   this: $m$: mass of the particle \[$kg$\] ($\in \mathbb{R}$) or that: $m$: Mass of the particle \[$kg$\] ($\in \mathbb{R}$) -\> gross da Satzanfang
 
--   uniform bullet points?
+-   uniform bullet points? -\> ja Punkte gerne wenn das mit der Einrueckung klappt (deswegen war es bis jetzt an manchen stellen verschieden gemacht)
 
-following words capitalized throughout text or not?
+following words capitalized throughout text or not? : -\> alles klein
 
 -   particle
 
@@ -1207,7 +1207,7 @@ following words capitalized throughout text or not?
 
 -   code
 
-with - or wo -
+with - or wo - : -\> ohne - benutzen
 
 -   particle-in-cell
 
