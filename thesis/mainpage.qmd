@@ -711,21 +711,20 @@ We determine our timestep size based on our current velocities, the grid size, a
 
 As node architectures have been changing dramatically, particularly with the growing adoption of hybrid nodes featuring GPU accelerators, it becomes more difficult to write and maintain high-performance codes. AMReX addresses this by abstracting away MPI and other parallelization concerns, and thus makes it easier for us to write a high-performance MPM Implementation. Additionally, because AMReX is architecture-independent, it ensures that our implementation remains performant on both current and future hardware platforms.
 
-Amrex provides block-structured adaptive mesh refinement (AMR) algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas.
+Amrex provides block-structured adaptive mesh refinement (AMR) algorithms to solve partial differential equations. The idea behind block-structured AMR is to overlay important regions with higher resolution grids. This results in a hierarchical structure with coarse grids over the full domain and finer grids in important areas[@zhang_amrex_2019].
 
 In our Code and examples, we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
 
-Quelle: Amrex paper @zhang_amrex_2019 TODO Leif: wo genau soll die Quelle hin? was zitiert/ beweist sie?
 
 ### Components {#seq-amrex-components}
 
-The most basic data structures in AMReX are Boxes, which define a rectangular index space: a BoxArray (@BoxArray), which is a collection of boxes that cover the computational domain, and a DistributionMapping (@DistributionMapping, which specifies which boxes are distributed to which MPI rank.
+The most basic data structures in AMReX are Boxes, which define a rectangular index space: a BoxArray [@BoxArray], which is a collection of boxes that cover the computational domain, and a DistributionMapping [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
 
 On top of that, there are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
 
 #### Multifab {#seq-armex-multifab}
 
-The MultiFab is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
+The MultiFab[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
 
 ```         
 for every MultiFabRegion in MultiFab:
@@ -745,29 +744,23 @@ For node-centered data, the `BoxArray` gets extended by one cell in every spatia
 
 To iterate over the data, the `MFIter` class can be used. It ensures that every MPI rank only iterates over the data that is assigned to it.
 
-Quelle: @FabArray
-
 ##### MultiCutFab {#sec-amrex-multifabgrid}
 
 A `MulitCutFab` holds data for arbitrary shapes placed in the grid. This is useful for setting boundary conditions for moving boundaries, like a free surface, that do not necessarily cut perfectly along the nodes of the grid.
 
 #### Particle Container {#seq-particle-container}
 
-The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity, and mass. AMReX provides the `ParticleContainer` class, which must be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes are divided into 4 categories: integer or floating point data, and for each of those, if the data is stored AoS or SoA style **(???reference to figures?)**. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
+The Lagrange representation of the fluid is saved on particles. All particles hold the same attributes: position, velocity, and mass. AMReX provides the `ParticleContainer` class, which must be extended with the number of attributes for each particle. The position is always already included. The rest of the Attributes are divided into 4 categories: integer or floating point data, and for each of those, if the data is stored AoS (@fig-AoS) or SoA (@fig-SoA) style. This is mainly to increase performance and cache utilization. Mixing AoS and SoA data can be tricky, as fetching the data is done differently for both methods.
 
 ![Array of Structs (AoS) saves each Particle next to each other in Memory.](images/AoS.png){#fig-AoS}
 
 ![Structs of Arrays (SoA) saves an array for every particle attribute.](images/SoA.png){#fig-SoA}
 
-**(???AoS erklaeren)**
-
 > There is also a `NeighborParticleContainer`, which extends the `ParticleContainer` with the added functionality of providing a list of nearby particles when iterating over them. This can be useful for SPH methods (@sec-sph-method), as they often calculate forces directly between two particles. For MPM, this is not needed.
 
-The `ParticleContainer` breaks the domain up into `ParticleTile`s **(??? Doesn’t look good)**. Each `ParticleTile` holds the subset of particles that lies in its domain. Those tiles get distributed over available MPI ranks. The Iterator `ParIter` object **(??? Is the object necessary? Disrupts the reading flow)**, which must be extended into a new class with the same number of particle attributes as the `ParticleContainer`, allows the iteration over all particles. When iterating over it, the MPI ranks automatically only iterate over particles in their `ParticleTile`.
+The `ParticleContainer`(@ParticleContainer) breaks the domain up into `ParticleTiles`. Each `ParticleTile` holds the subset of particles that lies in its domain. Those tiles get distributed over available MPI ranks. The Iterator `ParIter`, which must be extended into a new class with the same number of particle attributes as the `ParticleContainer`, allows the iteration over all particles. When iterating over it, the MPI ranks automatically only iterate over particles in their `ParticleTile`.
 
 To access both particle and grid data in the same loop, the `ParticleIterator` can be used as an Index for the `MultiFab` to get a multi-dimensional Array that holds the data in the same domain as the `ParticleTile` that is currently iterated over. In MPM, this is used when interpolating particle data onto the grid and vice versa.
-
-Quelle: @ParticleContainer
 
 ### Parallelization {#sec-Parallelization}
 
@@ -775,11 +768,9 @@ AMReX, in its core is built to be run on MPI systems with GPU acceleration, so e
 
 The aforementioned implementation of MPM also allows for good scalability, as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations from the grid onto the particles and from the particles onto the grid, even though race conditions have to be kept in mind in example for interpolations of values from different particles onto the same grid cell. Also, the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the Poisson solver has to be solved globally, but for this solver, AMReX has several well-parallelized implementations.
 
-**(???wieso hier Multifab und so nicht mehr in Lila?)**
-
 #### Accessing Data {#sec-parallelization-accessing-data}
 
-When iterating over data, there must first be a loop iterating over the MPI representation of the Data (Boxes for the Multifab and ParticleTiles for the ParticleContainer). There are Iterator Structs for the MultiFab and the ParticleContainer to streamline this operation. In this loop is another loop, accessing the actual data. This is often a dispatch to the graphics card to further parallelize the computation.
+When iterating over data, there must first be a loop iterating over the MPI representation of the Data (`Boxes` for the `MultiFab` and `ParticleTiles` for the `ParticleContainer`). There are Iterator Structs (@MFIter) for the `MultiFab` and the `ParticleContainer` to streamline this operation. In this loop is another loop, accessing the actual data. This is often a dispatch to the graphics card to further parallelize the computation.
 
 ```         
 for (Iterator i; i++) {               // MPI Parallelism
@@ -790,11 +781,9 @@ for (Iterator i; i++) {               // MPI Parallelism
 }
 ```
 
-Quelle: @MFIter
-
 #### Ghost cells {#sec-ghostcells}
 
-Because the domain is subdivided over many Boxes over MPI processes, there are problems when interpolating values from the particles to the grid (more @sec-particle-to-grid). When iterating over Particles, we only pull the particle and grid data that belong to one box. When a particle in Box A now writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
+Because the domain is subdivided over many `Boxes` over MPI processes, there are problems when interpolating values from the particles to the grid (more @sec-particle-to-grid). When iterating over Particles, we only pull the particle and grid data that belong to one box. When a particle in Box A now writes a value into a grid point in Box B, the value gets dropped, because the data of Box B lives on another MPI Process. This creates "Lines" of missing mass in between the Boxes.
 
 ::: grid
 ![Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in Box A may interpolate onto grid points in Box B.](images/boxa_boxb.png){#fig-boxa_boxb}
@@ -804,7 +793,7 @@ Because the domain is subdivided over many Boxes over MPI processes, there are p
 ![scanlines also exist when interpolating from the Grid to the Particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d}
 :::
 
-This issue can be fixed with ghost cells (or grow cells in AMReX). This Grows the Boxes that divide the Domain so they overlap. Because every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
+This issue can be fixed with ghost cells (@GhostCells) (or grow cells in AMReX). This Grows the Boxes that divide the Domain so they overlap. Because every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
 
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
@@ -814,11 +803,9 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 ![When using Ghost cells, the lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines}
 :::
 
-Quelle: @GhostCells
-
 ## Implementation {#sec-impl}
 
-For the implementation, we use a staggered grid approach, so there must be two different Multifabs:
+For the implementation, we use a staggered grid approach, so there must be two different `MultiFabs`:
 
 -   Multifab 1 (MF1), which holds the velocities on the grid points (node centered).
 
@@ -846,9 +833,9 @@ $\vec{g}$ : gravitational acceleration \[$\frac{m}{s^2}$\] ($\in \mathbb{R}^{3}$
 
 $\Delta t$: the timestep size for our current step \[$s$\] ($\in \mathbb{R}$ )
 
-MF1: the node-centered multifab, which mainly stores the velocities
+MF1: the node-centered MultiFab, which mainly stores the velocities
 
-MF2: the cell-centered multifab, which mainly stores the pressure corrector
+MF2: the cell-centered MultiFab, which mainly stores the pressure corrector
 
 ### Time loop pseudo code {#sec-impl-timeloop}
 
@@ -892,8 +879,6 @@ As an interpolation function, a linear hat function is sufficient. Any higher de
 
 (See @sec-test-p2g for a visualization)
 
-TODO: picture of hat function and higher degree function in 1D as an example. Maybe even show numerical diffusion. ???
-
 Creating a sum over all particles for every node is computationally too expensive. It is more efficient to loop over all the Particles and calculate the index of surrounding nodes from the particle's position in the grid. For particle $P$ in $x$ direction with grid size $\Delta x$ this would be:
 
 $$
@@ -909,8 +894,6 @@ Then, for every surrounding node, the influence $W_{ij}\phi_{particle}$ is added
 This skips all the computations where the particle is not in the kernel and $W_{ij} = 0$.
 
 ### Grid to Particle {#sec-grid-to-particle}
-
-TODO: Bild für grid to particle am besten auch wieder distance function ???
 
 Interpolating from the grid nodes to the particles is very similar to interpolating from the particles to the grid:
 
@@ -928,15 +911,17 @@ When creating the MultiFab objects, this DistributionMapping is passed to both M
 
 The points of the cell-centered grid do not lie on the boundary of the domain. This has to be considered when choosing an interpolation function for the nodes near the boundary.
 
-![Because there is no interpolation function for the data points outside of the domain, the interpolation function at the boundary must adapt to always be one between the boundary and the last layer of cells. Else, conservation of interpolated values is not given.](images/prettier_picture.png){#fig-prettier_picture}
+> $\sum{W_{ij}} = 1$ has to be satisfied for valid interpolation functions. For cell centered data, the interpolation function for the cells at the boundary needs to be $W_{ij} = 1$. (@fig-interpolation-boundary)
 
-**(??? ich verstehe die Aussage und den Inhalt dieses Bildes nicht? Bitte genauer erklären)**
+![Interpolation function at the boundary](images/prettier_picture.png){#fig-interpolation-boundary}
 
 ### Possibilities for a Level Set implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom Level set with `Embedded Boundaries`. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. **(??? was ist denn der () operator?)**\
+AMReX provides functionality to implement a custom Level set with `Embedded Boundaries` (@noauthor_initializing_nodate). For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary.
 $\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
+
+> In c++ the `()` operator can be overloaded for classes. Classes then can be called like functions.
 
 ```         
 class MyLevelSet {
@@ -951,8 +936,6 @@ This structure then gets passed into a *shop*, which AMReX uses to cut the cells
 
 The Poisson problem for the pressure, for example, can then be solved with the `Embedded Boundaries` aware Poisson solver `MLEBABecLap`.\
 As input, the solver takes the *shop* that is created with our implicit function. Setting homogeneous Dirichlet boundary conditions, needed for the pressure solver, is then as simple as calling `solver.setEBDirichlet(mf_boundary)` where `mf_boundary` is a `MultiCutFab` ( @sec-amrex-multifabgrid ) containing the values at the boundary.
-
-Quelle: @noauthor_initializing_nodate
 
 #### Boundary conditions {#sec-boundary-conditions}
 
