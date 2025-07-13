@@ -1126,8 +1126,6 @@ Prio gerade:
 
 -Thesis durchgehen und references zu fig, eq, sec/überschriften einfuegen wo es sinn ergibt
 
--Welche Quelle wofuer genau im Text? Quellen in den Text selber einfuegen (Leif)
-
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
 
 -Fragezeichen (???) beantworten (Theo, Leif)
