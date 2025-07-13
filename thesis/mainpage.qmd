@@ -42,7 +42,7 @@ And also, MPM allows contact and direct interactions between particles, which cr
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) (@monaghan_sphim3_1994). These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
-But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities. **(Quelle)**
+But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities. **(Quelle)**
 
 Additionally, in particle-based methods, we do not have a direct spatial structure that we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities, this can be a big issue, as it is unclear at what distance to search for neighboring particles. MPM, on the other hand, uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDEs can be solved.
 
@@ -161,7 +161,7 @@ TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocit
 
 5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6. Repeat steps 2.-5.
+6. Repeat steps 2-5.
 
 #### General Idea of timestepping {#sec-timestepping}
 
