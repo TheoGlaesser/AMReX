@@ -10,7 +10,7 @@ TODO: Am ende einen guten schreiben
 
 ![3D simulation of a dam break, made with MPM framework Exagoop (@Exagoop_Code)](images/Exagoop3d.png){#fig-Exagoop3d}
 
-In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behavior of waves in shallow waters, metal casting processes or in open channel streams.
+In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dam break scenarios, the behavior of waves in shallow waters, metal casting processes or in open channel streams.
 
 The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (@li_wcmpm_2014)
 
@@ -161,7 +161,7 @@ TODO: Bild general MPM steps (several frames: 1. particle velocities, 2. velocit
 
 5. Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
 
-6. Repeat steps 2-6\
+6. Repeat steps 2-6.\
 
 #### General Idea of timestepping {#sec-timestepping}
 
@@ -511,7 +511,7 @@ This results in the following scheme:
     \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
     $$ {#eq-G2P-pressure-update-3}
 
-11. Repeat steps 2 - 10.
+11. Repeat steps 2-10.
 
 TODO Finite differenz Gleichungen der Schritte einfügen ?
 
@@ -969,7 +969,7 @@ Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and fin
 
 7. If the particle has not returned to the domain, then **(??? Then what?)**
 
-8.  Repeat steps 2 to 7 until the particle returns to the domain.
+8.  Repeat steps 2-7 until the particle returns to the domain.
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
@@ -1149,6 +1149,81 @@ eventuell (ganz am Ende):
 -Code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen
 
 -MPI benchmark (Grid und particle Rank) (Theo im Juli/August ?)
+
+spelling and writing questions:
+
+- american (-ize, -or, -er) or british (-ise, -our, -re) spelling?
+
+- beginning of all words in title capitalized?
+
+- write out numbers? 
+
+- For lists and bullet points, use complete sentences?
+
+- this: $m$: mass of the particle \[$kg$\] ($\in \mathbb{R}$)
+or that: $m$: Mass of the particle \[$kg$\] ($\in \mathbb{R}$)
+
+- uniform bullet points? 
+
+following words capitalized throughout text or not? 
+
+- particle
+
+- particle in cell
+
+- grid
+
+- level set 
+
+- kernel
+
+- pressure
+
+- poisson
+
+- basis function
+
+- volume
+
+- isosurface
+
+- implementation
+
+- boxes
+
+- box
+
+- attributes
+
+- multiFab
+
+- data
+
+- domain
+
+- free surface flow
+
+- code 
+
+with - or wo -
+
+- particle-in-cell
+
+- von-Neumann
+
+- central-differences
+
+- node-centered
+
+- cell-centered
+
+- liquid-gas-interface or liquid-gas interface
+
+- particle to grid
+
+- grid to particle
+
+
 
 nichtgenutzte Quellen: (kann man Ende weg)
 
