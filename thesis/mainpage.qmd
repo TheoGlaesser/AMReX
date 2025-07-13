@@ -10,7 +10,7 @@ TODO: Am ende einen guten schreiben
 
 ![3D simulation of a dam break, made with MPM framework Exagoop (@Exagoop_Code)](images/Exagoop3d.png){#fig-Exagoop3d}
 
-In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behaviour of waves in shallow waters, metal casting processes or in open channel streams.
+In numerical fluid dynamics the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dambreak scenarios, the behavior of waves in shallow waters, metal casting processes or in open channel streams.
 
 The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas-interface (in most cases the interface between water and air) especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. (@li_wcmpm_2014)
 
@@ -30,15 +30,15 @@ MPM was chosen as it combines the strength of both particle and grid methods to 
 
 #### MPM advantages compared to (Eulerian) grid-based methods {#seq-mpm-advantages-euler}
 
+TODO Quelle large deformations in MPM besser: <https://journal.ugm.ac.id/v3/JCEF/article/view/3524/2121>
+
 The most commomly known Eularian methods which are also utilized for free surface flow simulations are the Finite Element Method (FEM) (@hervouet_hydrodynamics_2007, @cairncross_finite_2000, @maronnier_numerical_1999) and the Finite Volume Method (FVM) (@hiro_finite-volume_1993).
 
-FEM and other grid based methods have the drawback that the advection term in the navier stokes equation is descretized on the grid or mesh which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid based method (@hiro_finite-volume_1993) as MPM advects particles instead and only the interpolation functions create a numerical diffusion.
+FEM and other grid based methods have the drawback that the advection term in the navier stokes equation is descretized on the grid or mesh which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid based method (@hiro_finite-volume_1993) as MPM advects particles instead and only the interpolation functions create a numerical diffusion(@chandra_stabilized_2024).
 
-Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation.
+Furterhmore MPM is better at handling large deformations as the grid is only used temporary and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach as the original Grid positions and therefore the material points may experience large deformations whereas the grid stays at the same position. This can in turn lead to numerical issues as the numerical diffusion increases and it is harder to ensure the mass conservation **(Quelle large deformations in MPM besser)**.
 
 And also MPM allows contact and direct interactions between particles which create a lot of new possibilities for our applications, use cases and also for the boundary conditions.
-
-@chandra_stabilized_2024 ????
 
 #### MPM advantages compared to (Lagragian) particle-based methods {#sec- mpm-advantages-compared-lagrangian}
 
@@ -48,21 +48,19 @@ But SPH and similar Lagragian methods have several limitations as well. Large de
 
 Additionally in particle based method we do not have a direct spatial structure which we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities this can be a big issue as it is unclear in which distance to search for neighboring particles. MPM on the other hand uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDE's can be solved.
 
-MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities are limited in particle-based methods as the values cannot be calculated independently. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies. Only the often used poisson solver for MPM methods is non local but AMReX provides parallelised implementations for these solvers already.
+MPM methods are also easier to parallelize as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities are limited in particle-based methods as the values cannot be calculated independently. But the interpolation onto the grid as well as the calculations on the grid can still be well parallelized as there are only local and very limited dependencies. Only the often used poisson solver for MPM methods is non local but AMReX provides parallelized implementations for these solvers already.
 
 Therefore MPM methods are good especially for certain types of problems. These include large structural deformations, granular flows, free surface flows and the combination of fluid and granular flows.
 
 #### Disadvantages: {#sec-general-disadvantages}
 
-But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This is especially if linear interpolations are used and they neglect structures of higher order. In example an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may to inaccurate results or to numerical instabilities in certain cases due to a loss of information.
+But we also have to acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation and a part of the kinetic energy might get lost in the mapping. This is especially if linear interpolations are used and they neglect structures of higher order. In example an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or to numerical instabilities in certain cases due to a loss of information (@chandra_stabilized_2024).
 
 Furthermore we also have a higher computational effort as we calculate on Particles and on the grid and keep interpolating every particle and grid point in every timestep. This is of course also linked to higher memory usage.
 
 The Boundary Conditions also become more complex as it is now possible and (depending on the application) necessary to apply boundary conditions on the grid and on the particles. Also the influence of the boundary conditions on the grid may lead to unwanted changes or complications on the particles and vice versa.
 
 But still MPM gains popularity due to the methods ability to create simulations that come very close to experimental validations.
-
-@chandra_stabilized_2024 ?????
 
 ### Eularian-Lagragian Methods {#sec-eulerian-lagrange}
 
@@ -426,7 +424,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     -   iMPM uses typical value for the PIC/FLIP interpolation which is $\alpha=0.97$ where $\alpha=0$ denotes a PIC only interpolation and $\alpha=1$ denotes a FLIP only interpolation. (@zhang_impm_2017)
 
-12. Update Particle positions ( $\vec{x}_p^{n+1}$) using a RK3-TVD scheme to create a more stable timestep (more expensive calculation as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep)
+12. Update Particle positions ( $\vec{x}_p^{n+1}$) using a RK3-TVD scheme to create a more stable timestep (this is a very expensive calculation as we have to make the calculations for v and p on the grid 3 times beforehand for every timestep but it stabilizes the timestepping a lot)
 
 13. repeat steps 4.-12.
 
@@ -444,7 +442,7 @@ $$
 \vec{v}_p^{n+1}=\vec{v}_{p,FLIP}^{n+1}=\vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1}-\vec{v}_i^{n})
 $$ {#eq-FLIP-update}
 
-Also for now we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to it's simplicity.
+Also for now we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to it's simplicity. This direct integration was also used similarly in other MPM implementations as well (@li_wcmpm_2014).
 
 As our method is a MPM method we do not need to include the advection term into the momentum equation. This is due to the fact, that the advection is already included in the particles positions and velocities as we utilize a Lagrangian View
 
@@ -545,7 +543,7 @@ $$
 \left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
 $$ {#eq-first-derivative-stability}
 
-This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero.
+This creates numerical difficulties as we can have a checkerboard like pattern that has high pressure oscillations but our derivatives will still be close to zero or equal to zero (see @fig-checkerboard_pressure_gradi)
 
 Also upwind and downwind differences would be nonphysical in example for diffusion terms and would only work well for advection terms. Therefore they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
@@ -593,7 +591,7 @@ $$ {#eq-collocated-grid-first-derivative}
 
 the data at the point where the gradient is calculated ($f_i$) is not taken into consideration . This can lead to shallow gradients, even if the pressure oscillates strongly.
 
-![Despite oscillating pressure (blackk), the gradients (blue) are still close to zero](images/checkerboard_pressure_gradi.png)
+![Despite oscillating pressure (bl), the gradients (blue) are still close to zero](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
 
 The dark blue lines represent the pressure values at the discrete points and the light blue lines represent the pressure gradients at the same discrete points. The @fig-checkerboard_pressure_gradi clearly shows that despite the large pressure oscillations the pressure gradients would be calculated as very small if the gradients are calculated on a collocated grid.
 
@@ -1073,7 +1071,7 @@ To confirm that MPI is working and the particles and the grid are Parallelized o
 
 ![Different colors belong to different MPI ranks](images/MPI_Selection.png){#fig-test-mpi}
 
-Therefore we can conclude that the parallelisation of the calculations on the particles as well as the positional updates on the particles are fully parallelised. Also the calculations on the grid are parallelised. The calculations and updated on the grid and on the particles are especially highly parallel as we have nearly no dependencies. Only for the calculations of the derivatives on the grid we have local dependencies onto the direct neighbors. Additionally given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the parallisation of the interpolation from particle to grid and from grid to particle is impemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank and therefore the calculations are independent of data transfer between different MPI ranks. Also the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes which are distributed onto different MPI ranks, the implementation of the ghost cells (@sec-ghostcells) allowed for accurate calculations over these values from different MPI ranks. Moreover if a particle is advected into a different region with a different MPI rank the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way the structure of the grid and the particles onto the correct MPI ranks is guaranteed for every timestep. The only non local calculation is the solver of the Poisson equation. But as we use a solver from AMReX the solver is well optimized and adapted to the AMReX framework.
+Therefore we can conclude that the parallelisation of the calculations on the particles as well as the positional updates on the particles are fully parallelised. Also the calculations on the grid are parallelised. The calculations and updated on the grid and on the particles are especially highly parallel as we have nearly no dependencies. Only for the calculations of the derivatives on the grid we have local dependencies onto the direct neighbors. Additionally given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the parallisation of the interpolation from particle to grid and from grid to particle is impemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank and therefore the calculations are independent of data transfer between different MPI ranks. Also the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes which are distributed onto different MPI ranks, the implementation of the ghost cells (@sec-ghostcells) allowed for accurate calculations over these values from different MPI ranks. Moreover if a particle is advected into a different region with a different MPI rank the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way the structure of the grid and the particles onto the correct MPI ranks is guaranteed for every timestep. The only non local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX the solver is well optimized and adapted to the AMReX framework.
 
 #### Diffusion and fully elastic Boundary Conditions {#sec-test-boundarycondition}
 
@@ -1101,7 +1099,7 @@ with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
 ## Conclusion {#seq-conclusion}
 
-In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components such as the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potentials and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, ParaView visualization, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components such as the RK3-TVD scheme for position updates were not fully implemented or replaced with simplified alternatives. In example in this case we utilized a explicit time integration for the positional update similarly to (@li_wcmpm_2014). A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potentials and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 So further implementation work and research has to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally higher order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued. Also the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis including the proposed solutions to the aforementioned issues to create an accurate, stable and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the side calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). These parts could not be finished due to the limited timeframe of the project. Especially the possibilities and possible future mesh refinement, that is supported by AMReX, give this approach a huge potential for accurate and high perfomant free surface flow simulations.
 
@@ -1135,15 +1133,17 @@ Prio gerade:
 
 -Welche Quelle wofuer genau im Text? Quellen in den Text selber einfuegen (Leif)
 
--Thesis in PDF form durchgehen und gucken ob alles gut aussieht
+-Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
+
+-text auf grammatik und so durchlesen (Tara)
+
+-Quelle einfügen in Zotero im Text MPM compared to Eularian grid (Tara)
 
 -abstract schreiben (Zotero PDF dazu durchlesen erst)
 
 generell:
 
 -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später)
-
--text auf grammatik und so durchlesen (Tara)
 
 eventuell (ganz am Ende):
 
