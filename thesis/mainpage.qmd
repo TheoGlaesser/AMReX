@@ -1134,8 +1134,6 @@ TODO everything:
 
 Prio gerade:
 
--fehlende Quelle bei: sec- mpm-advantages-compared-lagrangian suchen und einfuegen (Theo)
-
 -Thesis durchgehen und references zu fig, eq, sec/überschriften einfuegen wo es sinn ergibt
 
 -Fragezeichen (???) beantworten (Theo, Leif)
@@ -1143,6 +1141,8 @@ Prio gerade:
 -Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
+
+-Cross references zum laufen bekommen in der PDF. (klappen bis jetzt nur in HTML) (leif)
 
 -Abbreviations einfuegen in yml datei (Tara)
 
