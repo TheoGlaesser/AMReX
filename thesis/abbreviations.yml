@@ -1,14 +1,44 @@
 ---
 acronyms:
   keys:
-    - shortname: SWE
-      longname: Shallow Water Equations
-    - shortname: SME
-      longname: Shallow Moment Equations
-    - shortname: SSF
-      longname: Shear Shallow Flow
-    - shortname: NS
-      longname: Navier-Stokes
+    - shortname: MPM
+      longname: Material Point Method
+    - shortname: FLIP
+      longname: Fluid Implicit Particle method
+    - shortname: PIC
+      longname: Particle In Cell
+    - shortname: WCMPM
+      longname: Weakly Compressible Material Point Method 
+    - shortname: iMPM
+      longname: incompressible Material Point Method
+    - shortname: SPH
+      longname: Smoothed Particle Hydrodynamics 
+    - shortname: FEM
+      longname: Finite Element Method 
+    - shortname: FVM
+      longname: Finite Volume Method
+    - shortname: FPM
+      longname: Finite Point Method
+    - shortname: CFL
+      longname: Courant-Friedrichs-Lewy 
+    - shortname: AMReX
+      longname: Block-Structured Adaptive Mesh Refinement Framework
+    - shortname: RK3-TVD
+      longname: 3rd-order Runge-Kutta Total Variation Diminishing
+    - shortname: P2G
+      longname: Particle-to-Grid
+    - shortname: G2P
+      longname: Grid-to-particle
+    - shortname: PDE
+      longname: Partial Differential Equation
+    - shortname: AoS
+      longname: Array of Structs
+    - shortname: SoA 
+      longname: Struct of Arrays
+    - shortname: MPI 
+      longname: Message Passing Interface
+    - shortname: GPU
+      longname: Graphics Processing Unit
 
 ---
 
