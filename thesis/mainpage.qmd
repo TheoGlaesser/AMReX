@@ -730,6 +730,7 @@ for every MultiFabRegion in MultiFab:
     ParallelFor on MultiFabRegion:
         //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
 ```
+
 *pseudo code*
 
 For a staggered grid there need to be two `Multifab`'s, one cell-centered and one node-centered. The information where the data lives, is specified on the `BoxArray` that is passed to the `MultiFab`.
@@ -778,6 +779,7 @@ for (Iterator i; i++) {               // MPI Parallelism
     }
 }
 ```
+
 *pseudo code*
 
 #### Ghost cells {#sec-ghostcells}
@@ -1147,6 +1149,8 @@ Prio gerade:
 -Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
+
+-Abbreviations einfuegen in yml datei (Tara)
 
 -abstract schreiben (Zotero PDF dazu durchlesen erst)
 

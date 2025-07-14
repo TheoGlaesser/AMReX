@@ -13,5 +13,8 @@ A central novel aspect of our approach was the attempt to incorporate the pressu
 While this idea could potentially improve numerical stability and the speedup of the simulation our current implementation (based on interpolatio and advection of the pressure field) resulted in non physical outcomes. 
 We hypothesize that a more robust treatment of the pressure interpolation is necessary for this approach to succeed. 
 
-Despite these limitations, our work deomstrates the feasibility and potential of AMReX as a high perfomance backend for MPM and highlights challenges and directions for future development. 
+Despite these limitations, our work demonstrates the feasibility and potential of AMReX as a high perfomance backend for MPM and highlights challenges and directions for future development. 
 The enormous calculation time of the Poisson solver and comparisons to other simulation methods (which include the old prassure gradient in the predictor step) suggest that a pressure prediction could still offer advantages for free surface flow simulations, provided a more accurate pressure transfer scheme is applied. 
+These approaches and our implementation in AMReX will allow for large scale simulations with a reduced time and energy need.
+Consequently large floodings, dam break scenarios and other free surface applications can be better understood and predicted in the future. 
+
