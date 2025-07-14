@@ -715,7 +715,6 @@ Amrex provides block-structured adaptive mesh refinement (AMR) algorithms to sol
 
 In our Code and examples, we will restrict ourselves not to use any grid refinement, as the resulting complexity would exceed the scope of our work. But with some modifications it can still be added afterwards to utilize the full power of the AMReX framework.
 
-
 ### Components {#seq-amrex-components}
 
 The most basic data structures in AMReX are Boxes, which define a rectangular index space: a BoxArray [@BoxArray], which is a collection of boxes that cover the computational domain, and a DistributionMapping [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
@@ -790,7 +789,7 @@ Because the domain is subdivided over many `Boxes` over MPI processes, there are
 
 ![Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines}
 
-![scanlines also exist when interpolating from the Grid to the Particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d}
+![Scanlines also exist when interpolating from the Grid to the Particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d}
 :::
 
 This issue can be fixed with ghost cells (@GhostCells) (or grow cells in AMReX). This Grows the Boxes that divide the Domain so they overlap. Because every MPI Process now holds its own copy of the data, we need to join them with the `AddBoundary()` Function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
@@ -917,8 +916,7 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ### Possibilities for a Level Set implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom Level set with `Embedded Boundaries` (@noauthor_initializing_nodate). For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary.
-$\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
+AMReX provides functionality to implement a custom Level set with `Embedded Boundaries` (@noauthor_initializing_nodate). For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. $\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
 
 > In c++ the `()` operator can be overloaded for classes. Classes then can be called like functions.
@@ -1060,7 +1058,7 @@ AMReX Poisson Solver GMRES:
 
 To test the particle-to-grid and grid-to-particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is then interpolated the other way around onto the grid.
 
-![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png)
+![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P}
 
 #### MPI Funcionality {#sec-test-mpi}
 
@@ -1102,7 +1100,19 @@ So, further implementation work and research have to be done. The research shoul
 
 ### Implemented Features and Achievements {#sec-Implemented-Features-and-Achievements}
 
-Many aspects of the implementation of a free surface flow simulation have already worked in the implemented code. Firstly, the creation of the data structures for the grids and the particles, as well as the initialization of the data on the grids and particles with initial values like velocities, worked well. Also, the 3D visualization of these calculations in ParaView (@paraview) was achieved both for the grids and the particles. Additionally, the interpolations from the particles to the grid and the interpolation from the grid to particles worked, and we were able to interpolate mass, momentum, acceleration, and other values successfully and correctly. Calculations on the particles and the advection or positional update of the particles were also successful, as well as calculating relevant equations on the Grid. Also, the entire Code was run and visualized on the CLAIX (@claix) High performance Cluster of RWTH Aachen University. It was achieved to distribute the grid nodes and therefore the calculations on the grid onto several MPI ranks, and therefore we managed to parallelise this part already. Similarly, the distribution of the particles onto different MPI ranks worked. Also, the connection between the MPI ranks and using the Ghost cells to access neighboring data values to calculate derivatives and gradients using finite differences was implemented fully. From these derivatives, we managed to calculate a working diffusive behavior for which the diffusive force and the resulting acceleration were interpolated from the grid onto the particles. Furthermore the redistribution of the particles after every step onto a MPI Rank, depending on their current position and the grid structure, worked. This means that the particles and the grid cells in the same regions access the same MPI Ranks and therefore, the interpolations from particles to grid and from grid to particles were parallelised as well. Also, we managed to solve equations using a Poisson solver given by AMReX. Due to the optimisations of this solver, which are included by AMReX, the entire code and calculation were parallelised (or optimised in the case of the non-local Poisson solver). Furthermore, we were able to create a realistic gravitational force as well as a bouncing boundary condition for fully elastic and partially inelastic collisions with the wall.
+TODO: refrences zu use cases einfuegen
+
+Many components of the free surface flow simulation were successfully implemented and tested.
+
+To begin with, the creation and initialization of the data structures for both grid and particle fields worked as intended. This included the setup of initial conditions such as velocities and mass distributions. In addition, a 3D visualization pipeline was established using ParaView (@paraview), allowing for visual representation of both particle and grid data throughout the simulation (@fig-MitScanLines, @fig-sclanlines-3d, @fig-particles_velocity,@fig-Exagoop3d) .
+
+The interpolation schemes between the particles and the grid were implemented successfully in both directions. Mass, momentum, acceleration and other relevant quantities were correctly transferred, ensuring physically meaningful results after the interpolations (@fig-interpolation-P2G-G2P). Likewise, calculations directly on the grid and on the particles, including the advection and update of the particle positions, produced stable and correct results (@fig-testcase-gravity,@fig-particles_velocity).
+
+The simulation was deployed and executed on the CLAIX (@claix) High performance Cluster of RWTH Aachen University. Grid based computations were distributed across multiple MPI ranks (@fig-test-mpi) and communication between subdomains was handled via ghost cells (@fig-OhneScanLines). This allowed the use of finite differences for computing spatial derivatives such as gradients and Laplacians. A consistent diffusive model was derived from these derivatives and the corresponding diffusive forces were accurately transferred to the particles(@fig-particles_velocity).
+
+Moreover, dynamic redistribution of particles between MPI ranks based on their current spatial location was achieved. This ensured that each particle is assigned to the correct grid domain and that interpolations remain efficient and local. Consequently all particle and grid calculations, transfers and updates which we implemented were fully parallelized.
+
+Finally, we successfully integrated a Poisson solver provided by AMReX to compute the pressure terms(@fig-Poisson). The solvers built-in optimizations enabled efficient parallel execution despite the global dependencies in the Poisson equation. Additionally physics components such as a gravitational acceleration (@fig-testcase-gravity) and boundary conditions for fully elastic and partially inelastic particle-wall collisions (@fig-particles_velocity ,@fig-testcase-gravity) were also included and tested.
 
 ### Unresolved Issues and Limitations {#sec-Unresolved-Issues-and-Limitations}
 
