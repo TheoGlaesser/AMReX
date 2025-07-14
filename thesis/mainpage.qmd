@@ -717,19 +717,20 @@ In our Code and examples, we will restrict ourselves not to use any grid refinem
 
 ### Components {#seq-amrex-components}
 
-The most basic data structures in AMReX are Boxes, which define a rectangular index space: a BoxArray [@BoxArray], which is a collection of boxes that cover the computational domain, and a DistributionMapping [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
+The most basic data structures in AMReX are `Boxes`, which define a rectangular index space: a `BoxArray` [@BoxArray], which is a collection of boxes that cover the computational domain, and a `DistributionMapping` [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
 
-On top of that, there are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+On top of that, there are the two key data structures for our MPM implementation, the `MultiFab` and the `ParticleContainer`.
 
 #### Multifab {#seq-armex-multifab}
 
-The MultiFab[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
+The `MultiFab`[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice that means: To set data for a multifab, the program iterates over all boxes. Then for every box there is a dispatch to the graphics card, whrer every data point int this box is processed.
 
 ```         
 for every MultiFabRegion in MultiFab:
     ParallelFor on MultiFabRegion:
         //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
 ```
+*pseudo code*
 
 For a staggered grid there need to be two `Multifab`'s, one cell-centered and one node-centered. The information where the data lives, is specified on the `BoxArray` that is passed to the `MultiFab`.
 
@@ -774,11 +775,12 @@ When iterating over data, there must first be a loop iterating over the MPI repr
 ```         
 for (Iterator i; i++) {               // MPI Parallelism
     data = i.data()
-    ParalellForGPU(d in data) {       // local GPU parallelism **(??? Im eigentlichem code auch so geschrieben?)**
+    ParalellForGPU(d in data) {       // local GPU parallelism
         // do stuff with data d
     }
 }
 ```
+*pseudo code*
 
 #### Ghost cells {#sec-ghostcells}
 
