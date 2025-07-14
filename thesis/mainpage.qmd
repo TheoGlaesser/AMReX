@@ -1,12 +1,15 @@
-\\pagenumbering{arabic}
 
 ------------------------------------------------------------------------
 
 # Implementation of a Material Point Method in AMReX {.unnumbered}
 
+<<<<<<< HEAD
 ## Problem Description/Abstract: Free Surface Flow {#sec-problem-free-surface}
 
 TODO: Am ende einen guten schreiben
+=======
+## Problem description/abstract: Free Surface Flow {#sec-problem-free-surface}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 ![3D simulation of a dam break, made with MPM framework Exagoop (@Exagoop_Code)](images/Exagoop3d.png){#fig-Exagoop3d}
 
@@ -28,7 +31,11 @@ The Material Point Method also known as MPM is a method that combines particle-b
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods.
 
+<<<<<<< HEAD
 #### MPM advantages Compared to (Eulerian) Grid-Based Methods {#sec-mpm-advantages-euler}
+=======
+#### MPM advantages compared to (Eulerian) grid-based methods {#sec-mpm-advantages-euler}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 The most commonly known Eulerian methods, which are also utilized for free surface flow simulations, are the Finite Element Method (FEM) (@hervouet_hydrodynamics_2007, @cairncross_finite_2000, @maronnier_numerical_1999) and the Finite Volume Method (FVM) (@hiro_finite-volume_1993).
 
@@ -38,7 +45,11 @@ Furthermore, MPM is better at handling large deformations as the grid is only us
 
 And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities for our applications, use cases, and also for the boundary conditions.
 
+<<<<<<< HEAD
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec- mpm-advantages-compared-lagrangian}
+=======
+#### MPM advantages compared to (Lagrangian) particle-based methods {#sec-mpm-advantages-compared-lagrangian}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) (@monaghan_sphim3_1994). These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
@@ -269,7 +280,11 @@ $r_n$ is the distance between particle p and j.
 
 This acceleration term is later added to the acceleration created by the diffusion and other (external) forces, which are calculated on the grid and interpolated onto the particles.
 
+<<<<<<< HEAD
 #### Boundary Conditions for our SPH Approach {#sec-sph-boundary}
+=======
+#### Boundary Conditions for our SPH approach {#sec-sph-boundary}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 To accomplish a Von Neumann boundary condition of the pressure, we used pseudo-mirrored-particles at the boundaries. When the kernel of a particle overlaps with a wall, we mirror certain particles to avoid large nonphysical pressure gradients towards the wall. The goal was to create a homogeneous von Neumann boundary condition at the wall or very close to the wall. But as the kernel size and the size of the nearest neighbor radius might be relatively large, we created an implementation that allowed for pressure gradients in a small distance to the wall. The idea was to only mirror particles in a way that the part of the kernel that is within the wall would be filled with particles in a similar density and pattern as the surrounding area.
 
@@ -287,11 +302,19 @@ In the WCMPM paper, it can also be seen how difficult it is to implement correct
 
 Also, the pressure would be calculated entirely on the particles, and only the diffusion would be calculated on the grid. This implementation would therefore only benefit very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
+<<<<<<< HEAD
 In iMPM, the pressure is calculated with a Poisson equation (@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (@sec-Parallelization). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (@sec-cfl-condition).
+=======
+In iMPM, the pressure is calculated with a Poisson equation (@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (\@ref(sec-Parallelization)). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (\@ref(sec-cfl-condition)).
+>>>>>>> 2800779 (changed references to hopefully work)
 
 Consecuently, we changed the approach for our pressure calculation to an approach similar to iMPM.
 
+<<<<<<< HEAD
 ### Fractional Step Method (for calculating the pressure) {#sec-fractional-step}
+=======
+### fractional step method (for calculating the pressure) {#sec-fractional-step}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 For our approach, we assume the incompressibility of the simulated fluid. This leads to the incompressible Material Point Methods (iMPM) (@zhang_impm_2017). Often used in fluid simulations is the fractional step method (@chorin_numerical_nodate). The fractional step method originates directly from the Navier-Stokes equation and breaks down the numerical update scheme for the momentum equation into a predictor and a corrector step. This can also be implemented using particles and grids for the calculations. The incompressible Material Point Method is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 (@zhang_impm_2017). To solve the Navier-Stokes equation, a fractional step method is utilized in Zhang's approach and our implementation as well.
 
@@ -317,13 +340,21 @@ $$
 \nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
 $$
 
+<<<<<<< HEAD
 #### Fractional Step Methods in iMPM {#sec-fractional-step-impm}
+=======
+#### fractional step methods in iMPM {#sec-fractional-step-impm}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 The incompressible Material Point Method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
 
+<<<<<<< HEAD
 2.  Apply the boundary conditions on $p$ and $\vec{u}$ for the first time (@sec-boundary-conditions )
+=======
+2.  Apply the Boundary Conditions for the first time \@ref(sec-boundary-conditions)
+>>>>>>> 2800779 (changed references to hopefully work)
 
 3.  Also, initialize the signed distance Level set function $\phi$ :
 
@@ -549,7 +580,11 @@ This creates numerical difficulties as we can have a checkerboard-like pattern t
 
 Also, upwind and downwind differences would be nonphysical, for example, for diffusion terms, and would only work well for advection terms. Therefore, they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
+<<<<<<< HEAD
 #### Collocated Grid Approaches {#sec-dollocated-grid-approaches}
+=======
+#### collocated grid approaches {#sec-dollocated-grid-approaches}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 ![A Collocated grid, where velocity and pressure are both saved for every node in the mesh.](images/collocated_grid.png){#fig-collocated_grid}
 
@@ -717,7 +752,11 @@ The most basic data structures in AMReX are `Boxes`, which define a rectangular 
 
 On top of that, there are the two key data structures for our MPM implementation, the `MultiFab` and the `ParticleContainer`.
 
+<<<<<<< HEAD
 #### MultiFab {#sec-armex-multifab}
+=======
+#### Multifab {#sec-armex-multifab}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 The `MultiFab`[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice that means: To set data for a MultiFab, the program iterates over all boxes. Then for every box there is a dispatch to the graphics card, where every data point in this box is processed.
 
@@ -1082,7 +1121,11 @@ $$ {#eq-acceleration-use-case-diffusion}
 
 The colors represent the velocities of the particles in the y-direction. Where red and blue are high positive and negative velocities, and white denotes no or nearly no velocity. As expected, the particles lose their velocity over time and come to a complete stop (the same result can be seen when visualizing the velocities in the x and z-directions). Therefore, it is concluded that the diffusive term works as expected. Also, the advection term works as well as the particles are able to advect, dependent on their current velocities.
 
+<<<<<<< HEAD
 #### Gravity and Partially Inelastic Boundary Conditions {#sec-Gravity-and-partially-inelastic-Boundary-Conditions}
+=======
+#### Gravity and partially inelastic Boundary Conditions {#sec-Gravity-and-partially-inelastic-Boundary-Conditions}
+>>>>>>> 2800779 (changed references to hopefully work)
 
 In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
 
