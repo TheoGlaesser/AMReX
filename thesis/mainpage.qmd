@@ -717,19 +717,21 @@ In our Code and examples, we will restrict ourselves not to use any grid refinem
 
 ### Components {#seq-amrex-components}
 
-The most basic data structures in AMReX are Boxes, which define a rectangular index space: a BoxArray [@BoxArray], which is a collection of boxes that cover the computational domain, and a DistributionMapping [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
+The most basic data structures in AMReX are `Boxes`, which define a rectangular index space: a `BoxArray` [@BoxArray], which is a collection of boxes that cover the computational domain, and a `DistributionMapping` [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
 
-On top of that, there are the two key data structures for our MPM implementation, the MultiFab and the ParticleContainer.
+On top of that, there are the two key data structures for our MPM implementation, the `MultiFab` and the `ParticleContainer`.
 
 #### Multifab {#seq-armex-multifab}
 
-The MultiFab[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, it enables us to parallelize compute-extensive force calculations on the nodes @fig-general_mpm_steps , by first iterating over different regions of the MultiFab and each of these regions is offloaded to the GPU for calculations.
+The `MultiFab`[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice that means: To set data for a multifab, the program iterates over all boxes. Then for every box there is a dispatch to the graphics card, where every data point in this box is processed.
 
 ```         
 for every MultiFabRegion in MultiFab:
     ParallelFor on MultiFabRegion:
         //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
 ```
+
+*pseudo code*
 
 For a staggered grid there need to be two `Multifab`'s, one cell-centered and one node-centered. The information where the data lives, is specified on the `BoxArray` that is passed to the `MultiFab`.
 
@@ -765,8 +767,6 @@ To access both particle and grid data in the same loop, the `ParticleIterator` c
 
 AMReX, in its core is built to be run on MPI systems with GPU acceleration, so every feature is built around that. While the actual MPI code is abstracted away, utilizing it comes not without thought.
 
-The aforementioned implementation of MPM also allows for good scalability, as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations from the grid onto the particles and from the particles onto the grid, even though race conditions have to be kept in mind in example for interpolations of values from different particles onto the same grid cell. Also, the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the Poisson solver has to be solved globally, but for this solver, AMReX has several well-parallelized implementations.
-
 #### Accessing Data {#sec-parallelization-accessing-data}
 
 When iterating over data, there must first be a loop iterating over the MPI representation of the Data (`Boxes` for the `MultiFab` and `ParticleTiles` for the `ParticleContainer`). There are Iterator Structs (@MFIter) for the `MultiFab` and the `ParticleContainer` to streamline this operation. In this loop is another loop, accessing the actual data. This is often a dispatch to the graphics card to further parallelize the computation.
@@ -774,11 +774,13 @@ When iterating over data, there must first be a loop iterating over the MPI repr
 ```         
 for (Iterator i; i++) {               // MPI Parallelism
     data = i.data()
-    ParalellForGPU(d in data) {       // local GPU parallelism **(??? Im eigentlichem code auch so geschrieben?)**
+    ParalellForGPU(d in data) {       // local GPU parallelism
         // do stuff with data d
     }
 }
 ```
+
+*pseudo code*
 
 #### Ghost cells {#sec-ghostcells}
 
@@ -935,13 +937,13 @@ This structure then gets passed into a *shop*, which AMReX uses to cut the cells
 The Poisson problem for the pressure, for example, can then be solved with the `Embedded Boundaries` aware Poisson solver `MLEBABecLap`.\
 As input, the solver takes the *shop* that is created with our implicit function. Setting homogeneous Dirichlet boundary conditions, needed for the pressure solver, is then as simple as calling `solver.setEBDirichlet(mf_boundary)` where `mf_boundary` is a `MultiCutFab` ( @sec-amrex-multifabgrid ) containing the values at the boundary.
 
-#### Boundary conditions {#sec-boundary-conditions}
+### Boundary conditions {#sec-boundary-conditions}
 
 Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems, repulsive forces can be added to keep the particles in the domain, as described in (@lee_comparisons_2008).
 
 For our implementation, we adopt an algorithm proposed by (@fraga_filho_algorithmic_2017). that uses reflective boundary conditions with collision detection. It is based on Newton's laws of motion, and on the changes in velocity due to friction or elasticity which are modeled by adding a damping factor $C$, which is a factor from zero to one. @fig-elastic_bounce gives a step-by-step explanation of the algorithm.
 
-##### Algorithm. Physical reflective boundary conditions: collision detection and response {#sec-impl-boundarycondition}
+#### Algorithm. Physical reflective boundary conditions: collision detection and response {#sec-impl-boundarycondition}
 
 Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
 
@@ -965,7 +967,9 @@ Output: new positions of the centers of mass and particle velocities at the end 
 
 ![A Particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/elastic_bounce.png){#fig-elastic_bounce}
 
-##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
+Pressure Boundary Conditions {#sec-pressure-boundary-condition}
+
+#### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
 There are two different types of boundary conditions in this free surface flow implementation.
 
@@ -1004,6 +1008,14 @@ with
 -   $\Delta x_2 = x_{i+1}^{ghost} - x^{surface}$
 
 ![Visualizes the different regions at the liquid-gas interface. Especially, the determination of the position of the free surface $x^{surface}$ depending on $\phi =0$ can be seen. The position of $x^{surface}$ in respect to $x_i^{fluid}$ and $x_{i+1}^{ghost}$ determines the values of $\beta$ for the linear extrapolation.](images/pressure_BC.png){#fig-pressure_BC}
+
+### Parallelization of the implementation
+
+The aforementioned implementation of MPM also allows for good scalability, as we do not have many dependencies. The calculations on the grid and the positional update of the particles are all independent of each other. The same independence is also valid for the interpolations from the grid onto the particles and from the particles onto the grid, even though race conditions have to be kept in mind in example for interpolations of values from different particles onto the same grid cell. Also, the derivatives of the values on the multifab only have dependencies on very few of their direct neighbors. Only the Poisson solver has to be solved globally, but for this solver, AMReX has several well-optimized implementations. Still the Poisson solver takes up most of the calculation time in these simulations if the pessure gradient is not added into the predictor step. In different methods such as Finite Differences only on the grid (@goda_fd_1979) and in Finite Elements (@ryzhakov_fem_2018) a speedup of the poisson solver calculation is achieved by adding this term for a more accurate predictor.
+
+TODO: Bild Zeit Poisson vs Zeit der Rest der Rechnungen ohne Grad(pn) im predictor
+
+TODO: benutzter poisson solver gmres parallisiert?
 
 ## Validation {#seq-validation}
 
@@ -1104,17 +1116,17 @@ The simulation was deployed and executed on the CLAIX (@claix) High performance 
 
 Moreover, dynamic redistribution of particles between MPI ranks based on their current spatial location was achieved. This ensured that each particle is assigned to the correct grid domain and that interpolations remain efficient and local. Consequently all particle and grid calculations, transfers and updates which we implemented were fully parallelized.
 
-Finally, we successfully integrated a Poisson solver provided by AMReX to compute the pressure terms(@fig-Poisson). The solvers built-in optimizations enabled efficient parallel execution despite the global dependencies in the Poisson equation. Additionally physics components such as a gravitational acceleration (@fig-testcase-gravity) and boundary conditions for fully elastic and partially inelastic particle-wall collisions (@fig-particles_velocity ,@fig-testcase-gravity) were also included and tested.
+Finally, we successfully integrated a Poisson solver provided by AMReX to compute the pressure terms(@fig-Poisson). The solvers built-in optimizations enabled efficient execution despite the global dependencies in the Poisson equation. Additionally physics components such as a gravitational acceleration (@fig-testcase-gravity) and boundary conditions for fully elastic and partially inelastic particle-wall collisions (@fig-particles_velocity ,@fig-testcase-gravity) were also included and tested.
 
 ### Unresolved Issues and Limitations {#sec-Unresolved-Issues-and-Limitations}
 
-The simulation shows a stable but unphysical behaviour of the particles. This is probably due to a combination of several factors which mainly are the lack of an hourglass damping, an RK3-TVD position update and a good Level Set method implementation with stable boundary conditions for the pressure (especially at the free surface) and due to the inaccurate interpolations and advections of the pressure.
+The simulation shows a stable but nonphysical behavior of the particles. This is probably due to a combination of several factors which mainly are the lack of an hourglass damping, an RK3-TVD position update and a good Level Set method implementation with stable boundary conditions for the pressure (especially at the free surface) and due to the inaccurate interpolations and advections of the pressure.
 
-The inclusion of the pressure gradient from the old timestep (@sec-our-fractional-step) proved to be very challenging, and we suspect that this might be one of the big contributing factors for the unphysical behaviour of our simulation. Therefore, we conclude that with our implementation and interpolation, it is still unphysical and not yet accurate to use the pressure gradient $\nabla p^{n}$ in the momentum predictor step. This is very likely due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid, as well as the non-physical advection of the pressure with the particles. Also, it is yet unclear to us if the condition of the divergence-free velocity field is still fulfilled sufficiently after the interpolation and advection of the pressure.
+The inclusion of the pressure gradient from the old timestep (@sec-our-fractional-step) proved to be very challenging, and we suspect that this might be one of the big contributing factors for the nonphysical behavior of our simulation. Therefore, we conclude that with our implementation and interpolation, it is still nonphysical and not yet accurate to use the pressure gradient $\nabla p^{n}$ in the momentum predictor step. This is very likely due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid, as well as the non-physical advection of the pressure with the particles. Also, it is yet unclear to us if the condition of the divergence-free velocity field is still fulfilled sufficiently after the interpolation and advection of the pressure.
 
 ### Future Directions and Recommendations {#sec-Future-Directions-and-Recommendations}
 
-Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework. We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor (@sec-our-fractional-step) could lead to more accurate and faster converging results. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Additionally, it should be tested if the condition of the divergence-free velocity field to create a correct mass conservation is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, maybe a few Poisson steps for the advected pressure or other techniques could be tested to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tested. This better predictor step could have a huge benefit for the computation, as it could reduce the steps needed for the Poisson solver to converge, as the initial prediction is already more accurate. This is particularly important as the Poisson solver mostly takes the most computational resources, and as the global problem is harder to parallelise and might therefore create a bottleneck.
+Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework. We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor (@sec-our-fractional-step) could lead to more accurate and faster converging results. Particularly as even the optimized Poisson solver of AMReX takes up the majority of the calculation time. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Additionally, it should be tested if the condition of the divergence-free velocity field to create a correct mass conservation is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, maybe a few Poisson steps for the advected pressure or other techniques could be tested to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tested. This better predictor step could have a huge benefit for the computation, as it could reduce the steps needed for the Poisson solver to converge, as the initial prediction is already more accurate. This is particularly important as the Poisson solver mostly takes the most computational resources, and as the global problem is harder to parallelise and might therefore create a bottleneck.
 
 Moreover, another approach using finite element basis functions and weak formulations to calculate the derivatives could be pursued to obtain derivatives of higher consistency order. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in (@zhang_impm_2017), an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper (@zhang_impm_2017). Also, the possibilities of the speedups achieved using the parallelised Implementation with AMReX on an HPC Cluster could be tested. Moreover, the possibilities of mesh refinements for more accurate results, particularly at the liquid-air interface, may be interesting as well.
 
@@ -1128,13 +1140,13 @@ Prio gerade:
 
 -Thesis durchgehen und references zu fig, eq, sec/überschriften einfuegen wo es sinn ergibt
 
--Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
-
 -Fragezeichen (???) beantworten (Theo, Leif)
 
 -Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
 -Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
+
+-Abbreviations einfuegen in yml datei (Tara)
 
 -abstract schreiben (Zotero PDF dazu durchlesen erst)
 
