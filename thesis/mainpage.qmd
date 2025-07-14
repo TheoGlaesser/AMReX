@@ -42,7 +42,7 @@ And also, MPM allows contact and direct interactions between particles, which cr
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) (@monaghan_sphim3_1994). These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
-But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities. **(Quelle)**
+But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities (@liu_smoothed_2010).
 
 Additionally, in particle-based methods, we do not have a direct spatial structure that we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities, this can be a big issue, as it is unclear at what distance to search for neighboring particles. MPM, on the other hand, uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDEs can be solved.
 
@@ -723,7 +723,7 @@ On top of that, there are the two key data structures for our MPM implementation
 
 #### Multifab {#seq-armex-multifab}
 
-The MultiFab[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means when we calculate forces on the nodes by first iterating over different regions of the MultiFab and every region is offloaded to the GPU. **(??? Don’t understand what is wanted to be said. In practice, that means when this happens, something follows)**
+The MultiFab[@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables like mass, velocity and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, it enables us to parallelize compute-extensive force calculations on the nodes @fig-general_mpm_steps , by first iterating over different regions of the MultiFab and each of these regions is offloaded to the GPU for calculations.
 
 ```         
 for every MultiFabRegion in MultiFab:
@@ -937,17 +937,15 @@ As input, the solver takes the *shop* that is created with our implicit function
 
 #### Boundary conditions {#sec-boundary-conditions}
 
-Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems, repulsive forces can be added to keep the particles in the domain, as described in @Lee et al. (2008) **(??? Do we have a reference for this?)**.
+Imposing essential boundary conditions in Particle methods remains a significant challenge and continues to be an active area of research. A popular choice is to use boundary (or virtual) particles to treat solid boundaries and free surfaces. After setting up the particles, physical properties like mass can be attributed to them. Depending on the problems, repulsive forces can be added to keep the particles in the domain, as described in (@lee_comparisons_2008).
 
-For our implementation, we adopt an algorithm proposed by @Filho 2017 **(??? Do we have a reference for this?)**, that uses reflective boundary conditions with collision detection. It is based on Newton's laws of motion, and on the changes in velocity due to friction or elasticity which are modeled by adding a damping factor $C$, which is a factor from zero to one. Figure FIG4 **(??? Fix reference of figure)** gives a step-by-step explanation of the algorithm.
+For our implementation, we adopt an algorithm proposed by (@fraga_filho_algorithmic_2017). that uses reflective boundary conditions with collision detection. It is based on Newton's laws of motion, and on the changes in velocity due to friction or elasticity which are modeled by adding a damping factor $C$, which is a factor from zero to one. @fig-elastic_bounce gives a step-by-step explanation of the algorithm.
 
 ##### Algorithm. Physical reflective boundary conditions: collision detection and response {#sec-impl-boundarycondition}
 
-Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
+Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
 
-(??? d\^p, n_k und so erklaeren und wofuer die indizes stehen. )
-
-1.  Calculate how far away each particle's center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_1^{p}+d_k$.
+1.  Calculate how far away each particle's p center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_{new}^{p}+d_k$.
 
 2.  Check for possible collision planes $d_k^{p}$ \< 0.
 
@@ -955,21 +953,17 @@ Input: Geometry (geometric plane equations) $n_{k}⋅x+d_{k}=0$, initial and fin
 
 4.  Reflect the center of mass of the particle based on the collision plane identified $k*$
 
-    $x_{ref}^{p}=x_1^p−2(n_{k∗}⋅x_1^p+d_{k∗})n_k$
+    $x_{ref}^{p}=x_1^p−2(n_{k∗}⋅x_ {new}^p+d_{k∗})n_k$
 
-5.  Adjust the particle's velocity to account for the impact $v^{p+1} = v^p - (1+C)v^p = - C v^p$.
+5.  Adjust the particle's velocity to account for the impact $v^{p}_{new} = v^p_{old} - (1+C)v^p_{old} = - C v^p_{old}$.
 
 6.  Verify that the particle has returned to the interior of the domain after reflection.
 
-7.  If the particle has not returned to the domain, then **(??? Then what?)**
-
-8.  Repeat steps 2-7 until the particle returns to the domain.
+7.  If the particle has not returned to the domain, then repeat steps 2-7 until the particle returns to the domain
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
 ![A Particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/elastic_bounce.png){#fig-elastic_bounce}
-
-**(??? e in the picture should be C right?)**
 
 ##### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -1015,7 +1009,7 @@ with
 
 ![Example visualization, generated with the Exagoop framework.](images/Exagoop.png){#fig-Exagoop}
 
-To validate a MPM Solver, a dam break simulation can be conducted and compared to experimental data. The following setup was used to validate the Exagoop MPM Solver, which was also implemented in AMReX, as a reference example. The results of their dam break test case are shown in FigXXX **(??? Update figure reference)** and were generated by us with the following code @Exagoop_Code.
+To validate a MPM Solver, a dam break simulation can be conducted and compared to experimental data. The following setup was used to validate the Exagoop MPM Solver, which was also implemented in AMReX, as a reference example. The results of their dam break test case are shown in @fig-Exagoop and were generated by us with the following code @Exagoop_Code.
 
 The setup involves a rectangular water column that is initially confined between the left wall of the tank and a dam inside the tank, as sketched in @fig-setup_dambreak. The dam is instantaneously removed, and the water is allowed to collapse onto the dry horizontal bed. The experiment is conducted with the following values.
 
@@ -1032,15 +1026,15 @@ The recently described experimental configuration can be translated into an MPM 
 
 ![The container, where the Water is contained in, with corresponding boundary conditions.](images/paste-59.png){#fig-container_BC}
 
-|                           |                                   |
-|---------------------------|-----------------------------------|
-| Domain Size               | 0.5m x 0.4m                       |
-| Background grid size:     | 75x80                             |
-| Shape Functions           | Linear hat **(???Hat function?)** |
-| Number of material points | 6250                              |
-| CFL number Max            | 0.1                               |
+|                           |                     |
+|---------------------------|---------------------|
+| Domain Size               | 0.5m x 0.4m         |
+| Background grid size:     | 75x80               |
+| Shape Functions           | Linear hat function |
+| Number of material points | 6250                |
+| CFL number Max            | 0.1                 |
 
-For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce **(???reference)**. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
+For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
 ![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront}
 
