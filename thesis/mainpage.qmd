@@ -229,7 +229,7 @@ $$
 {\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}
 $$ {#eq-sph-tait-equation}
 
-In numerical implementations, the function is used in an adapted form, as we say $p_0$ (from Tait's equation @eq-sph-tait-equation) is not relevant. This circumstance is given, since for the velocity calculations, only the derivative (gradient) of the Pressure is needed. Therefore, a constant will not change our result, and we can choose \$p_0 = 0 \$.
+In numerical implementations, the function is used in an adapted form, as we say $p_0$ (from Tait's equation @eq-sph-tait-equation) is not relevant. This circumstance is given, since for the velocity calculations, only the derivative (gradient) of the Pressure is needed. Therefore, a constant will not change our result, and we can choose $p_0 = 0$.
 
 Also, the variable $B$ is called $p_0$ in numerical methods, as we assume the pressure changes with respect to a reference pressure and a ratio of the current density and the reference density.
 
@@ -297,7 +297,7 @@ For our approach, we assume the incompressibility of the simulated fluid. This l
 
 Fractional steps are needed as the Pressure and the velocities are coupled in the Navier-Stokes equations, and therefore, we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity: $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
 
-The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (@eq-divergence-free-velocity). By applying this divergence-free condition onto the moment equations (@momentum-equation-incompressible), we create another equation:
+The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (@eq-incompressible-continuity). By applying this divergence-free condition onto the moment equations (@momentum-equation-incompressible eq-incompressible-navier-stokes), we create another equation:
 
 $$
 \nabla \cdot (momentumequations) =0 
@@ -323,7 +323,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
 
-2.  Apply the Boundary Conditions for the first time (@sec-boundary-conditions)
+2.  Apply the Boundary Conditions on $p$ and $\vec{u}$ for the first time (@sec-boundary-conditions )
 
 3.  Also, initialize the signed distance Level set function $\phi$ :
 
@@ -339,7 +339,6 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 5.  Trivially, we calculate $\vec{u}_i^{n}$ from the momentum $\vec{u}_i^{n}= \frac{\vec{p}_i^n}{m_i}$ and advance the momentum equation with the diffusive term, the body forces and the traction on the free surface:
 
-    ```         
     $$
     \vec{u}_i^{*} = \vec{u}_i^{n} + \Delta t * \vec{H}_i^{n}
     $$ {#eq-impm-u-intermediate}
@@ -351,9 +350,8 @@ The incompressible Material Point Method implemented the fractional steps in the
     Which in our case reduces to:
 
     $$
-    vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
+    \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
     $$ {#eq-impm-Hn}
-    ```
 
     -   $\vec{t}$: traction
 
@@ -629,9 +627,7 @@ This is achieved by using the following function, which approximates a signed di
 
 To determine the general function $\phi$ from these functions $\phi_p$, we take the minima overall (or the closest particles) for every grid point. This way we find out the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-![Level Set Boundary](images/level_set_boundary.png){#fig-level-set-boundary}
-
-*a) The left figure(@fig-level-set-boundary) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in (@zhang_impm_2017) to create the surface in the right figure (@fig-level-set-boundary). In the right figure (@fig-level-set-boundary), the region with positive values of* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure (@fig-level-set-boundary). Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure (@fig-level-set-boundary).
+![Level Set Boundary: The left figure(@fig-level-set-boundary) shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in (@zhang_impm_2017) to create the surface in the right figure (@fig-level-set-boundary). In the right figure (@fig-level-set-boundary), the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure (@fig-level-set-boundary). Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure (@fig-level-set-boundary).](images/level_set_boundary.png){#fig-level-set-boundary}
 
 A drawback from this method is that at the initialization, the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$. But this problem is negligible (@sussman_level_1994) as we are mainly interested in the sign of $\phi$ and in the positions where $\phi$ is equal to zero. Reinitialisation of the signed distance function $\phi$ in every timestep, and ensuring some characteristics of a signed distance function are done by using the following equation:
 
@@ -1054,7 +1050,7 @@ For our experimental data we take an experiment conducted by C. Martin and W. J.
 
 #### Poisson {#sec-tetst-poisson}
 
-To solve for the pressure correction in the fractional step method, a Poisson equation has to be solved (@seq-fractional-step). To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in @fig-Poisson.
+To solve for the pressure correction in the fractional step method, a Poisson equation has to be solved (@sec-fractional-step). To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in @fig-Poisson.
 
 AMReX Poisson Solver GMRES:
 
@@ -1132,6 +1128,8 @@ Moreover, another approach using finite element basis functions and weak formula
 
 This project work highlighted the possibilities of AMReX for the implementation of a Material Point Method that combines Particle and Grid calculations. And especially the possibilities of the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
 
+------------------------------------------------------------------------
+
 TODO everything:
 
 Prio gerade:
@@ -1148,7 +1146,7 @@ Prio gerade:
 
 -Abbreviations einfuegen in yml datei (Tara)
 
--abstract schreiben (Zotero PDF dazu durchlesen erst)
+-abstract verbessern (mit Zotero PDF)
 
 generell:
 
