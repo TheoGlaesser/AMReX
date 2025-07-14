@@ -28,5 +28,6 @@ book:
 
 format:
   html:
+    number-sections: true
     theme: cosmo
     math: mathjax   # or katex

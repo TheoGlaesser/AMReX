@@ -21,8 +21,8 @@ acronyms:
 book:
   title: "Thesis"
   author: "Lukas Beuscher, Leif Nelissen, Theo Glaesser, Tara Albrecht"
-  date: "9/30/2024"
-
+  date: "7/14/2025"
+  
 bibliography: 
   - ../bibliography.bib
 cls: apa.csl

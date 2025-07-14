@@ -287,7 +287,7 @@ In the WCMPM paper, it can also be seen how difficult it is to implement correct
 
 Also, the pressure would be calculated entirely on the particles, and only the diffusion would be calculated on the grid. This implementation would therefore only benefit very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
-In iMPM, the pressure is calculated with a Poisson equation (@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (@sec-Parallelization). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (@seq-cfl-condition).
+In iMPM, the pressure is calculated with a Poisson equation (@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (@sec-Parallelization). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (@sec-cfl-condition).
 
 Consequently, we changed the approach for our pressure calculation to an approach similar to iMPM.
 
@@ -297,7 +297,7 @@ For our approach, we assume the incompressibility of the simulated fluid. This l
 
 Fractional steps are needed as the Pressure and the velocities are coupled in the Navier-Stokes equations, and therefore, we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity: $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
 
-The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (@eq-incompressible-continuity). By applying this divergence-free condition onto the moment equations (@momentum-equation-incompressible eq-incompressible-navier-stokes), we create another equation:
+The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (@eq-incompressible-continuity). By applying this divergence-free condition onto the moment equations (@eq-incompressible-navier-stokes), we create another equation:
 
 $$
 \nabla \cdot (momentumequations) =0 

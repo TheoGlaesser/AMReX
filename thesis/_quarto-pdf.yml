@@ -11,6 +11,8 @@ book:
 
 format:
   pdf:
+  
+    number-sections: true
     filters:
       - delete_default_titlepage
 
