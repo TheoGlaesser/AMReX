@@ -66,7 +66,10 @@ class Application
 
     // Problem Specific
     private:
-    amrex::Real material_mu = 1.0;
+    amrex::Real m_viscosity = 1.0;
+    amrex::Real m_density = 10.0;
+    amrex::Real m_reynolds = 100.0;
+    amrex::Real m_gravity = 9.81;
 };
 
 void Application::initializeGrid(amrex::RealBox const & real_box)
@@ -110,7 +113,10 @@ void Application::loadProblem()
   pp.query("dt", dt);
   pp.query("stop_time", stop_time);
   pp.query("max_step", max_step);
-  pp.query("mu", material_mu);
+  pp.query("viscosity", m_viscosity);
+  pp.query("reynolds", m_reynolds);
+  pp.query("gravity", m_gravity);
+  pp.query("density", m_density);
   if(problem_name == "none")
   {
     pp.query("number_of_cells", number_of_cells);
@@ -187,6 +193,8 @@ amrex::MultiFab Application::SolvePressurePoisson()
       rhs_array(i, j, k, 0) += 0.25 * (node_array(i+1, j  , k+1, NId::vz_star) - node_array(i+1, j  , k, NId::vz_star))/dz;
       rhs_array(i, j, k, 0) += 0.25 * (node_array(i  , j+1, k+1, NId::vz_star) - node_array(i  , j+1, k, NId::vz_star))/dz;
       rhs_array(i, j, k, 0) += 0.25 * (node_array(i+1, j+1, k+1, NId::vz_star) - node_array(i+1, j+1, k, NId::vz_star))/dz;
+
+      rhs_array(i, j, k, 0) *= m_density / dt;
     });
   }
   static int step = 0;
@@ -208,8 +216,6 @@ amrex::MultiFab Application::SolvePressurePoisson()
 
 void Application::CalculateOnGrid()
 {
-  amrex::Real consts_mu = this->material_mu;
-
   // Calculate Velocity
   for(amrex::MFIter mfi(m_mf_node); mfi.isValid(); ++mfi)
   {
@@ -309,9 +315,9 @@ void Application::CalculateOnGrid()
       vz_zz = vz_zz / (cell_sizes[2]);
 
       //calculates the forces induced by the drag
-      amrex::Real f_drag_x = consts_mu * (vx_xx + vx_yy + vx_zz);
-      amrex::Real f_drag_y = consts_mu * (vy_xx + vy_yy + vy_zz);
-      amrex::Real f_drag_z = consts_mu * (vz_xx + vz_yy + vz_zz);
+      amrex::Real f_drag_x = m_viscosity * (vx_xx + vx_yy + vx_zz);
+      amrex::Real f_drag_y = m_viscosity * (vy_xx + vy_yy + vy_zz);
+      amrex::Real f_drag_z = m_viscosity * (vz_xx + vz_yy + vz_zz);
 
       ////// Calculate Momentum Predictor (H)
       amrex::Real g = 0; // 9.81;
