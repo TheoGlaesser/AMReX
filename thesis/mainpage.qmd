@@ -287,7 +287,7 @@ In the WCMPM paper, it can also be seen how difficult it is to implement correct
 
 Also, the pressure would be calculated entirely on the particles, and only the diffusion would be calculated on the grid. This implementation would therefore only benefit very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
-In iMPM, the pressure is calculated with a Poisson equation (\@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (\@sec-Parallelization). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (\@seq-cfl-condition).
+In iMPM, the pressure is calculated with a Poisson equation (@eq-poisson-impm) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values (@sec-Parallelization). Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this (@seq-cfl-condition).
 
 Consequently, we changed the approach for our pressure calculation to an approach similar to iMPM.
 
@@ -297,13 +297,13 @@ For our approach, we assume the incompressibility of the simulated fluid. This l
 
 Fractional steps are needed as the Pressure and the velocities are coupled in the Navier-Stokes equations, and therefore, we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity: $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
 
-The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (\@eq-divergence-free-velocity). By applying this divergence-free condition onto the moment equations (\@momentum-equation-incompressible), we create another equation:
+The general idea is to create another equation that includes the velocities and the pressure. From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (@eq-divergence-free-velocity). By applying this divergence-free condition onto the moment equations (@momentum-equation-incompressible), we create another equation:
 
 $$
 \nabla \cdot (momentumequations) =0 
 $$ {#eq-mom-div}
 
-Using this Ansatz and assumptions in example (\@eq-divergence-free-velocity) for the divergence-free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure, dependent on the velocity.
+Using this Ansatz and assumptions in example (@eq-divergence-free-velocity) for the divergence-free nature of $u^{n}$ we get another equation which gives us the Laplacian of the pressure, dependent on the velocity.
 
 $$
 \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
@@ -673,7 +673,7 @@ The surface tension is modeled and approximated using the signed distance functi
 
 To accurately represent the second derivative of $\phi$, which is needed for $\sigma_i^{surface}$, $\phi$ is interpolated first with 2nd order in all space dimensions.
 
-Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface (\@sec-pressure-boundary-condition).
+Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface (@sec-pressure-boundary-condition).
 
 ![f1 is the force in the normal direction of the surface, and f2 is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of f1. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface}
 
@@ -983,7 +983,7 @@ This is the equation that is utilized at the boundary for pressure distribution 
 
 ![Shows how the homogeneous Neumann pressure boundary condition is imposed at the wall. Also, it can be seen that the homogeneous Neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value, the boundary condition can be applied at the nearest grid cell behind the wall as well.](images/pressure_BC_wall.png){#fig-pressure_BC_wall}
 
-The second pressure boundary condition is imposed at the free surface. To determine the positions or distance of our grid node with respect to the free surface interface, the signed distance function $\phi$ is used (\@sec-Level-Set). The condition imposed at these points is a Dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
+The second pressure boundary condition is imposed at the free surface. To determine the positions or distance of our grid node with respect to the free surface interface, the signed distance function $\phi$ is used (@sec-Level-Set). The condition imposed at these points is a Dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
 $$
 p_i^{surface} = p^{air} + \sigma_i^{surface}
