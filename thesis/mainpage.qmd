@@ -1,4 +1,3 @@
-
 ------------------------------------------------------------------------
 
 # Implementation of a Material Point Method in AMReX {.unnumbered}
@@ -75,28 +74,28 @@ Our implementation is a scheme similar to iMPM with changes at certain steps to 
 ### The Compressible Navier-Stokes Equation: {#sec-compressible-navier-stokes}
 
 $$
-\frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{v}) = 0 
+\frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \vec{u}) = 0 
 $$ {#eq-continuity-equation}
 
 $$
-\frac{\partial (\rho \vec{v})}{\partial t} + \nabla \cdot (\rho \vec{v} \otimes \vec{v}) = -\nabla p + \nabla \cdot {\overline{\overline{\tau}}} + \rho \vec{f}
+\frac{\partial (\rho \vec{u})}{\partial t} + \nabla \cdot (\rho \vec{u} \otimes \vec{u}) = -\nabla p + \nabla \cdot {\overline{\overline{\tau}}} + \rho \vec{f}
 $$ {#eq-navier-stokes}
 
 $$
-\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{v} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot (\overline{\overline{{\tau}}} \cdot \vec{v}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{v}
+\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{u} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot (\overline{\overline{{\tau}}} \cdot \vec{u}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{u}
 $$ {#eq-navier-stokes-energy}
 
 -   $\rho$: Density of the fluid (kg/m³)
--   $\vec{v}$: Velocity vector of the fluid (m/s)
+-   $\vec{u}$: Velocity vector of the fluid (m/s)
 -   $t$: Time (s)
 -   $p$: Pressure (Pa) = (N/m²)
--   ${\tau}$: Viscous stress tensor (Pa)
+-   $\overline{\overline{\tau}}$: Viscous stress tensor (Pa)
 -   $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
 -   $e_{\text{tot}}$: Total specific energy (J/kg)\
-    $e_{\text{tot}} = e + \frac{1}{2} |\vec{v}|^2$\
+    $e_{\text{tot}} = e + \frac{1}{2} |\vec{u}|^2$\
     where:
     -   $e$: Internal energy per unit mass (e.g., dependent on temperature)
-    -   $\frac{1}{2} |\vec{v}|^2$: Kinetic energy per unit mass
+    -   $\frac{1}{2} |\vec{u}|^2$: Kinetic energy per unit mass
 -   $k$: Thermal conductivity (W/m·K)
 -   $T$: Temperature (K)
 
@@ -105,20 +104,20 @@ We focus on incompressible surface flows for which we want to simulate the fluid
 ### Incompressible Navier-Stokes Equation without Energy Terms {#sec-incompressible-navier-stokes}
 
 $$
-\nabla \cdot \vec{v} = 0
+\nabla \cdot \vec{u} = 0
 $$ {#eq-incompressible-continuity}
 
 $$
-\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \nabla \cdot {\overline{\overline{\sigma}}_{dev}} + \vec{f}
+\rho \left( \frac{\partial \vec{u}}{\partial t} + (\vec{u} \cdot \nabla) \vec{u} \right) = -\nabla p + \nabla \cdot {\overline{\overline{\sigma}}_{dev}} + \vec{f}
 $$ {#eq-incompressible-navier-stokes}
 
 $$
-{\overline{\overline{\sigma}}_{dev}} = \mu \left[ \nabla \vec{v} + (\nabla \vec{v})^\top \right] - \frac{2}{3} \mu (\nabla \cdot \vec{v}) \overline{\overline{I}}
+{\overline{\overline{\sigma}}_{dev}} = \mu \left[ \nabla \vec{u} + (\nabla \vec{u})^\top \right] - \frac{2}{3} \mu (\nabla \cdot \vec{u}) \overline{\overline{I}}
 $$ {#eq-deviatoric-stress-tensor}
 
 For our application, the external body forces reduce to the gravitational force:
 
-$f_g=mg$
+$\vec{f}_g=mg$
 
 -   $\vec{g}$: gravitational constant which is taken as g=-9.81 (m/s²)
 
@@ -127,7 +126,7 @@ $f_g=mg$
 Due to the incompressibility of the fluid, the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
 
 $$
-\nabla \cdot {\overline{\overline{\sigma}}_{dev}} = \mu\nabla^2\vec{v}
+\nabla \cdot {\overline{\overline{\sigma}}_{dev}} = \mu\nabla^2\vec{u}
 $$ {#eq-deviatoric-stress}
 
 This leads to our implemented system of equations.
@@ -135,11 +134,11 @@ This leads to our implemented system of equations.
 ### Simplified Incompressible Navier-Stokes Equations {#sec-simplified-navier-stokes}
 
 $$
-\nabla \cdot \vec{v} = 0
+\nabla \cdot \vec{u} = 0
 $$ {#eq-simplified-divergence-free-velocity}
 
 $$
-\rho \left( \frac{\partial \vec{v}}{\partial t} + (\vec{v} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{v} + \rho \vec{g}
+\rho \left( \frac{\partial \vec{u}}{\partial t} + (\vec{u} \cdot \nabla) \vec{v} \right) = -\nabla p + \mu\nabla^2\vec{u} + \rho \vec{g}
 $$ {#eq-simplified-incompressivle-navier-stokes}
 
 ## Numerical Methods {#sec-numerical-methods}
@@ -167,19 +166,19 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 2.  Calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
 
     $$
-     \vec{v}_p^{n+1} = \vec{v}_p^{n}+ I( \Delta t \vec{a}_p^{n} )
+     \vec{u}_p^{n+1} = \vec{u}_p^{n}+ I( \Delta t \vec{a}_p^{n} )
      $$ {#eq-velocity-update-indirect}
 
     Or immediately from the interpolated grid velocity (PIC):
 
     $$
-     \vec{v}_p^{n+1} = I( \vec{v}_i^{n+1} )
+     \vec{u}_p^{n+1} = I( \vec{u}_i^{n+1} )
      $$ {#eq-velocity-update-direct}
 
 3.  Calculate the position from the old position and the calculated velocity:
 
     $$
-    \vec{x}_p^{n+1} = \vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
+    \vec{x}_p^{n+1} = \vec{x}_p^{n}+\Delta t \vec{u}_p^{n+1}
     $$ {#eq-postion-update}
 
 4.  Repeat steps 1-3.
@@ -192,7 +191,7 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 
     $\vec{a}$: acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
-    $\vec{v}$: velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
+    $\vec{u}$: velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
     $\vec{x}$: position of the particle \[$m$\](in our case $\in \mathbb{R}^{3}$ for every particle)
 
@@ -257,7 +256,7 @@ Additionally, we clamped p between $-p_{max} < p < p_{max}$. We clamp with $p_{m
 Afterwards, the acceleration term created by the pressure is calculated on the particles directly [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]:
 
 $$
-{\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{v}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{rn} W_{pj},}
+{\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{u}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{rn} W_{pj},}
 $$ {#eq-sph-acceleration-pressure}
 
 $\nabla W_{pj}$ is the derivative of the kernel function of particle p, at the position of particle j $\nabla_{rn} W(r_n, h)$
@@ -320,7 +319,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u^{0}}$ for the 3D velocity vectors in our case
 
-2.  Apply the boundary conditions on $p$ and $\vec{u}$ for the first time [@sec-boundary-conditions ]
+2.  Apply the boundary conditions on $p$ and $\vec{u}$ for the first time [@sec-boundary-conditions]
 
 3.  Also, initialize the signed distance Level set function $\phi$ :
 
@@ -341,7 +340,7 @@ The incompressible Material Point Method implemented the fractional steps in the
     $$ {#eq-impm-u-intermediate}
 
     $$
-    \vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}<
+    \vec{H}_i^{n} = \nabla \cdot \overline{\overline{\sigma}}_{i,dev}^{n} + \vec{b}_i^{n} + \frac{1}{\rho h}\vec{t}_i^{n}
     $$ {#eq-impm-Hn-general}
 
     Which in our case reduces to:
@@ -350,22 +349,24 @@ The incompressible Material Point Method implemented the fractional steps in the
     \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
     $$ {#eq-impm-Hn}
 
-    -   $\vec{t}$: traction
+    -   $\vec{H}$: Acceleration
+
+    -   $\vec{t}$: Traction
 
         $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$
 
-        $\vec{n}$: unit normal of the surface
+        $\vec{n}$: Unit normal of the surface
 
         $h$: Artificial thickness of the Boundary layer, which is used as the traction, is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by h.
 
         For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM [@zhang_impm_2017].
 
-    -   Deviatoric stress tensor, which is the stress tensor without the pressure term:\
+        Deviatoric stress tensor, which is the stress tensor without the pressure term:\
         $$
         \overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d
         $$ {#eq-stress-tensor}
 
-    with: $I_d$: Identity matrix
+        with: $I_d$: Identity matrix
 
 6.  Apply boundary conditions to $\vec{u}^*$ [@sec-boundary-conditions]
 
@@ -404,7 +405,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 11. Interpolate the velocities from the grid onto the particles using a PIC-FLIP interpolation
 
     -   $$
-        \vec{v}_p^{n+1}=(1-\alpha)\vec{v}_{p,PIC}^{n+1} + \alpha \vec{v}_{p,FLIP}^{n+1}
+        \vec{u}_p^{n+1}=(1-\alpha)\vec{u}_{p,PIC}^{n+1} + \alpha \vec{u}_{p,FLIP}^{n+1}
         $$ {#eq-PIC-FLIP-Interpolation}
 
     -   $$
@@ -412,11 +413,11 @@ The incompressible Material Point Method implemented the fractional steps in the
         $$ {#eq-alpha-in-zeortoone}
 
     -   $$
-        \vec{v}_{p,PIC}^{n+1}= I_{G2P}(\vec{v}_{i}^{n+1})
+        \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1})
         $$ {#eq-PIC}
 
     -   $$
-        \vec{v}_{p,FLIP}^{n+1} = \vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1} - \vec{v}_i^{n})
+        \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n})
         $$ {#eq-FLIP}
 
     -   where $I_{G2P}$ is the interpolation function from the grid to the particles
@@ -435,13 +436,13 @@ But as the pressure is calculated by the velocities of the particles at the old 
 
 Another change we made to the method was to interpolate the acceleration $\vec{H}^{n+1}$, which we calculated on the grid, onto the particles. This interpolation of the acceleration term $\vec{H}^{n+1}$ is nearly the same as a FLIP interpolation [@brackbill_flip_1986], as we calculate:
 
-$\vec{v}_i^{n+1} = \vec{v}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{v}_i^{n+1} - \vec{v}_i^{n} = \Delta t \vec{H}_i^{n+1}$ on the grid. This is the same as the general FLIP interpolation with the only change being that the multiplication with $\Delta t$ is done on the particles:
+$\vec{u}_i^{n+1} = \vec{u}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{u}_i^{n+1} - \vec{u}_i^{n} = \Delta t \vec{H}_i^{n+1}$ on the grid. This is the same as the general FLIP interpolation with the only change being that the multiplication with $\Delta t$ is done on the particles:
 
 $$
-\vec{v}_p^{n+1}=\vec{v}_{p,FLIP}^{n+1}=\vec{v}_p^{n} + I_{G2P}(\vec{v}_i^{n+1}-\vec{v}_i^{n})
+\vec{u}_p^{n+1}=\vec{u}_{p,FLIP}^{n+1}=\vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1}-\vec{u}_i^{n})
 $$ {#eq-FLIP-update}
 
-Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{v}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well [@li_wcmpm_2014].
+Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{u}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well [@li_wcmpm_2014].
 
 As our method is a MPM method, we do not need to include the advection term in the momentum equation. This is due to the fact that the advection is already included in the particles' positions and velocities as we utilize a Lagrangian View.
 
@@ -503,11 +504,11 @@ This results in the following scheme:
 
 10. Update velocities and positions of the particles:\
     $$
-    \vec{v}_p^{n+1}=\vec{v}_p^{n}+\Delta t \vec{H}_p^{n+1}
+    \vec{u}_p^{n+1}=\vec{u}_p^{n}+\Delta t \vec{H}_p^{n+1}
     $$ {#eq-G2P-pressure-update-2}
 
     $$
-    \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{v}_p^{n+1}
+    \vec{x}_p^{n+1}=\vec{x}_p^{n}+\Delta t \vec{u}_p^{n+1}
     $$ {#eq-G2P-pressure-update-3}
 
 11. Repeat steps 2-10.
@@ -516,7 +517,7 @@ TODO Finite differenz Gleichungen der Schritte einfügen ?
 
 TODO mehr zeichen erklären wie pcorr?
 
-The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basis functions from finite elements. We used the finite difference stencils. For the Finite Element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step ] could be used.
+The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basis functions from finite elements. We used the finite difference stencils. For the Finite Element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step] could be used.
 
 The finite difference stencils would use central differences for first derivatives and for second derivatives.
 
@@ -861,10 +862,10 @@ Quelle: @charlton_igimp_2017 2.2 Weighting functions
 
 Where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
 
-Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $\vec{v}$, impulse $\vec{p}$ and mass $m$ are interpolated onto the grid points. $v$ can then be computed directly on the grid:
+Directly interpolating $v$ onto the grid results in accumulated velocities when many particles are near the same grid node. To solve this, instead of $\vec{u}$, impulse $\vec{p}$ and mass $m$ are interpolated onto the grid points. $\vec{u}$ can then be computed directly on the grid:
 
 $$
-\vec{v}=\frac{\vec{p}}{m}
+\vec{u}=\frac{\vec{p}}{m}
 $$ {#eq-amrex-velocity}
 
 This also has the benefit that particles with high masses have a high impact on the resulting velocity.
@@ -950,7 +951,7 @@ Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initi
 
     $x_{ref}^{p}=x_1^p−2(n_{k∗}⋅x_ {new}^p+d_{k∗})n_k$
 
-5.  Adjust the particle's velocity to account for the impact $v^{p}_{new} = v^p_{old} - (1+C)v^p_{old} = - C v^p_{old}$.
+5.  Adjust the particle's velocity to account for the impact $u^{p}_{new} = u^p_{old} - (1+C)u^p_{old} = - C u^p_{old}$.
 
 6.  Verify that the particle has returned to the interior of the domain after reflection.
 
@@ -1165,110 +1166,78 @@ spelling and writing questions:
 
 capitalised:
 
--   Particle-in-Cell    x
+-   Particle-in-Cell x
 
--   Poisson             x
+-   Poisson x
 
--   MultiFab            x
+-   MultiFab x
 
-not capitalised: 
+not capitalised:
 
--   level set method    x
+-   level set method x
 
--   free surface flow   x
+-   free surface flow x
 
--   particle            x
+-   particle x
 
--   grid                x
+-   grid x
 
--   pressure            x
+-   pressure x
 
--   volume              x
+-   volume x
 
--   implementation      x
+-   implementation x
 
--   boundary condition  x
+-   boundary condition x
 
--   domain              x
+-   domain x
 
--   timestep            x
+-   timestep x
 
--   kernel              x
+-   kernel x
 
--   basis function      x
+-   basis function x
 
--   attributes          x
+-   attributes x
 
--   boxes               x
+-   boxes x
 
--   box                 x
+-   box x
 
--   data                x       
+-   data x
 
--   code                x
+-   code x
 
 with - or wo - : do as below!
 
--   Particle-in-Cell            x
+-   Particle-in-Cell x
 
--   von Neumann                 x
+-   von Neumann x
 
--   central differences         x
+-   central differences x
 
--   central-difference scheme   x
+-   central-difference scheme x
 
--   node-centered               x
+-   node-centered x
 
--   cell-centered               x
+-   cell-centered x
 
--   liquid-gas interface        x
+-   liquid-gas interface x
 
--   particle to grid            x
+-   particle to grid x
 
 -   particle-to-grid interpolation x
 
--   grid to particle            x
+-   grid to particle x
 
--   grid-to-particle transfer   x
+-   grid-to-particle transfer x
 
+nichtgenutzte Quellen: (kann am Ende weg) wenn gelöscht werden soll: in bibliography.bib nach dem @namen suchen und den ganzen article löschen, evtl auch um zotero ordner löschen wenn man will @noauthor_amrex-codes_nodate @noauthor_nairnmpm_nodate @coombs_ample_2020 @coombs_wmcoombsample_2025 @solowski_chapter_2021 @wyser_fast_2020 @noauthor_welcome_nodate @noauthor_material_2025 @ceccato_simulating_2024 @jiang_affine_2015 @ng_moving_2015 @stomakhin_material_2013 @yu_enhancing_2025 @he_high-performance_2024 @jassim_two-phase_2013 @lobovsky_experimental_2014 @noauthor_pdf_nodate @noauthor_multigrid_nodate @gingold_sph_1977 @monaghan_sphhistory_2005 @ihmsen_implicit_2014 @noauthor_smoothed-particle_2025 @mayrhofer_investigation_2013 @noauthor_tait_nodate @fey_hyperbolic_1999 @westra_fractional_nodate @kularathna_semiimplicit_2021
 
-nichtgenutzte Quellen: (kann am Ende weg)
-wenn gelöscht werden soll: in bibliography.bib nach dem @namen suchen und den ganzen article löschen, evtl auch um zotero ordner löschen wenn man will
-@noauthor_amrex-codes_nodate
-@noauthor_nairnmpm_nodate
-@coombs_ample_2020
-@coombs_wmcoombsample_2025
-@solowski_chapter_2021
-@wyser_fast_2020
-@noauthor_welcome_nodate
-@noauthor_material_2025
-@ceccato_simulating_2024
-@jiang_affine_2015
-@ng_moving_2015
-@stomakhin_material_2013
-@yu_enhancing_2025
-@he_high-performance_2024
-@jassim_two-phase_2013
-@lobovsky_experimental_2014
-@noauthor_pdf_nodate
-@noauthor_multigrid_nodate
-@gingold_sph_1977
-@monaghan_sphhistory_2005
-@ihmsen_implicit_2014
-@noauthor_smoothed-particle_2025
-@mayrhofer_investigation_2013
-@noauthor_tait_nodate
-@fey_hyperbolic_1999
-@westra_fractional_nodate
-@kularathna_semiimplicit_2021
-
-steht noch nicht im text eingebunden als "Quelle: @"
-@de_vaucorbeil_chapter_2020
+steht noch nicht im text eingebunden als "Quelle: \@" @de_vaucorbeil_chapter_2020
 
 TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? Instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
 
 (Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
-
-
