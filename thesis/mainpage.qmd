@@ -1050,7 +1050,7 @@ We also tested how long the poisson solver takes from the total computational ti
 
 With the average time for the poisson solver $T_p=8.34s$ and the total time $T_t=8.53s$ per timestep we get $\frac{T_p}{T_t}=0.9777$. That means 97.77% of the compute time in our code goes to the poisson solver.
 
-The times are taken from the CLAIX [@claix] high performance cluster of RWTH Aachen University with following parameters: - dt: 0.01 - stop_time: 100  - max_step: 500 - number_of_cells: 50 - number_of_particles: 40
+The times are taken from the CLAIX [@claix] high performance cluster of RWTH Aachen University with following parameters: - dt: 0.01 - stop_time: 100 - max_step: 500 - number_of_cells: 50 - number_of_particles: 40
 
 #### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
