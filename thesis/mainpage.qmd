@@ -513,8 +513,6 @@ This results in the following scheme:
 
 11. Repeat steps 2-10.
 
-TODO Finite differenz Gleichungen der Schritte einfügen ?
-
 TODO mehr zeichen erklären wie pcorr?
 
 The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basis functions from finite elements. We used the finite difference stencils. For the Finite Element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step] could be used.
@@ -1131,8 +1129,6 @@ TODO everything:
 Prio gerade:
 
 -Thesis durchgehen und references zu fig, eq, sec/überschriften einfuegen wo es sinn ergibt
-
--Fragezeichen (???) beantworten (Theo, Leif)
 
 -Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
