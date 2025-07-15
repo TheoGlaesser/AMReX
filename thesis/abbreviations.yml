@@ -39,7 +39,7 @@ acronyms:
       longname: Message Passing Interface
     - shortname: GPU
       longname: Graphics Processing Unit
-    - shortname: ρ
+    - shortname: $\\rho$
       longname: Density of the fluid (kg/m³)
 
 ---
