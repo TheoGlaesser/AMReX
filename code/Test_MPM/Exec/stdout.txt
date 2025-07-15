@@ -1,0 +1,1346 @@
+Initializing AMReX (25.04-16-gae7024c40673)...
+MPI initialized with 2 MPI processes
+MPI initialized with thread support level 0
+AMReX (25.04-16-gae7024c40673) initialized
+7
+Step: 0, Time: 0, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 12.26551945
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 1, Time: 0.01, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 12.15725568
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 2, Time: 0.02, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.70343679
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 3, Time: 0.03, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.12596482
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 4, Time: 0.04, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.75784769
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 5, Time: 0.05, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.406822993
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 6, Time: 0.06, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 6.566654283
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 7, Time: 0.07, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.113036749
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 8, Time: 0.08, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.548632932
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 9, Time: 0.09, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.642003023
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 10, Time: 0.1, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.771807365
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 11, Time: 0.11, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.903843046
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 12, Time: 0.12, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.790043273
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 13, Time: 0.13, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.829349467
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 14, Time: 0.14, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.369770277
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 15, Time: 0.15, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.420408724
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 16, Time: 0.16, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.18722038
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 17, Time: 0.17, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.26757697
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 18, Time: 0.18, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.35774682
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 19, Time: 0.19, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.72638872
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 20, Time: 0.2, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.79408313
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 21, Time: 0.21, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.80222295
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 22, Time: 0.22, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.79994972
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 23, Time: 0.23, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.87458948
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 24, Time: 0.24, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.91176636
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 25, Time: 0.25, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.90532663
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 26, Time: 0.26, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.92577151
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 27, Time: 0.27, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.78524246
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 28, Time: 0.28, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.78198938
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 29, Time: 0.29, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.93376555
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 30, Time: 0.3, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.97458404
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 31, Time: 0.31, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.98405015
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 32, Time: 0.32, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.95065753
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 33, Time: 0.33, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.83259236
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 34, Time: 0.34, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.86299993
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 35, Time: 0.35, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.99812847
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 36, Time: 0.36, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.04797439
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 37, Time: 0.37, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.04854294
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 38, Time: 0.38, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.00513911
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 39, Time: 0.39, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.92368357
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 40, Time: 0.4, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.00471946
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 41, Time: 0.41, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.1165361
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 42, Time: 0.42, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.09737695
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 43, Time: 0.43, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.13168165
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 44, Time: 0.44, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.99018064
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 45, Time: 0.45, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.01985177
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 46, Time: 0.46, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.07962831
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 47, Time: 0.47, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.15265929
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 48, Time: 0.48, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.04056196
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 49, Time: 0.49, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.90637301
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 50, Time: 0.5, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.79546613
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 51, Time: 0.51, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.99195408
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 52, Time: 0.52, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.29131469
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 53, Time: 0.53, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.44627272
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 54, Time: 0.54, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.94155657
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 55, Time: 0.55, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.95532787
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 56, Time: 0.56, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.11007133
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 57, Time: 0.57, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.11189466
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 58, Time: 0.58, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.94283862
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 59, Time: 0.59, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.12483541
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 60, Time: 0.6, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.0205175
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 61, Time: 0.61, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.9010126
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 62, Time: 0.62, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.75341865
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 63, Time: 0.63, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.61995389
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 64, Time: 0.64, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.6728998
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 65, Time: 0.65, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.76064084
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 66, Time: 0.66, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.77810299
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 67, Time: 0.67, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.89457487
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 68, Time: 0.68, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.82986749
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 69, Time: 0.69, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.75194577
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 70, Time: 0.7, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.97932721
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 71, Time: 0.71, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.95365363
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 72, Time: 0.72, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.17664269
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 73, Time: 0.73, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.9264013
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 74, Time: 0.74, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.53809893
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 75, Time: 0.75, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.4633384
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 76, Time: 0.76, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.27226084
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 77, Time: 0.77, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.5986806
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 78, Time: 0.78, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.91963999
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 79, Time: 0.79, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.94367009
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 80, Time: 0.8, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.95935282
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 81, Time: 0.81, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.90927474
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 82, Time: 0.82, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.79029968
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 83, Time: 0.83, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.85629784
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 84, Time: 0.84, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.78391241
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 85, Time: 0.85, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.91536018
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 86, Time: 0.86, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.00432949
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 87, Time: 0.87, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.0377976
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 88, Time: 0.88, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.03228013
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 89, Time: 0.89, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.04119697
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 90, Time: 0.9, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.1074074
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 91, Time: 0.91, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.07689263
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 92, Time: 0.92, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.12788259
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 93, Time: 0.93, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.02810822
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 94, Time: 0.94, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.23176877
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 95, Time: 0.95, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.27840309
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 96, Time: 0.96, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.21029757
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 97, Time: 0.97, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.16438606
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 98, Time: 0.98, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.20978642
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 99, Time: 0.99, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.32947632
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 100, Time: 1, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.32319154
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 101, Time: 1.01, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.32702998
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 102, Time: 1.02, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.28795494
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 103, Time: 1.03, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.15338576
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 104, Time: 1.04, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.61601497
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 105, Time: 1.05, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.27681924
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 106, Time: 1.06, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.18450653
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 107, Time: 1.07, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.15781432
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 108, Time: 1.08, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.21307689
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 109, Time: 1.09, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.14494402
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 110, Time: 1.1, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.17238142
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 111, Time: 1.11, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.12249704
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 112, Time: 1.12, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.993607325
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 113, Time: 1.13, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.13752129
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 114, Time: 1.14, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.22062674
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 115, Time: 1.15, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.18693712
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 116, Time: 1.16, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.13407791
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 117, Time: 1.17, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.18973456
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 118, Time: 1.18, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.96966414
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 119, Time: 1.19, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.959056161
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 120, Time: 1.2, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.05902182
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 121, Time: 1.21, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.16527645
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 122, Time: 1.22, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.1949266
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 123, Time: 1.23, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.2108388
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 124, Time: 1.24, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.685768841
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 125, Time: 1.25, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.628831793
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 126, Time: 1.26, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.619736739
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 127, Time: 1.27, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.710482254
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 128, Time: 1.28, dt: 0.01
+7
+7
+GMRES: Solve Time = 9.747372642
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 129, Time: 1.29, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 9.807388724
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 130, Time: 1.3, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.59782112
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 131, Time: 1.31, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.0761349
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 132, Time: 1.32, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.77037062
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 133, Time: 1.33, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 10.94714847
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 134, Time: 1.34, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.19573929
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 135, Time: 1.35, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.46073292
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 136, Time: 1.36, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.3939681
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 137, Time: 1.37, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.40465819
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 138, Time: 1.38, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.46265578
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 139, Time: 1.39, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.50897823
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 140, Time: 1.4, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.43549548
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 141, Time: 1.41, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.45451311
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 142, Time: 1.42, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.50497617
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 143, Time: 1.43, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.45259832
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 144, Time: 1.44, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.50174041
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 145, Time: 1.45, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.52762439
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 146, Time: 1.46, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.37655529
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 147, Time: 1.47, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.43919077
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 148, Time: 1.48, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.45485253
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 149, Time: 1.49, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.40301444
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 150, Time: 1.5, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.41909316
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 151, Time: 1.51, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.47036887
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 152, Time: 1.52, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.3891213
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 153, Time: 1.53, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.35782021
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 154, Time: 1.54, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.35104625
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 155, Time: 1.55, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.42596279
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 156, Time: 1.56, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.37408552
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 157, Time: 1.57, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.32823864
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 158, Time: 1.58, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.29433823
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 159, Time: 1.59, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.32755248
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+7
+Step: 160, Time: 1.6, dt: 0.01
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.28224512
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 161, Time: 1.61, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.33798926
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 162, Time: 1.62, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.30901706
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 163, Time: 1.63, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.29000344
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 164, Time: 1.64, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.28172906
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 165, Time: 1.65, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.24208725
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 166, Time: 1.66, dt: 0.01
+7
+7
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+GMRES: Solve Time = 11.20760436
+bc_high: (2,2,0)
+bc_lo: (2,2,0)
+Step: 167, Time: 1.67, dt: 0.01
+7
+7
+srun: Job step aborted: Waiting up to 92 seconds for job step to finish.
+slurmstepd: error: *** JOB 59329867 ON n23m0305 CANCELLED AT 2025-07-14T15:49:15 DUE TO TIME LIMIT ***
+slurmstepd: error: *** STEP 59329867.0 ON n23m0305 CANCELLED AT 2025-07-14T15:49:15 DUE TO TIME LIMIT ***
