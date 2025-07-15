@@ -1,4 +1,4 @@
-------------------------------------------------------------------------
+
 
 # Implementation of a Material Point Method in AMReX {.unnumbered}
 
@@ -800,10 +800,6 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 For the implementation, we use a staggered grid approach, so there must be two different `MultiFabs`:
 
--   MultiFab 1 (MF1), which holds the velocities on the grid points (node-centered).
-
--   MultiFab 2 (MF2), which holds the pressure in the grid cells (cell-centered).
-
 ![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex}
 
 $()^{n}$, $(  )^{n+1}$, and $(  )^{*}$denote the old, the current, and the intermediate/fractional timestep.
@@ -828,7 +824,7 @@ $\Delta t$: the timestep size for our current step \[$s$\] ($\in \mathbb{R}$ )
 
 MF1: the node-centered MultiFab, which mainly stores the velocities
 
-MF2: the cell-centered MultiFab, which mainly stores the pressure corrector
+MF2: the cell-centered MultiFab, which mainly stores the pressure
 
 ### Time Loop Pseudo Code {#sec-impl-timeloop}
 
@@ -1238,4 +1234,4 @@ TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? I
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
-----------------------
+------------------------------------------------------------------------
