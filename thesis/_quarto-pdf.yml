@@ -6,8 +6,8 @@ book:
     - index.qmd
     - mainpage.qmd
     - chapters/references.qmd
-  appendices:
-    - appendix/a1.qmd
+  #appendices:
+    #- appendix/a1.qmd
 
 format:
   pdf:
@@ -34,3 +34,5 @@ format:
     lof: false
 
     csl: "apa2.csl"
+    header-includes:
+      - \pagenumbering{arabic}
