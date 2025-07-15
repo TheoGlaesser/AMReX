@@ -1,5 +1,4 @@
 \pagenumbering{arabic}
-\usepackage{bm}
 \setcounter{page}{8}
 
 # Abbreviations {.unnumbered}

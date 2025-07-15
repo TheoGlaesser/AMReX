@@ -1,4 +1,4 @@
-# Implementation of a Material Point Method in AMReX {.unnumbered}
+# Implementation of a Material Point Method in AMReX
 
 ## Problem Description/Abstract: Free Surface Flow {#sec-problem-free-surface}
 
