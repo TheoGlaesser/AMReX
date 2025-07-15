@@ -1048,15 +1048,9 @@ We also tested how long the poisson solver takes from the total computational ti
 
 ![One slice of the output, representative for all time steps.](images/amrex_time.png){#fig-poisson-time}
 
-With the average time for the poisson solver $T_p=8.34s$ and the total time $T_t=8.53s$ per timestep we get $\frac{T_p}{T_t}=0.9777$.
-That means 97.77% of the compute time in our code goes to the poisson solver.
+With the average time for the poisson solver $T_p=8.34s$ and the total time $T_t=8.53s$ per timestep we get $\frac{T_p}{T_t}=0.9777$. That means 97.77% of the compute time in our code goes to the poisson solver.
 
-The times are taken from claix with following parameters:
-- dt: 0.01
-- stop_time: 100
-- max_step: 500
-- number_of_cells: 50
-- number_of_particles: 40
+The times are taken from the CLAIX [@claix] high performance cluster of RWTH Aachen University with following parameters: - dt: 0.01 - stop_time: 100  - max_step: 500 - number_of_cells: 50 - number_of_particles: 40
 
 #### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
@@ -1098,7 +1092,7 @@ with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$
 
 ## Conclusion {#sec-conclusion}
 
-In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX HPC Cluster. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to [@li_wcmpm_2014]. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX [@claix] high performance cluster of RWTH Aachen University . Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to [@li_wcmpm_2014]. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 So, further implementation work and research have to be done. The research should especially be done by testing methods to interpolate or advance (advect) the pressure from the grid with the particles to obtain the old pressure gradient for the new momentum predictor step. Additionally, higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. And another approach, using finite element basis functions and weak formulations to calculate the derivatives, could be pursued. Also, the implementation of the iMPM method for free surface flow should be further implemented the way it is described in this thesis, including the proposed solutions to the aforementioned issues, to create an accurate, stable, and performant free surface flow simulation in the AMReX framework. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in [@zhang_impm_2017], an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper [@zhang_impm_2017]. These parts could not be finished due to the limited timeframe of the project. Especially the possibilities of mesh refinements, which are supported by AMReX, give this approach a huge potential for accurate and high-performing free surface flow simulations.
 
@@ -1110,7 +1104,7 @@ To begin with, the creation and initialization of the data structures for both g
 
 The interpolation schemes between the particles and the grid were implemented successfully in both directions. Mass, momentum, acceleration and other relevant quantities were correctly transferred, ensuring physically meaningful results after the interpolations [@fig-interpolation-P2G-G2P]. Likewise, calculations directly on the grid and on the particles, including the advection and update of the particle positions, produced stable and correct results [@fig-testcase-gravity; @fig-particles_velocity].
 
-The simulation was deployed and executed on the CLAIX [@claix] High performance Cluster of RWTH Aachen University. Grid based computations were distributed across multiple MPI ranks [@fig-test-mpi] and communication between subdomains was handled via ghost cells [@fig-OhneScanLines]. This allowed the use of finite differences for computing spatial derivatives such as gradients and Laplacians. A consistent diffusive model was derived from these derivatives and the corresponding diffusive forces were accurately transferred to the particles[@fig-particles_velocity].
+The simulation was deployed and executed on the CLAIX [@claix] high performance cluster of RWTH Aachen University. Grid based computations were distributed across multiple MPI ranks [@fig-test-mpi] and communication between subdomains was handled via ghost cells [@fig-OhneScanLines]. This allowed the use of finite differences for computing spatial derivatives such as gradients and Laplacians. A consistent diffusive model was derived from these derivatives and the corresponding diffusive forces were accurately transferred to the particles[@fig-particles_velocity].
 
 Moreover, dynamic redistribution of particles between MPI ranks based on their current spatial location was achieved. This ensured that each particle is assigned to the correct grid domain and that interpolations remain efficient and local. Consecuently all particle and grid calculations, transfers and updates which we implemented were fully parallelized.
 
