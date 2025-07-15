@@ -798,7 +798,7 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 For the implementation, we use a staggered grid approach, so there must be two different `MultiFabs`:
 
-![@fig-graph__amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
+![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
 
 $()^{n}$, $(  )^{n+1}$, and $(  )^{*}$denote the old, the current, and the intermediate/fractional timestep.
 
