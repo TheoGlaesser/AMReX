@@ -59,13 +59,13 @@ But still, MPM gains popularity due to the method's ability to create simulation
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
-There are several approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) (@harlow_pic_1964) and the fluid implicit particle method (FLIP) (@brackbill_flip_1986). Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details (@foster_realistic_1996). The fluid implicit particle method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves (@zhu_animating_2005).
+There are several approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) (@harlow_pic_1964) and the Fluid Implicit Particle method (FLIP) (@brackbill_flip_1986). Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details (@foster_realistic_1996). The Fluid Implicit Particle method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves (@zhu_animating_2005).
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods (@osher_levelset_1988) try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or the liquid component (@osher_levelset_1988).
 
 Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods (@sulsky_mpm_1994) have been created. Most MPM methods use a PIC, FLIP (@li_wcmpm_2014) or combined PIC-FLIP (@zhang_impm_2017) interpolation to update the particles' positions. The original MPM method (@sulsky_mpm_1994) was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well (@zhang_impm_2017 and @li_wcmpm_2014).
 
-One implementation of the MPM method is the weakly compressible Material Point Method (WCMPM) (@li_wcmpm_2014). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations (@li_wcmpm_2014).\
+One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) (@li_wcmpm_2014). WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations (@li_wcmpm_2014).\
 One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of an incompressible Material Point Method (iMPM) (@zhang_impm_2017). iMPM was created as an alternative to WCMPM and was based on the fully incompressible Navier-Stokes equations to see if the problems the WCMPM faced, while simulating free surface flows, can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation and therefore simulation, and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to lose energy through the interpolation, with the less stable FLIP interpolation, which conserves the energy better (@zhang_impm_2017). For the tracking of the surface (liquid-gas interface), the aforementioned volume set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
 
 Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using an approach similar to the FLIP interpolation. First, we tried the calculation of the pressure using an equation of state that originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation (@li_wcmpm_2014). Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update, which solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation again (@zhang_impm_2017). Furthermore, the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Differences (@goda_fd_1979) and Finite Elements (@ryzhakov_fem_2018).
@@ -102,7 +102,7 @@ $$ {#eq-navier-stokes-energy}
 
 We focus on incompressible surface flows for which we want to simulate the fluid's movement. Therefore, we make use of the incompressible Navier-Stokes equation, and we neglect the energy term as we do not need it for our calculations, as long as we do not wish to calculate the temperature as well. This results in the following shorter equations:
 
-### Incompressible Navier Stokes Equation without Energy Terms {#sec-incompressible-navier-stokes}
+### Incompressible Navier-Stokes Equation without Energy Terms {#sec-incompressible-navier-stokes}
 
 $$
 \nabla \cdot \vec{v} = 0
@@ -220,7 +220,7 @@ To find the particles that might contribute to the density of one particle, the 
 
 ![Visualizes the nearest neighbor functionality. The current particle is highlighted in black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius (marked in blue) belongs to the nearest neighbor vicinity of the black particle, while the other particles (marked in red) are not part of the nearest neighbor region of the black particle.](images/kernel.png){#fig-kernel}
 
-To calculate the pressure, Tait's equation of State is used:
+To calculate the pressure, Tait's equation of state is used:
 
 $$
 {\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}
@@ -596,7 +596,7 @@ The dark blue lines represent the pressure values at the discrete points, and th
 
 When shifting the pressure values by half a cell, the central differences work fine, and the pressure gradient is approximated well.
 
-![Pressure Gradient (blue) perfectly representing the underlying pressure (black) when saving the pressure in the cells (at $x_{i+\frac{1}{2}}$).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
+![Pressure gradient (blue) perfectly representing the underlying pressure (black) when saving the pressure in the cells (at $x_{i+\frac{1}{2}}$).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
 
 The dark blue lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the shifted discrete points. In @fig-checkerboard_pressure_wlines, the approximation of the pressure gradient can be seen. In the given example ( @fig-checkerboard_pressure_wlines), the pressure gradient would be approximated accurately.
 
@@ -1031,11 +1031,11 @@ The recently described experimental configuration can be translated into an MPM 
 
 |                           |                     |
 |---------------------------|---------------------|
-| Domain Size               | 0.5m x 0.4m         |
-| Background grid size:     | 75x80               |
-| Shape Functions           | Linear hat function |
-| Number of material points | 6250                |
-| CFL number Max            | 0.1                 |
+| Domain size               | 0.5 m x 0.4 m       |
+| Background grid size:     | 75 x 80             |
+| Shape functions           | Linear hat function |
+| Number of material points | 6,250               |
+| Maximum CFL number        | 0.1                 |
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
