@@ -1,4 +1,5 @@
 \pagenumbering{arabic}
+\usepackage{bm}
 \setcounter{page}{8}
 
 # Abbreviations {.unnumbered}
@@ -34,3 +35,4 @@ $\Delta x$: the smallest grid size (equally spaced grids were utilized) \
 $|u|_{\text{max}}$: the maximum velocity in any direction \
 $\kappa_i$: mean curvature \
 $\vec{n}_i$: surface normal of the free surface
+
