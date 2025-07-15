@@ -34,3 +34,5 @@ format:
     lof: false
 
     csl: "apa2.csl"
+    header-includes:
+      - \pagenumbering{arabic}
