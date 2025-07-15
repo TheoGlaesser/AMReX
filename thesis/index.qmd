@@ -4,9 +4,9 @@
 # Abbreviations {.unnumbered}
 
 \printacronyms
-$\rho$: density in (m3/s)
-$\vec{u}$: Velocity vector of the fluid (m/s)
-$t$: Time (s)
+$\boldsymbol{\rho}$: density in (m3/s)\
+$\boldsymbol{\vec{u}}$: Velocity vector of the fluid (m/s)\
+$\boldsymbol{t}$: Time (s)\
 $p$: Pressure (Pa) = (N/m²)
 $\overline{\overline{\tau}}$: Viscous stress tensor (Pa)
 $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
