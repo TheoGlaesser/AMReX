@@ -921,7 +921,7 @@ public:
 This structure then gets passed into a *shop*, which AMReX uses to cut the cells to match the given boundary.
 
 The Poisson problem for the pressure, for example, can then be solved with the `Embedded Boundaries` aware Poisson solver `MLEBABecLap`.\
-As input, the solver takes the *shop* that is created with our implicit function. Setting homogeneous Dirichlet boundary conditions, needed for the pressure solver, is then as simple as calling `solver.setEBDirichlet(mf_boundary)` where `mf_boundary` is a `MultiCutFab` ( @amrex-multifabgrid ) containing the values at the boundary.
+As input, the solver takes the *shop* that is created with our implicit function. Setting homogeneous Dirichlet boundary conditions, needed for the pressure solver, is then as simple as calling `solver.setEBDirichlet(mf_boundary)` where `mf_boundary` is a `MultiCutFab` ( @sec-amrex-multifabgrid ) containing the values at the boundary.
 
 ### Boundary Conditions {#sec-boundary-conditions}
 
@@ -1043,6 +1043,20 @@ To solve for the pressure correction in the fractional step method, a Poisson eq
 AMReX Poisson Solver GMRES:
 
 ![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson}
+
+We also tested how long the poisson solver takes from the total computational time.
+
+![One slice of the output, representative for all time steps.](images/amrex_time.png){#fig-poisson-time}
+
+With the average time for the poisson solver $T_p=8.34s$ and the total time $T_t=8.53s$ per timestep we get $\frac{T_p}{T_t}=0.9777$.
+That means 97.77% of the compute time in our code goes to the poisson solver.
+
+The times are taken from claix with following parameters:
+- dt: 0.01
+- stop_time: 100
+- max_step: 500
+- number_of_cells: 50
+- number_of_particles: 40
 
 #### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
