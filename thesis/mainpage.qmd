@@ -779,9 +779,9 @@ Because the domain is subdivided over many `Boxes` over MPI processes, there are
 ::: grid
 ![Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in box A may interpolate onto grid points in box B.](images/boxa_boxb.png){#fig-boxa_boxb}
 
-![Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines}
+![Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines width="708"}
 
-![Scanlines also exist when interpolating from the grid to the particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d}
+![Scanlines also exist when interpolating from the grid to the particles.](images/ScanLinesPartikel.png){#fig-sclanlines-3d width="708"}
 :::
 
 This issue can be fixed with ghost cells [@GhostCells] (or grow cells in AMReX). This grows the boxes that divide the domain so they overlap. Because every MPI process now holds its own copy of the data, we need to join them with the `AddBoundary()` function. This copies all overlapping values to all other MPI processes that own these data points and adds them together.
@@ -789,9 +789,9 @@ This issue can be fixed with ghost cells [@GhostCells] (or grow cells in AMReX).
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
 ::: grid
-![The green zone now belongs to both boxes. Particles have access to all the data they need.](images/boxa_boxb_overlap.png){#fig-boxa_boxb_overlap}
+![The green zone now belongs to both boxes. Particles have access to all the data they need.](images/boxa_boxb_overlap.png){#fig-boxa_boxb_overlap width="722"}
 
-![When using Ghost cells, the lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines}
+![When using Ghost cells, the lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines width="716"}
 :::
 
 ## Implementation {#sec-impl}
