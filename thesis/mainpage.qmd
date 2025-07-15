@@ -3,7 +3,7 @@
 
 # Implementation of a Material Point Method in AMReX {.unnumbered}
 
-## Problem description/abstract: Free Surface Flow {#sec-problem-free-surface}
+## Problem Description/Abstract: Free Surface Flow {#sec-problem-free-surface}
 
 ![3D simulation of a dam break, made with MPM framework Exagoop (@Exagoop_Code)](images/Exagoop3d.png){#fig-Exagoop3d}
 
@@ -13,7 +13,7 @@ The currently used numerical methods to solve free surface flows face many issue
 
 An alternative approach to free surface flows recently are Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives, or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems, as it showed results which were very similar to the physical experiments. Especially for large deformations, non-linear phenomena like interfaces between phases or complex liquid-gas interfaces, MPM was found to be a very promising method. (@zhang_impm_2017)
 
-## State of the art {#sec-state-of-the-art}
+## State of the Art {#sec-state-of-the-art}
 
 ### MPM {#sec-state-of-the-art-mpm}
 
@@ -25,7 +25,7 @@ The Material Point Method also known as MPM is a method that combines particle-b
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods.
 
-#### MPM advantages Compared to (Eulerian) Grid-Based Methods {#sec-mpm-advantages-euler}
+#### MPM Advantages Compared to (Eulerian) Grid-Based Methods {#sec-mpm-advantages-euler}
 
 The most commonly known Eulerian methods, which are also utilized for free surface flow simulations, are the Finite Element Method (FEM) (@hervouet_hydrodynamics_2007, @cairncross_finite_2000, @maronnier_numerical_1999) and the Finite Volume Method (FVM) (@hiro_finite-volume_1993).
 
@@ -35,7 +35,7 @@ Furthermore, MPM is better at handling large deformations as the grid is only us
 
 And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities for our applications, use cases, and also for the boundary conditions.
 
-#### MPM advantages compared to (Lagrangian) particle-based methods {#sec-mpm-advantages-compared-lagrangian}
+#### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) (@monaghan_sphim3_1994). These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
