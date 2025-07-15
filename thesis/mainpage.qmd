@@ -1231,19 +1231,38 @@ with - or wo - : do as below!
 
 -   grid-to-particle transfer   x
 
-nichtgenutzte Quellen: (kann man Ende weg)
 
-Original SPH Quelle: @gingold_sph_1977 <https://academic.oup.com/mnras/article/181/3/375/988212?login=true>
+nichtgenutzte Quellen: (kann am Ende weg)
+@noauthor_amrex-codes_nodate
+@noauthor_nairnmpm_nodate
+@coombs_ample_2020
+@coombs_wmcoombsample_2025
+@solowski_chapter_2021
+@wyser_fast_2020
+@noauthor_welcome_nodate
+@noauthor_material_2025
+@ceccato_simulating_2024
+@jiang_affine_2015
+@ng_moving_2015
+@stomakhin_material_2013
+@yu_enhancing_2025
+@he_high-performance_2024
+@jassim_two-phase_2013
+@lobovsky_experimental_2014
+@noauthor_pdf_nodate
+@noauthor_multigrid_nodate
+@gingold_sph_1977
+@monaghan_sphhistory_2005
+@ihmsen_implicit_2014
+@noauthor_smoothed-particle_2025
+@mayrhofer_investigation_2013
+@noauthor_tait_nodate
+@fey_hyperbolic_1999
+@westra_fractional_nodate
+@kularathna_semiimplicit_2021
 
-SPH progress until 2005: @monaghan_sphhistory_2005 <https://iopscience.iop.org/article/10.1088/0034-4885/68/8/R01/meta>
-
-Good SPH explanation(crispe Bilder): @ihmsen_implicit_2014 <https://ieeexplore.ieee.org/abstract/document/6570475/references#references>
-
-(Source: @noauthor_smoothed-particle_2025 <https://en.wikipedia.org/wiki/Smoothed-particle_hydrodynamics#Discretization_of_governing_equations>)
-
-(Source: @mayrhofer_investigation_2013 <https://arxiv.org/pdf/1304.3692>)
-
-TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM link: @noauthor_tait_nodate https://osupdocs.forestry.oregonstate.edu/index.php/Tait_Liquid_Material
+steht noch nicht im text eingebunden als "Quelle: @"
+@de_vaucorbeil_chapter_2020
 
 TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? Instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
 
@@ -1251,38 +1270,4 @@ TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? I
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
-MPM origin(steps but complicated): @sulsky_mpm_1994
 
-MPM FLIP (velocity interpolation onto particles): @brackbill_flip_1986
-
-Generalized interpolation Method (GIMP): @bardenhagen_gimp_2004
-
-Quelle APIC: @jiang_affine_2015
-
-Quelle:fractional step schritte(aber nicht fuer MPM sondern fuer free surface flow mit MPLS): @ng_moving_2015
-
-Quelle:fractional step mit MPM (aber fuer Schnee nicht fuer free surface flow): @stomakhin_material_2013
-
-Quelle Chorin fractional step invention: @chorin_numerical_nodate
-
-SPH progress until 2005: @monaghan_sphhistory_2005
-
-Good SPH explanation: @ihmsen_implicit_2014
-
-(Quellen: paper where general fractional step is explained link: @westra_fractional_nodate)
-
-(Quellen: fractional step mpm link: @kularathna_semiimplicit_2021)
-
-(Quellen: @yu_enhancing_2025 @he_high-performance_2024
-
-@jassim_two-phase_2013
-
-@zhang_impm_2017
-
-Quelle semi explicit granular and fluid @he_high-performance_2024 )
-
-(Quelle: @fey_hyperbolic_1999 für fractional step
-
-Quelle Paraview: @paraview
-
-Quelle CLAIX RWTH: @claix all our calculations happen only in directly (also diagonally) neighboring Cells.
