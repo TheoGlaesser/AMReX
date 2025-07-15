@@ -1233,6 +1233,7 @@ with - or wo - : do as below!
 
 
 nichtgenutzte Quellen: (kann am Ende weg)
+wenn gelöscht werden soll: in bibliography.bib nach dem @namen suchen und den ganzen article löschen, evtl auch um zotero ordner löschen wenn man will
 @noauthor_amrex-codes_nodate
 @noauthor_nairnmpm_nodate
 @coombs_ample_2020
