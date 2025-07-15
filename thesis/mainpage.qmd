@@ -1237,3 +1237,5 @@ TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? I
 (Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
 
 Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
+
+----------------------
