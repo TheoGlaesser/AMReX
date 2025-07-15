@@ -5,3 +5,31 @@
 
 \printacronyms
 $\rho$: density in (m3/s)
+$\vec{u}$: Velocity vector of the fluid (m/s)
+$t$: Time (s)
+$p$: Pressure (Pa) = (N/m²)
+$\overline{\overline{\tau}}$: Viscous stress tensor (Pa)
+$\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
+$e_{\text{tot}}$: Total specific energy (J/kg)
+$e$: Internal energy per unit mass (e.g., dependent on temperature)
+$k$: Thermal conductivity (W/m·K)
+$T$: Temperature (K)
+$\vec{a}$: acceleration of the particle [$\frac{m}{s^2}$](in our case $\in \mathbb{R}^{3}$ for every particle)
+$\vec{u}$: velocity of the particle [$\frac{m}{s}$](in our case $\in \mathbb{R}^{3}$ for every particle)
+$\vec{x}$: position of the particle [$m$](in our case $\in \mathbb{R}^{3}$ for every particle)
+$m$: the mass of the particle [$kg$] ($\in \mathbb{R}$)
+$\Delta t$: the timestep size for our current step [$s$]($\in \mathbb{R}$)
+$\rho_0$: Is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition.
+$\gamma$: the adiabatic index controls the compressibility of the fluid
+$\nabla W_{pj}$: the derivative of the kernel function of particle p
+$r_n$: the distance between particle p and j
+$\vec{g}$ : frac_stepgravitational acceleration [$\frac{m}{s^2}$] ($\in \mathbb{R}^{3}$ for every grid point)
+$p_{corr}$: the pressure correction term on the grid points [$Pa$] ($\in \mathbb{R}$ for every grid point)
+$\vec{H}$: the momentum update which is an acceleration [$\frac{m}{s^2}$] ( $\in \mathbb{R}^3$ on every grid point)
+$\vec{p}$: the impulses of the particle or on the grid point [$kg \frac{m}{s}$] ($\in \mathbb{R}^3$ for every particsle and grid point)
+MF1: the node-centered MultiFab, which mainly stores the velocities
+MF2: the cell-centered MultiFab, which mainly stores the pressure
+$\Delta x$: the smallest grid size (equally spaced grids were utilized)
+$|u|_{\text{max}}$: the maximum velocity in any direction
+$\kappa_i$: mean curvature
+$\vec{n}_i$: surface normal of the free surface

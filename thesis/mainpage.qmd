@@ -655,7 +655,7 @@ The surface tension is modeled and approximated using the signed distance functi
 
 -   surface tension at the surface: $\sigma_i^{surface} = \gamma \kappa_i$
 
--   mean curvature: $\kappa_i = \nabla \cdot \vec{n}_i$
+-   : $\kappa_i = \nabla \cdot \vec{n}_i$
 
 -   surface normal of the free surface: $\vec{n}_i= \frac{\nabla \phi_i}{\|\ \nabla \phi_i \|}$
 
@@ -798,7 +798,7 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 
 For the implementation, we use a staggered grid approach, so there must be two different `MultiFabs`:
 
-![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width=80%}
+![@fig-graph__amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
 
 $()^{n}$, $(  )^{n+1}$, and $(  )^{*}$denote the old, the current, and the intermediate/fractional timestep.
 
@@ -816,7 +816,7 @@ $p_{corr}$: the pressure correction term on the grid points \[$Pa$\] ($\in \math
 
 m: the mass of the particle or on the grid point \[$kg$\] ($\in \mathbb{R}$ for every particle and grid point)
 
-$\vec{g}$ : gravitational acceleration \[$\frac{m}{s^2}$\] ($\in \mathbb{R}^{3}$ for every grid point)
+$\vec{g}$ : frac_stepgravitational acceleration \[$\frac{m}{s^2}$\] ($\in \mathbb{R}^{3}$ for every grid point)
 
 $\Delta t$: the timestep size for our current step \[$s$\] ($\in \mathbb{R}$ )
 
