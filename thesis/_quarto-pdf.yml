@@ -29,6 +29,8 @@ format:
       - file: "tex/abstract.tex"
       # - file: "tex/acknowledgements.tex"
     toc: true
-    toc-depth: 3
-    lot: true
-    lof: true
+    toc-depth: 4
+    lot: false
+    lof: false
+
+    csl: "apa.csl"
