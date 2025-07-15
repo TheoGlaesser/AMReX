@@ -36,3 +36,4 @@ format:
     csl: "apa2.csl"
     header-includes:
       - \pagenumbering{arabic}
+      - \usepackage{bm}
