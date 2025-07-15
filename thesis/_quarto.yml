@@ -22,6 +22,9 @@ book:
   title: "Thesis"
   author: "Lukas Beuscher, Leif Nelissen, Theo Glaesser, Tara Albrecht"
   date: "7/14/2025"
+  format:
+    pdf:
+      pdf-engine: lualatex
   
 bibliography: 
   - ../bibliography.bib
