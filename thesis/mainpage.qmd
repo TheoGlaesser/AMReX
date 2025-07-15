@@ -939,9 +939,9 @@ For our implementation, we adopt an algorithm proposed by [@fraga_filho_algorith
 
 #### Algorithm. Physical Reflective Boundary Conditions: Collision Detection and Response {#sec-impl-boundarycondition}
 
-Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
+Input: Geometry (geometric plane equation of plane k) $\vec{n_{k}}⋅x+d_{k}=0$, initial and final positions of the particles LOOP: for each particle in the domain do:
 
-1.  Calculate how far away each particle's p center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=n_k⋅x_{new}^{p}+d_k$.
+1.  Calculate how far away each particle's p center of mass is from each plane at the end of its velocity update in every iteration $d_{k}^{p}=\vec{n_k}⋅\vec{x}_{new}^{p}+d_k$.
 
 2.  Check for possible collision planes $d_k^{p}$ \< 0.
 
@@ -949,9 +949,9 @@ Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initi
 
 4.  Reflect the center of mass of the particle based on the collision plane identified $k*$
 
-    $x_{ref}^{p}=x_1^p−2(n_{k∗}⋅x_ {new}^p+d_{k∗})n_k$
+    $\vec{x}_{ref}^{p}=\vec{x_1^p}−2(\vec{n}_{k∗}⋅\vec{x}_{new}^p+d_{k∗})\vec{n_k}$
 
-5.  Adjust the particle's velocity to account for the impact $u^{p}_{new} = u^p_{old} - (1+C)u^p_{old} = - C u^p_{old}$.
+5.  Adjust the particle's velocity to account for the impact $\vec{u}^{p}_{new} = \vec{u}^p_{old} - (1+C)\vec{u}^p_{old} = - C \vec{u}^p_{old}$.
 
 6.  Verify that the particle has returned to the interior of the domain after reflection.
 
@@ -959,7 +959,7 @@ Input: Geometry (geometric plane equation of plane k) $n_{k}⋅x+d_{k}=0$, initi
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
-![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/elastic_bounce.png){#fig-elastic_bounce}
+![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/paste-61.png){#fig-elastic_bounce width="572"}
 
 #### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
