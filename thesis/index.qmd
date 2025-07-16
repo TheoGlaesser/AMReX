@@ -3,25 +3,25 @@
 
 # Abbreviations {.unnumbered}
 
-MPM: Material Point Method
-FLIP: Fluid Implicit Particle method
-PIC: Particle In Cell
-WCMPM: Weakly Compressible Material Point Method 
-iMPM: incompressible Material Point Method
-SPH: Smoothed Particle Hydrodynamics 
-FEM: Finite Element Method 
-FVM: Finite Volume Method
-FPM: Finite Point Method
-CFL: Courant-Friedrichs-Lewy 
-AMReX: Block-Structured Adaptive Mesh Refinement Framework
-RK3-TVD: 3rd-order Runge-Kutta Total Variation Diminishing
-P2G: Particle-to-Grid
-G2P: Grid-to-particle
-PDE: Partial Differential Equation
-AoS: Array of Structs
-SoA: Struct of Arrays
-MPI: Message Passing Interface
-GPU: Graphics Processing Unit
+MPM: Material Point Method \
+FLIP: Fluid Implicit Particle method \
+PIC: Particle In Cell \
+WCMPM: Weakly Compressible Material Point Method \
+iMPM: incompressible Material Point Method \
+SPH: Smoothed Particle Hydrodynamics \
+FEM: Finite Element Method \
+FVM: Finite Volume Method \
+FPM: Finite Point Method \
+CFL: Courant-Friedrichs-Lewy \
+AMReX: Block-Structured Adaptive Mesh Refinement Framework \
+RK3-TVD: 3rd-order Runge-Kutta Total Variation Diminishing \
+P2G: Particle-to-Grid \
+G2P: Grid-to-particle \
+PDE: Partial Differential Equation \
+AoS: Array of Structs \
+SoA: Struct of Arrays \
+MPI: Message Passing Interface \
+GPU: Graphics Processing Unit \
 
 $\boldsymbol{\rho}$: density in (m3/s)\
 $\boldsymbol{\vec{u}}$: Velocity vector of the fluid (m/s)\
