@@ -18,11 +18,15 @@ bibliography: ../bibliography.bib
 ---
 
 ## Style of figures
+
 Can be changed in the `matplotlibstyle.py` file.
+
+![Lustiges GIF](images/solution_animation_2.gif)
 
 ## Embed a figure from a notebook
 
 <!-- {{< embed notebook.ipynb#fig-preditor-pray-data >}} -->
+
 {{< embed sample_notebook.ipynb#fig-plot >}}
 
 ## Embed output from a notebook
@@ -37,10 +41,9 @@ Can be changed in the `matplotlibstyle.py` file.
 
 ## Columns
 
-::: columns
+::::: columns
 ::: {.column width="50%"}
-ODE: 
-$$
+ODE: $$
 \begin{align*} 
 \begin{pmatrix}
 \dot{w} \\ \dot{d}
@@ -58,11 +61,10 @@ $$
 -   parameters: $P=(\alpha, \beta, \gamma, \delta)$
 -   initial condition: $w^0$, $d^0$
 :::
-:::
+:::::
 
 ## Tex
 
-```{=tex}
 \begin{align*} 
 \text{discrete states } & \mathbf{U} = 
 \begin{bmatrix}
@@ -94,7 +96,7 @@ $$
 \end{bmatrix} 
 \in \mathbb{R}^{N}
 \end{align*}
-```
+
 ## Annotate code
 
 The `<1>` allows you tag lines to reference later
@@ -111,18 +113,19 @@ plt.plot(x,x)               #<2>
 
 ```
 
-
-1. generate data
-2. plot
+1.  generate data
+2.  plot
 :::
 
 ## Compute directly in the presentation
 
 The directives
-```
+
+```         
 #| echo: false
 #| eval: true
 ```
+
 enables you to commend out the input/output
 
 ```{python}
@@ -138,14 +141,16 @@ plt.plot(x,x)
 
 ## Declare commands / Hide content
 
-Using 
-```
+Using
+
+```         
 ::: hidden
 $$
 \DeclareMathOperator*{\argmin}{arg\,min}
 $$
 :::
 ```
+
 we can define a latex operator if needed.
 
 ::: hidden
@@ -154,30 +159,28 @@ $$
 $$
 :::
 
-```{=tex}
 \begin{align*}
   & \hat{\mathbf{\xi}} = \argmin_{\mathbf{\xi}} || \mathbf{U}_t - \mathbf{\Theta}(\mathbf{U}, \mathbf{Q}) \xi ||^2_2 + \epsilon \; \kappa \left( \mathbf{\Theta}(\mathbf{U}, \mathbf{Q})  \right) ||\mathbf{\xi}||_0 \\
   & \epsilon : \text{regularization parameter} \\
   & \kappa :  \text{condition number of } \mathbf{\Theta} \\
   & ||\mathbf{\xi}||_0 : \text{penalty to discourage overfitting}
 \end{align*}
-```
 
 ## Lists
 
 ### My suggestion:
 
 -   SINDy: some examples (simple to complex)
-    - ODE problem
-    - PDE problem
-    - building complex candidate libraries
-    - noisy data
-    - sparse data
+    -   ODE problem
+    -   PDE problem
+    -   building complex candidate libraries
+    -   noisy data
+    -   sparse data
 
-### Are you interested in: 
+### Are you interested in:
 
-- SINDy: control problem?
-- PySR: explain a neural net?
+-   SINDy: control problem?
+-   PySR: explain a neural net?
 
 ## References
 

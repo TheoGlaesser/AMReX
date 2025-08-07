@@ -1130,11 +1130,11 @@ TODO everything:
 
 Prio gerade:
 
--Vortrag/ Presentation slides machen
+-Vortrag/ Presentation slides machen (20min -\> circa 25 slides?, fast nur Bilder, ein paar Ueberschriften und nur sehr wichtige punkte/ messages/ formeln aufschreiben (max 2-3 Stichpunkte pro Seite), keine Texte/ ganze Sätze)
 
 -Ingos aenderungen einbauen
 
-**immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der Rote Faden weiter besteht nach den änderungen !!!**
+**immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
 aenderungen: 1.introduction (Theo)
 
