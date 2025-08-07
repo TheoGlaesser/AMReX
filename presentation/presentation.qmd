@@ -17,189 +17,73 @@ execute:
 bibliography: ../bibliography.bib
 ---
 
-<<<<<<< HEAD
-## Style of figures
+TODO:
+alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen)
 
-Can be changed in the `matplotlibstyle.py` file.
 
-![Lustiges GIF](images/solution_animation_2.gif)
 
-## Embed a figure from a notebook
-
-<!-- {{< embed notebook.ipynb#fig-preditor-pray-data >}} -->
-
-{{< embed sample_notebook.ipynb#fig-plot >}}
-
-## Embed output from a notebook
-
-::: {style="font-size: 140%;"}
-{{< embed sample_notebook.ipynb#cell-output >}}
-:::
-
-## Embed existing figures
-
-![](images/Fig3.png)
-
-## Columns
-
-::::: columns
-::: {.column width="50%"}
-ODE: $$
-\begin{align*} 
-\begin{pmatrix}
-\dot{w} \\ \dot{d}
-\end{pmatrix}
-=
-\begin{pmatrix}
-w(\alpha - \beta d) \\ d(-\delta + \gamma w)
-\end{pmatrix}
-\end{align*}
-$$
-:::
-
-::: {.column width="50%"}
--   wolves: $w$, deer: $d$
--   parameters: $P=(\alpha, \beta, \gamma, \delta)$
--   initial condition: $w^0$, $d^0$
-:::
-:::::
-
-## Tex
-
-\begin{align*} 
-\text{discrete states } & \mathbf{U} = 
-\begin{bmatrix}
-  \begin{pmatrix}
-  w^0 \\ d^0
-  \end{pmatrix},
-  \begin{pmatrix}
-  w^1 \\ d^1
-  \end{pmatrix},
-  \dots,
-  \begin{pmatrix}
-  w^N \\ d^N
-  \end{pmatrix}
-\end{bmatrix}
-\in \mathbb{R}^{2(N+1)}
-\\
-\text{additional data }& \mathbf{Q} = 
-\begin{bmatrix}
-  \begin{pmatrix}
-  dt^0
-  \end{pmatrix},
-  \begin{pmatrix}
-  dt^1
-  \end{pmatrix},
-  \dots,
-  \begin{pmatrix}
-  dt^{N-1}
-  \end{pmatrix}
-\end{bmatrix} 
-\in \mathbb{R}^{N}
-\end{align*}
-
-## Annotate code
-
-The `<1>` allows you tag lines to reference later
-
-::: {style="font-size: 200%;"}
-```{python}
-#| echo: true
-#| eval: false
-import numpy as np
-import matplotlib.pyplot as plt
-
-x = np.linspace(0,1,100)    #<1>
-plt.plot(x,x)               #<2>
-
-```
-
-1.  generate data
-2.  plot
-:::
-=======
 ## Introduction
-![3D Dambreak](images/dambreak.png)
+![3D Dambreak](images/Exagoop3d.png)
 Wer sind wir
 was machen wir
 wo sind wir
 wie sind wir
 was ist das ziel
 was haben wir gemacht
+![](images/rwth_mbd.eps)
 unsere reise geht los:
 
 ## MPM
+![general MPM Steps](images/general_mpm_steps.png)
 Was ist MPM
 Wie funktioniert es
 Vor + nach teile
 
 
 ## Numerical Methods
->>>>>>> dcf914f (changed for the better)
 
+![general MPM Steps](images/collocated_grid.png)
 
-<<<<<<< HEAD
-The directives
+![general MPM Steps](images/staggered_grid.png)
 
-```         
-#| echo: false
-#| eval: true
-```
+![general MPM Steps](images/checkerboard_pressure_gradi.png)
+![general MPM Steps](images/checkerboard_pressure_wlines.png)
+![general MPM Steps](images/level_set_circle.png)
+![general MPM Steps](images/level_set_boundary.png)
 
-enables you to commend out the input/output
-=======
 ## Implementations
->>>>>>> dcf914f (changed for the better)
 
+![general MPM Steps](images/graph_frac_step_amrex.png)
+
+![general MPM Steps](images/boxa_boxb.png)
+![general MPM Steps](images/boxa_boxb_overlap.png)
+![general MPM Steps](images/MitScanLines.png)
+![general MPM Steps](images/OhneScanLines.png)
+![general MPM Steps](images/ScanLinesPartikel.png)
+
+![general MPM Steps](images/elastic_bounce.png)
+![general MPM Steps](images/wall_bounce.png)
+![general MPM Steps](images/pressure_BC.png)
+![general MPM Steps](images/pressure_BC_wall.png)
 
 ## Validation
+![general MPM Steps](images/Exagoop.png)
 
+![general MPM Steps](images/paste-55.png)
+![general MPM Steps](images/paste-59.png)
+![general MPM Steps](images/paste-33.png)
 
+![general MPM Steps](images/Poisson.png)
+
+![general MPM Steps](images/Interpolation.png)
+
+![general MPM Steps](images/MPI_Selection.png)
+
+![general MPM Steps](images/paste-60.png)
+
+![general MPM Steps](images/paste-48.png)
 ## Conclusion
 
-<<<<<<< HEAD
-Using
-
-```         
-::: hidden
-$$
-\DeclareMathOperator*{\argmin}{arg\,min}
-$$
-:::
-```
-
-we can define a latex operator if needed.
-
-::: hidden
-$$
-\DeclareMathOperator*{\argmin}{arg\,min}
-$$
-:::
-
-\begin{align*}
-  & \hat{\mathbf{\xi}} = \argmin_{\mathbf{\xi}} || \mathbf{U}_t - \mathbf{\Theta}(\mathbf{U}, \mathbf{Q}) \xi ||^2_2 + \epsilon \; \kappa \left( \mathbf{\Theta}(\mathbf{U}, \mathbf{Q})  \right) ||\mathbf{\xi}||_0 \\
-  & \epsilon : \text{regularization parameter} \\
-  & \kappa :  \text{condition number of } \mathbf{\Theta} \\
-  & ||\mathbf{\xi}||_0 : \text{penalty to discourage overfitting}
-\end{align*}
-
-## Lists
-
-### My suggestion:
-
--   SINDy: some examples (simple to complex)
-    -   ODE problem
-    -   PDE problem
-    -   building complex candidate libraries
-    -   noisy data
-    -   sparse data
-
-### Are you interested in:
-
--   SINDy: control problem?
--   PySR: explain a neural net?
-=======
->>>>>>> dcf914f (changed for the better)
 
 ## References
 
