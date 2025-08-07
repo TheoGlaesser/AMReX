@@ -14,7 +14,7 @@ execute:
   eval: true
   cache: true
   freeze: true
-bibliography: ../thesis/bibliography.bib
+bibliography: ../bibliography.bib
 ---
 
 ## Style of figures
