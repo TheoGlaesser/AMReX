@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  7 AUG 2025 16:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  7 AUG 2025 18:00
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -747,24 +747,6 @@ File: listings.cfg 2020/03/24 1.8d listings configuration
 ))
 Package: listings 2020/03/24 1.8d (Carsten Heinz)
 
-
-Package pgf Warning: File "rwth_i12_softw-werkz_en_rgb.png" not found when defi
-ning image "university-logo". Tried all extensions in ".pdf:.jpg:.jpeg:.png:" o
-n input line 9.
-
-
-Package pgf Warning: Missing width for image "university-logo" ("rwth_i12_softw
--werkz_en_rgb.png") in draft mode. Using 1cm instead on input line 9.
-
-
-Package pgf Warning: File "rwth_i12_softw-werkz_en_rgb.png" not found when defi
-ning image "big-university-logo". Tried all extensions in ".pdf:.jpg:.jpeg:.png
-:" on input line 12.
-
-
-Package pgf Warning: Missing width for image "big-university-logo" ("rwth_i12_s
-oftw-werkz_en_rgb.png") in draft mode. Using 1cm instead on input line 12.
-
 (/usr/share/texlive/texmf-dist/tex/latex/beamer/beamercolorthemelily.sty)
 (/usr/share/texlive/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2020/03/24 1.8d listings language file
@@ -1049,104 +1031,14 @@ Overfull \hbox (1.77895pt too wide) in paragraph at lines 34--34
 [][]\T1/cmss/m/n/5 ,  
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.34 \begin{document}
-                     
-? 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 34.
-
-(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
-
-
-(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on inp
-ut line 34.
-
-(/usr/share/texlive/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
-File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/ma
-thkerncmss.
-)
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.34 \begin{document}
-                     
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.34 \begin{document}
-                     
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.34 \begin{document}
-                     
-? 
 
 Package hyperref Warning: Option `pdfauthor' has already been used,
 (hyperref)                setting the option has no effect on input line 36.
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.44 \end{frame}
-                
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.44 \end{frame}
-                
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.44 \end{frame}
-                
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.44 \end{frame}
-                
-? 
 [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] (./slides.toc)
-! Missing $ inserted.
-<inserted text> 
-                $
-l.50 \end{frame}
-                
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.50 \end{frame}
-                
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.50 \end{frame}
-                
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.50 \end{frame}
-                
-? 
-
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map} <./Figure/RWTH_MBD_Logo.png
+>] (./slides.toc)
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1157,32 +1049,7 @@ LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 5
 File: t1cmtt.fd 2022/07/10 v2.5l Standard LaTeX font definitions
 ) [2
 
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.64 \end{frame}
-                
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.64 \end{frame}
-                
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.64 \end{frame}
-                
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.64 \end{frame}
-                
-? 
-
+ <./Figure/RWTH_MBD_Logo.png>]
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1190,44 +1057,29 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [3
 
 ]
-<Figure/Exagoop3d.png, id=224, 542.025pt x 180.675pt>
+LaTeX Font Info:    Trying to load font information for U+msa on input line 96.
+
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 96.
+
+
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on inp
+ut line 96.
+
+(/usr/share/texlive/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
+File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/ma
+thkerncmss.
+)
+<Figure/Exagoop3d.png, id=226, 542.025pt x 180.675pt>
 File: Figure/Exagoop3d.png Graphic file (type png)
 <use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 87.
+Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 96.
 (pdftex.def)             Requested size: 116.51355pt x 38.83609pt.
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 87.
-(pdftex.def)             Requested size: 183.09454pt x 61.0317pt.
-
-Overfull \hbox (16.64587pt too wide) in paragraph at lines 87--87
- [] 
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.87 \end{frame}
-                
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.87 \end{frame}
-                
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.87 \end{frame}
-                
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.87 \end{frame}
-                
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1236,43 +1088,16 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [4
 
  <./Figure/Exagoop3d.png>]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 108.
-(pdftex.def)             Requested size: 166.44867pt x 55.4821pt.
+<Figure/general_mpm_steps.png, id=261, 2234.3475pt x 1270.7475pt>
+File: Figure/general_mpm_steps.png Graphic file (type png)
+<use Figure/general_mpm_steps.png>
+Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 124.
+(pdftex.def)             Requested size: 166.44867pt x 94.66208pt.
 
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 108--108
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 124--124
  [][]$[]$ 
  []
 
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 108.
-(pdftex.def)             Requested size: 133.15944pt x 44.38568pt.
-! Missing $ inserted.
-<inserted text> 
-                $
-l.108 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.108 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.108 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.108 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1280,36 +1105,27 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [5
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 120.
-(pdftex.def)             Requested size: 166.44867pt x 55.4821pt.
+ <./Figure/general_mpm_steps.png>]
+<Figure/collocated_grid.png, id=292, 297.11pt x 131.49126pt>
+File: Figure/collocated_grid.png Graphic file (type png)
+<use Figure/collocated_grid.png>
+Package pdftex.def Info: Figure/collocated_grid.png  used on input line 150.
+(pdftex.def)             Requested size: 166.44867pt x 73.66669pt.
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.120 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.120 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.120 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.120 \end{frame}
-                 
-? 
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 150--150
+ [][]$[]$ 
+ []
+
+<Figure/staggered_grid.png, id=294, 334.24875pt x 176.66pt>
+File: Figure/staggered_grid.png Graphic file (type png)
+<use Figure/staggered_grid.png>
+Package pdftex.def Info: Figure/staggered_grid.png  used on input line 150.
+(pdftex.def)             Requested size: 166.44867pt x 87.97395pt.
+
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 150--150
+ [][]$[]$ 
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1317,31 +1133,16 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [6
 
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.137 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.137 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.137 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.137 \end{frame}
-                 
-? 
+ <./Figure/collocated_grid.png> <./Figure/staggered_grid.png>]
+File: Figure/general_mpm_steps.png Graphic file (type png)
+<use Figure/general_mpm_steps.png>
+Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 172.
+(pdftex.def)             Requested size: 166.44867pt x 94.66208pt.
+
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 172--172
+ [][]$[]$ 
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1350,30 +1151,33 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [7
 
 ]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.152 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.152 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.152 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.152 \end{frame}
-                 
-? 
+<Figure/checkerboard_pressure_gradi.png, id=355, 1508.63625pt x 912.40875pt>
+File: Figure/checkerboard_pressure_gradi.png Graphic file (type png)
+<use Figure/checkerboard_pressure_gradi.png>
+Package pdftex.def Info: Figure/checkerboard_pressure_gradi.png  used on input 
+line 199.
+(pdftex.def)             Requested size: 149.80278pt x 90.59187pt.
+<Figure/checkerboard_pressure_wlines.png, id=356, 1508.63625pt x 915.42pt>
+File: Figure/checkerboard_pressure_wlines.png Graphic file (type png)
+<use Figure/checkerboard_pressure_wlines.png>
+Package pdftex.def Info: Figure/checkerboard_pressure_wlines.png  used on input
+ line 199.
+(pdftex.def)             Requested size: 149.80278pt x 90.89085pt.
+<Figure/level_set_circle.png, id=357, 1207.51125pt x 1117.17375pt>
+File: Figure/level_set_circle.png Graphic file (type png)
+<use Figure/level_set_circle.png>
+Package pdftex.def Info: Figure/level_set_circle.png  used on input line 199.
+(pdftex.def)             Requested size: 149.80278pt x 138.58948pt.
+<Figure/level_set_boundary.png, id=358, 1812.7725pt x 876.27374pt>
+File: Figure/level_set_boundary.png Graphic file (type png)
+<use Figure/level_set_boundary.png>
+Package pdftex.def Info: Figure/level_set_boundary.png  used on input line 199.
+
+(pdftex.def)             Requested size: 149.80278pt x 72.4031pt.
+
+Overfull \vbox (49.6186pt too high) detected at line 199
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1381,31 +1185,32 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [8
 
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.163 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.163 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.163 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.163 \end{frame}
-                 
-? 
+ <./Figure/checkerboard_pressure_gradi.png> <./Figure/checkerboard_pressure_wli
+nes.png> <./Figure/level_set_circle.png> <./Figure/level_set_boundary.png>]
+<Figure/boxa_boxb.png, id=388, 1571.8725pt x 909.3975pt>
+File: Figure/boxa_boxb.png Graphic file (type png)
+<use Figure/boxa_boxb.png>
+Package pdftex.def Info: Figure/boxa_boxb.png  used on input line 229.
+(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
+<Figure/MitScanLines.png, id=389, 865.73438pt x 624.08156pt>
+File: Figure/MitScanLines.png Graphic file (type png)
+<use Figure/MitScanLines.png>
+Package pdftex.def Info: Figure/MitScanLines.png  used on input line 229.
+(pdftex.def)             Requested size: 149.80278pt x 107.98747pt.
+<Figure/boxa_boxb_overlap.png, id=390, 1571.8725pt x 909.3975pt>
+File: Figure/boxa_boxb_overlap.png Graphic file (type png)
+<use Figure/boxa_boxb_overlap.png>
+Package pdftex.def Info: Figure/boxa_boxb_overlap.png  used on input line 229.
+(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
+<Figure/OhneScanLines.png, id=391, 859.71187pt x 624.83438pt>
+File: Figure/OhneScanLines.png Graphic file (type png)
+<use Figure/OhneScanLines.png>
+Package pdftex.def Info: Figure/OhneScanLines.png  used on input line 229.
+(pdftex.def)             Requested size: 149.80278pt x 108.87094pt.
+
+Overfull \vbox (34.15427pt too high) detected at line 229
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1413,40 +1218,18 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [9
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 172.
-(pdftex.def)             Requested size: 608.04805pt x 202.68037pt.
+ <./Figure/boxa_boxb.png> <./Figure/MitScanLines.png> <./Figure/boxa_boxb_overl
+ap.png> <./Figure/OhneScanLines.png>]
+<Figure/ScanLinesPartikel.png, id=421, 836.3747pt x 623.32875pt>
+File: Figure/ScanLinesPartikel.png Graphic file (type png)
+<use Figure/ScanLinesPartikel.png>
+Package pdftex.def Info: Figure/ScanLinesPartikel.png  used on input line 249.
+(pdftex.def)             Requested size: 166.44867pt x 124.0453pt.
 
-Overfull \hbox (275.1507pt too wide) in paragraph at lines 172--172
-[][]  
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 249--249
+ [][]$[]$ 
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.172 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.172 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.172 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.172 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1454,40 +1237,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [10
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 183.
-(pdftex.def)             Requested size: 384.0299pt x 128.01036pt.
-
-Overfull \hbox (51.13255pt too wide) in paragraph at lines 183--183
- [] 
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.183 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.183 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.183 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.183 \end{frame}
-                 
-? 
+ <./Figure/ScanLinesPartikel.png>]
+<Figure/elastic_bounce.png, id=450, 392.46625pt x 202.7575pt>
+File: Figure/elastic_bounce.png Graphic file (type png)
+<use Figure/elastic_bounce.png>
+Package pdftex.def Info: Figure/elastic_bounce.png  used on input line 271.
+(pdftex.def)             Requested size: 149.80278pt x 77.39206pt.
+<Figure/wall_bounce.png, id=451, 909.3975pt x 810.02625pt>
+File: Figure/wall_bounce.png Graphic file (type png)
+<use Figure/wall_bounce.png>
+Package pdftex.def Info: Figure/wall_bounce.png  used on input line 271.
+(pdftex.def)             Requested size: 149.80278pt x 133.42607pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1495,40 +1255,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [11
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 190.
-(pdftex.def)             Requested size: 512.04265pt x 170.6794pt.
-
-Overfull \hbox (179.1453pt too wide) in paragraph at lines 190--190
-[]  
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.190 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.190 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.190 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.190 \end{frame}
-                 
-? 
+ <./Figure/elastic_bounce.png> <./Figure/wall_bounce.png>]
+<Figure/pressure_BC.png, id=480, 1385.175pt x 608.2725pt>
+File: Figure/pressure_BC.png Graphic file (type png)
+<use Figure/pressure_BC.png>
+Package pdftex.def Info: Figure/pressure_BC.png  used on input line 293.
+(pdftex.def)             Requested size: 149.80278pt x 65.77783pt.
+<Figure/pressure_BC_wall.png, id=481, 1559.8275pt x 903.375pt>
+File: Figure/pressure_BC_wall.png Graphic file (type png)
+<use Figure/pressure_BC_wall.png>
+Package pdftex.def Info: Figure/pressure_BC_wall.png  used on input line 293.
+(pdftex.def)             Requested size: 149.80278pt x 86.75885pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1536,40 +1273,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [12
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 200.
-(pdftex.def)             Requested size: 576.04074pt x 192.0123pt.
+ <./Figure/pressure_BC.png> <./Figure/pressure_BC_wall.png>]
+<Figure/Exagoop.png, id=510, 764.6166pt x 165.0165pt>
+File: Figure/Exagoop.png Graphic file (type png)
+<use Figure/Exagoop.png>
+Package pdftex.def Info: Figure/Exagoop.png  used on input line 318.
+(pdftex.def)             Requested size: 166.44867pt x 35.921pt.
 
-Overfull \hbox (243.14339pt too wide) in paragraph at lines 200--200
- [] 
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 318--318
+ [][]$[]$ 
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.200 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.200 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.200 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.200 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1577,40 +1291,26 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [13
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 209.
-(pdftex.def)             Requested size: 384.0299pt x 128.01036pt.
+ <./Figure/Exagoop.png>]
+<Figure/paste-55.png, id=539, 523.9575pt x 526.96875pt>
+File: Figure/paste-55.png Graphic file (type png)
+<use Figure/paste-55.png>
+Package pdftex.def Info: Figure/paste-55.png  used on input line 343.
+(pdftex.def)             Requested size: 149.80278pt x 150.66206pt.
+<Figure/paste-59.png, id=540, 526.96875pt x 430.60875pt>
+File: Figure/paste-59.png Graphic file (type png)
+<use Figure/paste-59.png>
+Package pdftex.def Info: Figure/paste-59.png  used on input line 343.
+(pdftex.def)             Requested size: 149.80278pt x 122.40938pt.
+<Figure/paste-33.png, id=541, 642.4pt x 481.8pt>
+File: Figure/paste-33.png Graphic file (type png)
+<use Figure/paste-33.png>
+Package pdftex.def Info: Figure/paste-33.png  used on input line 343.
+(pdftex.def)             Requested size: 149.80278pt x 112.34816pt.
 
-Overfull \hbox (51.13255pt too wide) in paragraph at lines 209--209
- [] 
+Overfull \vbox (111.69746pt too high) detected at line 343
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.209 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.209 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.209 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.209 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1618,40 +1318,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [14
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 238.
-(pdftex.def)             Requested size: 158.12572pt x 52.70868pt.
+ <./Figure/paste-55.png> <./Figure/paste-59.png> <./Figure/paste-33.png>]
+<Figure/Poisson.png, id=570, 469.755pt x 196.0926pt>
+File: Figure/Poisson.png Graphic file (type png)
+<use Figure/Poisson.png>
+Package pdftex.def Info: Figure/Poisson.png  used on input line 365.
+(pdftex.def)             Requested size: 166.44867pt x 69.48021pt.
 
-Overfull \hbox (9.33301pt too wide) in paragraph at lines 238--238
-[][]$[]$  
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 365--365
+ [][]$[]$ 
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.238 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.238 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.238 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.238 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1659,40 +1336,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [15
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 257.
-(pdftex.def)             Requested size: 149.80278pt x 49.93251pt.
+ <./Figure/Poisson.png>]
+<Figure/Interpolation.png, id=601, 466.1415pt x 155.3805pt>
+File: Figure/Interpolation.png Graphic file (type png)
+<use Figure/Interpolation.png>
+Package pdftex.def Info: Figure/Interpolation.png  used on input line 388.
+(pdftex.def)             Requested size: 166.44867pt x 55.48409pt.
 
-Overfull \hbox (4.88701pt too wide) in paragraph at lines 257--257
-[][]$[]$  
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 388--388
+ [][]$[]$ 
  []
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.257 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.257 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.257 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.257 \end{frame}
-                 
-? 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1700,40 +1354,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [16
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 275.
-(pdftex.def)             Requested size: 83.22433pt x 27.73967pt.
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 275.
-(pdftex.def)             Requested size: 83.22433pt x 27.73967pt.
+ <./Figure/Interpolation.png>]
+<Figure/MPI_Selection.png, id=629, 395.3169pt x 345.6915pt>
+File: Figure/MPI_Selection.png Graphic file (type png)
+<use Figure/MPI_Selection.png>
+Package pdftex.def Info: Figure/MPI_Selection.png  used on input line 411.
+(pdftex.def)             Requested size: 166.44867pt x 145.55339pt.
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.275 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.275 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.275 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.275 \end{frame}
-                 
-? 
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 411--411
+ [][]$[]$ 
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1741,31 +1372,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [17
 
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.318 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.318 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.318 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.318 \end{frame}
-                 
-? 
+ <./Figure/MPI_Selection.png>]
+<Figure/paste-60.png, id=658, 1237.62375pt x 482.80376pt>
+File: Figure/paste-60.png Graphic file (type png)
+<use Figure/paste-60.png>
+Package pdftex.def Info: Figure/paste-60.png  used on input line 433.
+(pdftex.def)             Requested size: 166.44867pt x 64.93257pt.
+
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 433--433
+ [][]$[]$ 
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1773,36 +1390,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [18
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 343.
-(pdftex.def)             Requested size: 166.44867pt x 55.4821pt.
+ <./Figure/paste-60.png>]
+<Figure/paste-48.png, id=688, 1230.5975pt x 247.92625pt>
+File: Figure/paste-48.png Graphic file (type png)
+<use Figure/paste-48.png>
+Package pdftex.def Info: Figure/paste-48.png  used on input line 455.
+(pdftex.def)             Requested size: 166.44867pt x 33.5329pt.
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.343 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.343 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.343 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.343 \end{frame}
-                 
-? 
+Overfull \hbox (13.77902pt too wide) in paragraph at lines 455--455
+ [][]$[]$ 
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1810,37 +1408,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [19
 
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 360.
-(pdftex.def)             Requested size: 233.02713pt x 77.67494pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.360 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.360 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.360 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.360 \end{frame}
-                 
-? 
-
+ <./Figure/paste-48.png>]
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1848,39 +1416,10 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [20
 
 ]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 381.
-(pdftex.def)             Requested size: 166.44867pt x 55.4821pt.
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 381.
-(pdftex.def)             Requested size: 166.44867pt x 55.4821pt.
 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.381 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.381 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.381 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.381 \end{frame}
-                 
-? 
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\translate ' on input line 471.
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1889,705 +1428,11 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [21
 
 ]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 399.
-(pdftex.def)             Requested size: 133.1569pt x 44.38568pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.399 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.399 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.399 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.399 \end{frame}
-                 
-? 
-
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
 
 [22
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 412.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 412.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-Overfull \vbox (70.93515pt too high) detected at line 412
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.412 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.412 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.412 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.412 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[23
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.422 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.422 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.422 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.422 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[24
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 438.
-(pdftex.def)             Requested size: 199.74043pt x 66.57852pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.438 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.438 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.438 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.438 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[25
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 452.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 452.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-Overfull \vbox (48.00198pt too high) detected at line 452
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.452 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.452 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.452 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.452 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[26
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.471 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.471 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.471 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.471 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[27
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.487 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.487 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.487 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.487 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[28
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.525 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.525 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.525 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.525 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[29
-
-]
-Overfull \vbox (10.14047pt too high) detected at line 553
- []
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.553 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.553 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.553 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.553 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[30
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.571 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.571 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.571 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.571 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[31
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.581 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.581 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.581 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.581 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[32
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.587 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.587 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.587 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.587 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[33
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.602 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.602 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.602 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.602 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[34
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.614 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.614 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.614 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.614 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[35
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 622.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.622 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.622 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.622 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.622 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[36
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 629.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.629 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.629 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.629 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.629 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[37
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 635.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.635 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.635 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.635 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.635 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[38
-
-]
-File: Figure/Exagoop3d.png Graphic file (type png)
-<use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 642.
-(pdftex.def)             Requested size: 316.25146pt x 105.42012pt.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.642 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.642 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.642 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.642 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[39
-
-]
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\translate ' on input line 645.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.712 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.712 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.712 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.712 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[40
-
-]
-! Missing $ inserted.
-<inserted text> 
-                $
-l.712 \end{frame}
-                 
-? 
-! Extra }, or forgotten $.
-<recently read> }
-                 
-l.712 \end{frame}
-                 
-? 
-! Missing $ inserted.
-<inserted text> 
-                $
-l.712 \end{frame}
-                 
-? 
-! Missing } inserted.
-<inserted text> 
-                }
-l.712 \end{frame}
-                 
-? 
-
-Overfull \hbox (1.77895pt too wide) has occurred while \output is active
-[][]\T1/cmss/m/n/5 , 
- []
-
-[41
 
 
 ]
@@ -2601,35 +1446,109 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 \openout8 = `slides.snm'.
 
  (./slides.aux)
-Package rerunfilecheck Info: File `slides.out' has not changed.
-(rerunfilecheck)             Checksum: B6B03D79C7BAECD6AE7011B79BD2A7BE;2504.
+
+Package rerunfilecheck Warning: File `slides.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `slides.out':
+(rerunfilecheck)             Before: B6B03D79C7BAECD6AE7011B79BD2A7BE;2504
+(rerunfilecheck)             After:  24FB9309F0BBC6B3A525D8EF65E0B185;974.
  ) 
 Here is how much of TeX's memory you used:
- 28384 strings out of 477525
- 550513 string characters out of 5832489
- 1864330 words of memory out of 5000000
- 47838 multiletter control sequences out of 15000+600000
- 528796 words of font info for 72 fonts, out of 8000000 for 9000
+ 28438 strings out of 477525
+ 553108 string characters out of 5832489
+ 1863330 words of memory out of 5000000
+ 47901 multiletter control sequences out of 15000+600000
+ 524120 words of font info for 57 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
- 128i,17n,122p,381b,805s stack positions out of 10000i,1000n,20000p,200000b,200000s
-{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}</usr/share/texliv
-e/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf
--dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmssi8.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/
-public/amsfonts/cm/cmsy5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
-amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
-s/symbols/msam10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsi1000.pfb
-></usr/share/texmf/fonts/type1/public/cm-super/sfss0500.pfb></usr/share/texmf/f
-onts/type1/public/cm-super/sfss0700.pfb></usr/share/texmf/fonts/type1/public/cm
--super/sfss0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss0900.pfb>
-</usr/share/texmf/fonts/type1/public/cm-super/sfss1000.pfb></usr/share/texmf/fo
-nts/type1/public/cm-super/sfss1200.pfb></usr/share/texmf/fonts/type1/public/cm-
-super/sfsx1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt0800.pfb>
-Output written on slides.pdf (41 pages, 1053823 bytes).
+ 128i,16n,122p,381b,805s stack positions out of 10000i,1000n,20000p,200000b,200000s
+
+pdfTeX warning (dest): name{Navigation23} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation26} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation28} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation34} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation33} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation31} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation30} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation29} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation27} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Navigation41} has been referenced but does not exis
+t, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.4.2.31} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.4.1.30} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.3.3.27} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.3.2.18} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.3.1.15} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.2.3.11} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.2.2.10} has been referenced but does not e
+xist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Outline0.2.1.7} has been referenced but does not ex
+ist, replaced by a fixed one
+
+{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}</usr/share/texlive/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-
+dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/share/texmf/fonts/typ
+e1/public/cm-super/sfsi1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/s
+fss0500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss0700.pfb></usr/sh
+are/texmf/fonts/type1/public/cm-super/sfss0800.pfb></usr/share/texmf/fonts/type
+1/public/cm-super/sfss0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sf
+ss1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss1200.pfb></usr/sha
+re/texmf/fonts/type1/public/cm-super/sfsx1000.pfb></usr/share/texmf/fonts/type1
+/public/cm-super/sftt0800.pfb>
+Output written on slides.pdf (22 pages, 9078223 bytes).
 PDF statistics:
- 1353 PDF objects out of 1440 (max. 8388607)
- 1236 compressed objects within 13 object streams
- 120 named destinations out of 1000 (max. 500000)
- 184 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 886 PDF objects out of 1000 (max. 8388607)
+ 750 compressed objects within 8 object streams
+ 94 named destinations out of 1000 (max. 500000)
+ 319 words of extra memory for PDF output out of 10000 (max. 10000000)
 

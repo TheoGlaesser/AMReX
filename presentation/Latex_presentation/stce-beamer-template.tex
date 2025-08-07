@@ -6,10 +6,10 @@
 
 %%% STCE logo
 % small version for upper right corner of normal pages
-\pgfdeclareimage[height=0.9cm]{university-logo}{rwth_i12_softw-werkz_en_rgb.png}
+\pgfdeclareimage[height=0.9cm]{university-logo}{Figure/RWTH_MBD_Logo.png}
 \logo{\pgfuseimage{university-logo}}
 % large version for upper right corner of title page
-\pgfdeclareimage[height=1cm]{big-university-logo}{rwth_i12_softw-werkz_en_rgb.png}
+\pgfdeclareimage[height=2cm]{big-university-logo}{Figure/RWTH_MBD_Logo.png}
 \newcommand{\titleimage}[1]{\pgfdeclareimage[height=2cm]{title-image}{#1}}
 \titlegraphic{\pgfuseimage{title-image}}
 %%% end STCE logo
@@ -50,7 +50,7 @@
 \setbeamertemplate{title page}{
 % upper right: STCE logo
 \vskip2pt\hfill\pgfuseimage{big-university-logo} \\
-\vskip6pt\hskip3pt
+\vskip2pt\hskip3pt
 % title image of the presentation
 % set the title and the author
 \begin{center}

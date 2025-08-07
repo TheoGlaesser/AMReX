@@ -35,7 +35,7 @@
 \title[{\tt email@mbd.rwth-aachen.de change!!!}]{\textcolor{rwth-blue}{Software Lab Computational Engineering Science} \vspace{.2cm} \\ {\small Implementation of the Material Point Method (MPM) im AMReX }}
 \author[ ]{Lukas Jannik Beuscher \quad Leif Nelissen \quad Theo Glaesser \quad Tara Albrecht}
 \institute[Projectwork CES]{
-{MBD: } \\ RWTH Aachen University \vspace{.5cm}
+{Chair of Methods for Model-based Development in Computational Engineering (MBD)} \\ RWTH Aachen University \vspace{.5cm}
 }
 \date[]{August 2025}
 
@@ -49,21 +49,21 @@
 \tableofcontents
 \end{frame}
 
-\section{Preface}
+\section{Introduction}
 
-\subsection{About our Project}
+\subsection{...}
 
 \begin{frame}
 \frametitle{Preface \\
 	\small \color{rwth-blue} About our Project}
-	\textcolor{rwth-blue} {\textbf{Modellierung typischer Anlagen für thermische Trennverfahren (Modeling of typical systems for thermal separation processes)}}
+	\textcolor{rwth-blue} {\textbf{TODO}}
 	\vspace{0.5cm}
-	\\ This project aims to develop a Streamlit-based graphical user interface (GUI) to assist students from the "Thermal separation processes" course to visualize the effects of varying input parameters on 3 key thermal separation processes: Distillation, Extraction, and Crystallization.
-	\vspace{0.2cm}
-	\\ This tool allows students to visualise the results without performing physical experiments, improving their understanding and making the learning process more interactive.
+	TODO:
+	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen)
+	-woher kommt documentation?
 \end{frame}
 
-\subsection{Essential Technical Background}
+\subsection{...}
 
 \begin{frame}
 \frametitle{Preface \\
@@ -74,17 +74,31 @@
 		\begin{column}{0.5\textwidth}
 			\\ \includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
 			\centering
-			\\ \hspace{0.0cm}\textbf{Distillation Column}  \cite{avt_distill}
+			\\ \hspace{0.0cm}\textbf{comparison}  \cite{avt_distill}
 		\end{column}
 		\begin{column}{0.5\textwidth}
 			\\ \hspace{0.4cm}
-			\includegraphics[width=1.1\textwidth]{Figure/Exagoop3d.png}
+			Wer sind wir: Lukas, Leif, Theo and Tara
+			was machen wir: CES Bachelor Projektarbeit
+			(wo sind wir)
+			(wie sind wir)
+			was ist das ziel: a simulation code for free surface flows for 
+			was haben wir gemacht
+			unsere reise geht los:
+
+			-why relevant: typical problems free surface flow
+			-solve incompressible simplified Navier stokes equation in 3D
 			\centering
-			\\ \hspace{0.4cm}\textbf{McCabeThiele Diagram}
+			\\ \hspace{0.4cm}\textbf{...}
 		\end{column}
 	\end{columns}
 
 \end{frame}
+
+
+\section{MPM}
+
+\subsection{...}
 
 \begin{frame}
 	\frametitle{Preface \\
@@ -95,12 +109,332 @@
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/Exagoop3d.png} \cite{avt_extract}
+				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
 				\centering
 				\\ \vspace{0.1cm}\textbf{Counter Current Model}
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				\includegraphics[width=0.8\textwidth]{Figure/Exagoop3d.png} \cite{avt_extract}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+\section{Numerical Methods}
+
+\subsection{...}
+
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/collocated_grid.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/staggered_grid.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_gradi.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_wlines.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/level_set_circle.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/level_set_boundary.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+
+\section{Implementation}
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/MitScanLines.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb_overlap.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/OhneScanLines.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/ScanLinesPartikel.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				soll das weg einfach?
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/elastic_bounce.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/wall_bounce.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} \\
+		\small Image 1 caption
+		
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/pressure_BC_wall.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+\section{Validation}
+
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/Exagoop.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Example: 4 Images in a 2x2 Grid \\
+	\small \color{rwth-blue} Essential Technical Background}
+	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/paste-55.png} \\
+		\small Image 1 caption
+		\vspace{0.5cm}
+	
+		\includegraphics[width=0.9\linewidth]{Figure/paste-59.png} \\
+		\small Image 2 caption
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/paste-33.png} \\
+		\small Image 3 caption
+		
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/Poisson.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/Interpolation.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/MPI_Selection.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
 				\centering
 				\\ \hspace{0.0cm}\textbf{Cross Current Model}
 			\end{column}
@@ -110,535 +444,58 @@
 \begin{frame}
 	\frametitle{Preface \\
 		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Crystallization}}
-		\\ By changing the pH or temperature of the solution, the solubility of the product changes and the oversaturated product crystallizes. \cite{avt_cryst}
-		\vspace{0.2cm}
-		\centering
-		\\ \href{http://www.tex.stackexchange.com}{\includegraphics[width=0.5\textwidth]{Figure/Exagoop3d.png}} \cite{stackexchange}
-		\centering
-		\\ \hspace{0.15cm}\textbf{Solubility Curve}
-\end{frame}
-
-\section{Analysis}
-
-\subsection{User and System Requirements}
-
-\begin{frame}
-	\frametitle{Analysis \\
-		\small \color{rwth-blue} User Requirements - in General}
-		The User wants an accessible interface to simulate 3 thermal separation methods including the ability to:
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Visualize results through graphs (can be seen in the livedemo)
-			\item [\textcolor{green}{$\checkmark$}] Switch between calculation modes (can be seen in the livedemo)
-			\item [\textcolor{green}{$\checkmark$}] Adjust input parameters directly in streamlit interface (can be seen in the livedemo)
-			\item [\textcolor{green}{$\checkmark$}] Separate programs for each operation $\rightarrow$ separate classes for each program
-			\item [\textcolor{red}{$\times$}] Possibility to expand program for coupling of unit operations (this idea was not pursued further)
-		\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Analysis \\ %Design
-		\small \color{rwth-blue} System Requirements - in General}
-		\textcolor{rwth-blue}{\textbf{Functional Requirements: }}
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Creation of interactive web apps using the streamlit package (can be seen in the livedemo)
-			\item [\textcolor{green}{$\checkmark$}] Accessibility and Documentation for future expansion by others $\rightarrow$ Documentation with Sphinx
-			\item [\textcolor{green}{$\checkmark$}] Modularity to easily interchange and modify formulas $\rightarrow$ using many functions and function calls as well as a class structure
-			\item [\textcolor{green}{$\checkmark$}] Relatively fast computation to perform real time simulation/calculation (can be seen in the livedemo)
-			\item [\textcolor{green}{$\checkmark$}] Program needs to be robust $\rightarrow$ Input handling: limited input range given by the intitute and testing all sorts of inputs
-			\item [\textcolor{blue}{$+$}] Option to use uploadable DataSheets of given Components for Calculations
-			\item [\textcolor{blue}{$+$}] Multipage Design
-		\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Analysis \\ %Design
-		\small \color{rwth-blue} System Requirements - in General}
-		\textcolor{rwth-blue}{\textbf{Non-Functional Requirements: }}
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Organize single unit operations as classes for possible combination of unit operations into connected processes $\rightarrow$ class structure but combination not needed yet
-			\item [\textcolor{green}{$\checkmark$}] Recognition of input configuration and calling of respective methods $\rightarrow$ you choose the configuration and the respective method
-			\item [\textcolor{green}{$\checkmark$}] Method for each formular (formulas can be interchanged easily)
-		\end{itemize}
-\end{frame}
-
-
-\subsection{Folder Structure}
-
-\begin{frame}
-	\frametitle{Design \\
-		\small \color{rwth-blue} Folder Structure}
-		\includegraphics[height=0.95\textheight]{Figure/Exagoop3d.png}
-\end{frame}
-
-\subsection{Class Model(s)}
-
-\begin{frame}
-\frametitle{Design \\
-	\small \color{rwth-blue} Class Model(s) Shortened}
-	%\hspace{0cm}
-	\begin{center}
-	\includegraphics[height=0.6\textheight]{Figure/Exagoop3d.png}
-	\end{center}
-\end{frame}
-
-\begin{frame}
-\frametitle{Design \\
-	\small \color{rwth-blue} Class Model(s)}
-	\hspace{-0.84cm}
-	\includegraphics[height=0.8\textheight]{Figure/Exagoop3d.png}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{Design \\
-	\small \color{rwth-blue} Class Model(s)}
-	%\hspace{0cm}
-	\begin{center}
-	\includegraphics[height=0.9\textheight]{Figure/Exagoop3d.png}
-	\end{center}
-\end{frame}
-
-\begin{frame}
-\frametitle{Design \\
-	\small \color{rwth-blue} Class Model(s)}
-	%\hspace{0cm}
-	\begin{center}
-	\includegraphics[height=0.6\textheight]{Figure/Exagoop3d.png}
-	\end{center}
-\end{frame}
-
-\section{Implementation}
-
-\subsection{Development Infrastructure}
-
-\begin{frame}
-\frametitle{Implementation \\
-	\small \color{rwth-blue} Development Infrastructure}
-	\begin{columns}
-			\begin{column}{0.5\textwidth}
-			\begin{itemize}
-				\item Windows and Linux (operating systems)
-				\item Python (progamming languange)
-				\item Conda (environment management)
-				\item Visual Studio Code (IDE)
-				\item Git (version management)
-				\item Sphinx (documentation)
-				\item Streamlit (GUI)
-				\item UMLet (diagrams)
-				\item Sciebo (Datatransfers)
-				\item Teams, Whatsapp and Mail (communication)
-			\end{itemize}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-				\cite{conda_picture,python_picture,streamlit_picture,sphinx_picture,gitlab_picture}
-			\end{column}
-		\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Design
-		\small \color{rwth-blue} Third-Party Software}
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-			\begin{itemize}
-				\item Pandas (for excel sheet inputs)
-				\item Numpy (for interpolations)
-				\item Scipy(.optimize) (optimization)
-				\item Matplotlib.pyplot (plots)
-				\item Streamlit (GUI)
-			\end{itemize}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				\includegraphics[width=0.9\textwidth]{Figure/Exagoop3d.png} \cite{pandas_picture,scipy_picture,numpy_picture,matplotlib_picture}
-			\end{column}
-		\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Design
-		\small \color{rwth-blue} Principal Components}
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-			\begin{itemize}
-				\item GUI.py, run() creates the frontend for every page
-				\item Simulation(), is the parent of all separation processes and is used for a generalized interface for the data exchange with the GUI
-			\end{itemize}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				\includegraphics[width=0.5\textwidth]{Figure/Exagoop3d.png} \\
-				\vspace{0.5cm}
-				\includegraphics[width=0.5\textwidth]{Figure/Exagoop3d.png}
-			\end{column}
-		\end{columns}
-\end{frame}
-
-%\subsection{Source Code}
-
-%\begin{frame}
-%\frametitle{Implementation \\
-%	\small \color{rwth-blue} Source Code}
-%	\vspace{-0.1cm}
-%	\begin{tcolorbox}[colback=blue!5!white, colframe=blue!75!black, title=Distillation, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-%		\begin{itemize}
-%			\item ---
-%		\end{itemize}
-%   \end{tcolorbox}
-%	\vspace{-0.1cm}
-%   \begin{tcolorbox}[colback=green!5!white, colframe=green!75!black, title=Extraction, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-%		\begin{itemize}
-%			\item adaptive equilibrium lines according to what material data is uploaded into the folder
-%			\item linear interpolation between measurements of the equilibrium data
-%			\item intersection of different lines
-%			\item optimization problem to find the fitting slope for a given number of steps and a given raffinate purity
-%		\end{itemize}
-%   \end{tcolorbox}
-%	\vspace{-0.1cm}
-%   \begin{tcolorbox}[colback=red!5!white, colframe=red!75!black, title=Crystallization, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-%		\begin{itemize}
-%			\item ---
-%		\end{itemize}
-%    \end{tcolorbox}
-%\end{frame}
-
-\subsection{Unit Operations}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} User Requirements - Distillation}
-		The User wants to simulate and visualize the processes in a distillation column and be able to easily adjust parameters, including the ability to:
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Display McCabeThiele with various calculation options
-			\item [\textcolor{green}{$\checkmark$}] Calculate Fenske and Underwood
-			\item [\textcolor{red}{$\times$}] Calculate Rayleigh (this idea was not pursued further)
-			\item [\textcolor{green}{$\checkmark$}] Adjust and visualize all necessary parameters and graphs in an appealing Streamlit interface
-			\item [\textcolor{green}{$\checkmark$}] Have the option to import external thermodynamic data
-		\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} System Requirements - Distillation}
-		\textcolor{rwth-blue}{\textbf{Functional Requirements: }}
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Implement/Rework McCabeThiele tool in Python
-			\begin{itemize}
-				\item [\textcolor{green}{$\checkmark$}] Add 3 calculation modes: fixed head and swamp concentration, fixed stages and head concentration, fixed stages and calculate head concentration
-			\end{itemize}
-			\item Add disableable options to include … in calculations:
-			\begin{itemize}
-				\item [\textcolor{green}{$\checkmark$}] The variation of the feed stage
-  				\item [\textcolor{green}{$\checkmark$}] Azeotrope
- 				\item [\textcolor{red}{$\times$}] Superheated vapor in the sump (this idea was not pursued further)
- 				\item [\textcolor{red}{$\times$}] Side streams (this idea was not pursued further)
-				\item [\textcolor{green}{$\checkmark$}] Implement iterative solver for distillation column
-			\end{itemize}
-		\end{itemize}
-
-		\begin{center}
-		\includegraphics[width=0.5\textwidth]{Figure/Exagoop3d.png}
-		\\ \hspace{0.4cm}\textbf{Distillation Calculations and GUI}
-		\end{center}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} Source Code - Distillation}
-		\begin{itemize}
-			\item Main procedure for McCabe Thiele diagrams :
-			\begin{itemize}
-				\item Read/calculate Equilibirum Data
-				\item Calculate needed lines
-				\item Iteratively calculate stages/steps (see Code) and save intersection with equilibrium
-				\item Plot stages and plot concentration and temperature accordingly
-			\end{itemize}
-		\end{itemize}
-		\begin{center}
-			\includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
-		\end{center}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} User Requirements - Extraction}
-		The user wants to be able to simulate counter- and cross-current extraction including the ability to:
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Calculate number of theoretical stages
-			\item [\textcolor{green}{$\checkmark$}] Calculate raffinate purity
-			\item [\textcolor{green}{$\checkmark$}] Calculate feed to solvent ratio
-		\end{itemize}
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\includegraphics[width=1\textwidth]{Figure/Exagoop3d.png}
-				\\ \hspace{0.4cm}\textbf{Counter Current Plot}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				\includegraphics[width=1\textwidth]{Figure/Exagoop3d.png}
-				\\ \hspace{0.4cm}\textbf{Cross Current Plot}
-			\end{column}
-		\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} System Requirements - Extraction}
-		\textcolor{rwth-blue}{\textbf{Functional Requirements: }}
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] Create a gui plotting the loading diagram from 5 input values
-			\item [\textcolor{green}{$\checkmark$}] If 4 values are given the 5th value should be greyed out as it is calculated from the other values
-			\item [\textcolor{red}{$\times$}] Simulation of uneven distribution of solvent across stages (this idea was not pursued further)
-			\item [\textcolor{green}{$\checkmark$}] Determine balance straight line and equilibrium line
-			\item [\textcolor{blue}{$+$}] Determine equilibrium line from interchangeable Excel Sheets
-			\item [\textcolor{green}{$\checkmark$}] If number of stages is infinity, it calculates for the minimal phase ratio (only for counter current extraction)
-		\end{itemize}
-		\begin{center}
-		\includegraphics[width=0.4\textwidth]{Figure/Exagoop3d.png}
-		\\ \hspace{0.4cm}\textbf{Extraction Calculations and GUI}
-		\end{center}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} Source Code - Extraction}
-		\begin{itemize}
-			\item Adaptive equilibrium lines according to what material data is uploaded into the folder
-			\item Linear interpolation between measurements of the equilibrium data
-			\item Intersection of different lines
-			\item Optimization problem to find the fitting slope for a given number of steps and a given raffinate purity
-		\end{itemize}
-		\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-		\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} User Requirements - Crystallization}
-		The User wants to implement 2 crystallization concepts(pH shift and cooling) including the ability to
-		\begin{itemize}
-			\item [\textcolor{red}{$\times$}] Select which system they want to look at: separate Product A or Product B from water (too difficult to get precise data)
-			\item [\textcolor{green}{$\checkmark$}] Determine the size and number of seeds for a better formation of crystals
-		\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} System Requirements - Crystallization}
-		\textcolor{rwth-blue}{\textbf{Functional Requirements: }}
-		\\The system is able to show
-		\begin{itemize}
-			\item [\textcolor{green}{$\checkmark$}] How change in temperature/pH affects crystallization purity
-			\item [\textcolor{green}{$\checkmark$}] How change in temperature/pH profile over time influence concentration profile
-			\item [\textcolor{green}{$\checkmark$}] How the size and number of seeds affect the final product
-		\end{itemize}
-		\begin{center}
-		\includegraphics[width=0.6\textwidth]{Figure/Exagoop3d.png}
-		\\ \hspace{0.4cm}\textbf{Crystallization Calculations and GUI}
-		\end{center}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Implementation \\ %Analysis
-		\small \color{rwth-blue} Source Code - Crystallization}
-		\begin{itemize}
-			\item Plot temperature/PH-profile over time
-			\item Calculate the final crystal size/mass/... measurements
-		\end{itemize}
-		\vspace{0.4cm}
-		\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-		%\centering
-		\vspace{0.4cm}
-		\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-\end{frame}
-
-\subsection{Software Tests}
-
-\begin{frame}
-\frametitle{Implementation \\
-	\small \color{rwth-blue} Software Tests}
-	\begin{columns}
-			\begin{column}{0.5\textwidth}
-			\begin{itemize}
-				\item Similar testing structure to the V-Model
-				\item Testing the functions and plots (Module Tests)
-				\item Testing if the integration/the call through the gui works (integration test)
-				\item Testing the entire program if everything works (system test)
-				\item Letting the AVT check if all needed Features are included (acceptance test)
-			\end{itemize}
-			\end{column}
-			
-		\end{columns}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{Implementation \\
-	\small \color{rwth-blue} Software Tests}
-	\begin{columns}
-			\begin{column}{0.5\textwidth}
-			\begin{itemize}
-				\item A lot of prototyping and feedback from the avt (iterative)
-				\item Scrum-like agile feedback-work cycle with bi-weekly presentations
-				\item To test input handling: test with untrained testers
-			\end{itemize}
-			\end{column}
-			
-		\end{columns}
-\end{frame}
-
-\section{Project Management}
-
-%\newcommand{\foo}{\color{rwth-blue}\makebox[0pt]{\textbullet}\hskip-0.5pt\vrule width 1pt\hspace{\labelsep}}
-
-\begin{frame}
-	\frametitle{Project Management \\
-		\small \color{rwth-blue} Work Schedule - Project Timeline}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
 		
-%		\begin{table}
-%			\resizebox{\columnwidth}{!}{
-%			\begin{tabular}{@{\,}r <{\hskip 2pt} !{\foo} >{\raggedright\arraybackslash}p{10cm}}
-%
-%			%\toprule
-%			%\addlinespace[1.5ex]
-%			May & Biweekly meetings with Supervisors to discuss project requirements and tasks \\
-%			June & Biweekly meetings to distribute tasks, discuss Requirement Analysis Slides \\
-%			July & Meetings to practice presentation of slides together
-%			\begin{itemize}[label=\textcolor{rwth-blue}{\textbullet}, leftmargin= 0.0cm, itemsep=-1ex,labelsep=0.315cm]
-%				\item  First drafts for gui and backend
-%			\end{itemize} \\
-%			August - September & (Exam Phase)
-%			\begin{itemize}[label=\textcolor{rwth-blue}{\textbullet}, leftmargin= 0.0cm, itemsep=-1ex,labelsep=0.315cm]
-%				\item  Development of GUI, backend programming
-%				\vspace{0.4cm}
-%				\item  Biweekly meetings to provide progress updates and set weekly to-do lists to meet deadlines
-%				\vspace{0.4cm}
-%				\item  Implement requested changes
-%			\end{itemize} \\
-%			October & integration into GUI, finalizing the code
-%			\begin{itemize}[label=\textcolor{rwth-blue}{\textbullet}, leftmargin= 0.0cm, itemsep=-1ex,labelsep=0.315cm] %LightSteelBlue3
-%				\item  Preparation of presentation slides, practice presenting together
-%			\end{itemize} \\
-%			November & Preparation of Project Report\\
-%			\end{tabular}
-%			}
-%		\end{table}
-\end{frame}
-
-\subsection{Who is Responsible for What}
-
-\begin{frame}
-\frametitle{Project Management \\
-	\small \color{rwth-blue} Who is Responsible for What}
-	\vspace{-0.1cm}
-	\begin{tcolorbox}[colback=blue!5!white, colframe=blue!75!black, title=Florian, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-		\begin{itemize}
-			\item Implementation of Distillation processes in Python program
-			\item Development of an appealing frontend, including backend programming
-		\end{itemize}
-    \end{tcolorbox}
-	\vspace{-0.1cm}
-    \begin{tcolorbox}[colback=green!5!white, colframe=green!75!black, title=Lukas, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-		\begin{itemize}
-			\item Implementation of Extraction processes in Python program
-			\item Development of an appealing frontend, including backend programming
-		\end{itemize}
-    \end{tcolorbox}
-	\vspace{-0.1cm}
-    \begin{tcolorbox}[colback=red!5!white, colframe=red!75!black, title=Felicia, boxsep=0.1cm, top=0.1cm, bottom=0.1cm]
-		\begin{itemize}
-			\item Implementation of Crystallization processes in Python program
-			\item Development of an appealing frontend, including backend programming
-		\end{itemize}
-    \end{tcolorbox}
-\end{frame}
-
-\subsection{What if, Risk Management}
-
-\begin{frame}
-	\frametitle{Project Management \\
-		\small \color{rwth-blue} What if, Risk Management}
-		After we had divided the tasks among our group, one of our teammates notified us at short notice that he will be quitting the course.
-		\vspace{0.4cm}
-		\\Our Response to the situation:
-		\vspace{0.2cm}
-		\begin{itemize}
-			\item Plan project timeline early to ensure we have buffer time
-			\item Divide his tasks among the rest of us
-			\item Frequent meetings and regular feedback sessions
-			\item Active communication and discusson of questions via chat
-			\item Every process runs on its own, result is not strongly dependent on each other
-		\end{itemize}
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/paste-60.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Project Management \\
-		\small \color{rwth-blue} What if, Risk Management}
-		\textbf{Risk of our project:}
-		\\ Computation is too slow for real time visualisation
-		\vspace{0.3cm}
-		\\ \textbf{Solution:}
-		\\ We try to implement it efficiently enough so that is runs quickly on Python
+	\frametitle{Preface \\
+		\small \color{rwth-blue} Essential Technical Background}
+		\textcolor{rwth-blue}{\textbf{Extraction}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/paste-48.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+			\end{column}
+		\end{columns}
 \end{frame}
 
-\section{Live Software Demo}
 
-\begin{frame}
-\frametitle{Live Software Demo} 
-\end{frame}
-
-\section{Summary and Conclusion}
+\section{Conclusion}
 
 \begin{frame}
 \frametitle{Summary and Conclusion \\
 \small \color{rwth-blue} What Worked Well}
 	\begin{itemize}
-		\item Familiarising with a topic we knew nothing about
-		\item Good time- and risk management $\rightarrow$ stayed in schedule
-		\item Results: calculations and plots are as expected
-		\item AVT is happy with result -> they want to further expand this project afterwards
-		\item Frequent meetings helped to implement it close to their wishes and concept of dividing tasks worked
-		\item We handled the exam phase and vacations good
+		\item ...
+		\item ... $\rightarrow$ ...
+		
 	\end{itemize}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{Summary and Conclusion \\
-\small \color{rwth-blue} Problems and Room for Improvement}
-	\begin{itemize}
-		\item Big „End-sprint“ and often doing big parts new because of new feature and insufficent planning
-		\item Different programming styles
-		\item Constantly finding new features
-		\item Better planning would have spared us a lot of redundant work
-	\end{itemize}
-\end{frame}
-
-
-
-\begin{frame}
-\frametitle{Summary and Conclusion \\
-\small \color{rwth-blue} Summary/Overview over Final Result}
-	\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{Summary and Conclusion \\
-\small \color{rwth-blue} Summary/Overview over Final Result}
-	\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-\end{frame}
-
-\begin{frame}
-\frametitle{Summary and Conclusion \\
-\small \color{rwth-blue} Summary/Overview over Final Result}
-	\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{Summary and Conclusion \\
-\small \color{rwth-blue} Summary/Overview over Final Result}
-	\includegraphics[width=0.95\textwidth]{Figure/Exagoop3d.png}
 \end{frame}
 
 

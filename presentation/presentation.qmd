@@ -46,7 +46,6 @@ Vor- + Nachteile
 ## Numerical Methods
 
 ![general MPM Steps](images/collocated_grid.png)
-
 ![general MPM Steps](images/staggered_grid.png)
 
 ![general MPM Steps](images/checkerboard_pressure_gradi.png)
