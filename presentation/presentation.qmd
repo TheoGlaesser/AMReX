@@ -1,6 +1,6 @@
 ---
 title: "Implementation of the Material Point Method (MPM) im AMReX"
-subtitle: ""
+subtitle: "Projectwork"
 author: "Lukas Beuscher, Leif Nelissen, Theo Gläßer, Tara Albrecht"
 fig-cap-location: margin
 from: markdown+emoji
@@ -18,26 +18,29 @@ bibliography: ../bibliography.bib
 ---
 
 TODO:
-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen)
-
+-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen)
+-woher kommt documentation?
 
 
 ## Introduction
 ![3D Dambreak](images/Exagoop3d.png)
-Wer sind wir
-was machen wir
-wo sind wir
-wie sind wir
-was ist das ziel
+Wer sind wir: Lukas, Leif, Theo and Tara
+was machen wir: CES Bachelor Projektarbeit
+(wo sind wir)
+(wie sind wir)
+was ist das ziel: a simulation code for free surface flows for 
 was haben wir gemacht
 ![](images/rwth_mbd.eps)
 unsere reise geht los:
+
+-why relevant: typical problems free surface flow
+-solve incompressible simplified Navier stokes equation in 3D
 
 ## MPM
 ![general MPM Steps](images/general_mpm_steps.png)
 Was ist MPM
 Wie funktioniert es
-Vor + nach teile
+Vor- + Nachteile
 
 
 ## Numerical Methods

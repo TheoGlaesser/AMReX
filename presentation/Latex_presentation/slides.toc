@@ -1,0 +1,16 @@
+\beamer@sectionintoc {1}{Preface}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{About our Project}{3}{0}{1}
+\beamer@subsectionintoc {1}{2}{Essential Technical Background}{4}{0}{1}
+\beamer@sectionintoc {2}{Analysis}{7}{0}{2}
+\beamer@subsectionintoc {2}{1}{User and System Requirements}{7}{0}{2}
+\beamer@subsectionintoc {2}{2}{Folder Structure}{10}{0}{2}
+\beamer@subsectionintoc {2}{3}{Class Model(s)}{11}{0}{2}
+\beamer@sectionintoc {3}{Implementation}{15}{0}{3}
+\beamer@subsectionintoc {3}{1}{Development Infrastructure}{15}{0}{3}
+\beamer@subsectionintoc {3}{2}{Unit Operations}{18}{0}{3}
+\beamer@subsectionintoc {3}{3}{Software Tests}{27}{0}{3}
+\beamer@sectionintoc {4}{Project Management}{29}{0}{4}
+\beamer@subsectionintoc {4}{1}{Who is Responsible for What}{30}{0}{4}
+\beamer@subsectionintoc {4}{2}{What if, Risk Management}{31}{0}{4}
+\beamer@sectionintoc {5}{Live Software Demo}{33}{0}{5}
+\beamer@sectionintoc {6}{Summary and Conclusion}{34}{0}{6}
