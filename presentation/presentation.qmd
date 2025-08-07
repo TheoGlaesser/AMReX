@@ -17,6 +17,7 @@ execute:
 bibliography: ../bibliography.bib
 ---
 
+<<<<<<< HEAD
 ## Style of figures
 
 Can be changed in the `matplotlibstyle.py` file.
@@ -116,9 +117,28 @@ plt.plot(x,x)               #<2>
 1.  generate data
 2.  plot
 :::
+=======
+## Introduction
+![3D Dambreak](images/dambreak.png)
+Wer sind wir
+was machen wir
+wo sind wir
+wie sind wir
+was ist das ziel
+was haben wir gemacht
+unsere reise geht los:
 
-## Compute directly in the presentation
+## MPM
+Was ist MPM
+Wie funktioniert es
+Vor + nach teile
 
+
+## Numerical Methods
+>>>>>>> dcf914f (changed for the better)
+
+
+<<<<<<< HEAD
 The directives
 
 ```         
@@ -127,20 +147,17 @@ The directives
 ```
 
 enables you to commend out the input/output
+=======
+## Implementations
+>>>>>>> dcf914f (changed for the better)
 
-```{python}
-#| echo: false
-#| eval: true
-import numpy as np
-import matplotlib.pyplot as plt
 
-x = np.linspace(0,1,100)    
-plt.plot(x,x)               
+## Validation
 
-```
 
-## Declare commands / Hide content
+## Conclusion
 
+<<<<<<< HEAD
 Using
 
 ```         
@@ -181,6 +198,8 @@ $$
 
 -   SINDy: control problem?
 -   PySR: explain a neural net?
+=======
+>>>>>>> dcf914f (changed for the better)
 
 ## References
 
