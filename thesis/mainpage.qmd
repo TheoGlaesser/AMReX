@@ -1130,23 +1130,31 @@ TODO everything:
 
 Prio gerade:
 
--Thesis durchgehen und references zu fig, eq, sec/überschriften einfuegen wo es sinn ergibt
+-Vortrag/ Presentation slides machen
+
+-Ingos aenderungen einbauen
+
+**immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der Rote Faden weiter besteht nach den änderungen !!!**
+
+aenderungen: 1.introduction (Theo)
+
+andereungen: 4.validation (Tara)
+
+aenderungen: abstract, 5.conclusion, 2.1 general MPM steps, 2.2 sph, 2.3 fractional steps (Lukas)
+
+aenderungen: 3. implementation, 2.4-2.6 (Leif)
+
+am Ende:
 
 -Text durchgehen grammatik/ gross und klein Schreibung (Tara)
 
--Thesis in PDF form durchgehen und gucken ob alles gut aussieht (Leif)
+-nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 
--Cross references zum laufen bekommen in der PDF. (klappen bis jetzt nur in HTML) (leif)
-
--abstract verbessern (mit Zotero PDF)
-
-generell:
-
--einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später)
+( -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später) )
 
 eventuell (ganz am Ende):
 
--code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen
+( -code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen )
 
 -MPI benchmark (grid und particle Rank) (Theo im Juli/August ?)
 
