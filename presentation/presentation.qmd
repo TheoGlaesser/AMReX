@@ -1,7 +1,7 @@
 ---
-title: "Automatic model discovery using symbolic regression (I/II)"
-subtitle: "ML-Club - 20.12.23"
-author: "Ingo Steldermann"
+title: "Implementation of the Material Point Method (MPM) im AMReX"
+subtitle: ""
+author: "Lukas Beuscher, Leif Nelissen, Theo Gläßer, Tara Albrecht"
 fig-cap-location: margin
 from: markdown+emoji
 format:
@@ -14,7 +14,7 @@ execute:
   eval: true
   cache: true
   freeze: true
-bibliography: references.bib
+bibliography: ../thesis/bibliography.bib
 ---
 
 ## Style of figures
