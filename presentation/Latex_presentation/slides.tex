@@ -33,7 +33,7 @@
 
 \begin{document}
 \title[{\tt email@mbd.rwth-aachen.de change!!!}]{\textcolor{rwth-blue}{Software Lab Computational Engineering Science} \vspace{.2cm} \\ {\small Implementation of the Material Point Method (MPM) im AMReX }}
-\author[ ]{Lukas Jannik Beuscher \quad Leif Nelissen \quad Theo Glaesser \quad Tara Albrecht}
+\author[ ]{Lukas Beuscher \quad Leif Nelissen \quad Theo Glaesser \quad Tara Albrecht}
 \institute[Projectwork CES]{
 {Chair of Methods for Model-based Development in Computational Engineering (MBD)} \\ RWTH Aachen University \vspace{.5cm}
 }
@@ -51,25 +51,27 @@
 
 \section{Introduction}
 
-\subsection{...}
+\subsection{TODO}
 
 \begin{frame}
-\frametitle{Preface \\
+\frametitle{Introduction \\
 	\small \color{rwth-blue} About our Project}
 	\textcolor{rwth-blue} {\textbf{TODO}}
 	\vspace{0.5cm}
 	TODO:
-	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen)
+	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen) 
+	(welche Bilder und Inhalte fehlen noch?)(inclusion of gradn in predictor already?)
+	-roter faden
 	-woher kommt documentation?
+	-zitationen einfuegen (\cite())
+	-einheitliche Gross-klein schreibung am Satzanfang, ueberschriften und bei Bild unterschriften
 \end{frame}
 
-\subsection{...}
+\subsection{About Our Project}
 
 \begin{frame}
-\frametitle{Preface \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Distillation}}
-	\\ It realises the separation of multiple components through repeated boiling and condensation. \cite{avt_distill,mccabe,dist_info,aspen}
+\frametitle{Introduction \\
+	\small \color{rwth-blue} About Our Project}
 	\begin{columns}
 		\begin{column}{0.5\textwidth}
 			\\ \includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
@@ -96,15 +98,13 @@
 \end{frame}
 
 
-\section{MPM}
-
-\subsection{...}
+\subsection{MPM Introduction}
 
 \begin{frame}
-	\frametitle{Preface \\
+	\frametitle{Introduction \\
 		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
-		\\Counter- and cross current extraction is a liquid-liquid separation method that separates a compound from a liquid by mixing it with another liquid. The two liquids should be immiscible and the compound should have a different solubility in the two liquids. This way we transfer the compound from one liquid to the other liquid. \cite{Feuerriegel,avt_extract}
+		\textcolor{rwth-blue}{\textbf{general MPM Steps}}
+		\\
 		\vspace{0.2cm}
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
@@ -114,9 +114,11 @@
 				\\ \vspace{0.1cm}\textbf{Counter Current Model}
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
+				Grid and Particle Based before now combined
+				(Was ist MPM)
+				(Wie funktioniert es)
 				Vor- + Nachteile
+				-> MPM
 				\centering
 				\\ \hspace{0.0cm}\textbf{Cross Current Model}
 			\end{column}
@@ -128,30 +130,10 @@
 \subsection{...}
 
 
-\begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/collocated_grid.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/staggered_grid.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
-			\end{column}
-		\end{columns}
-\end{frame}
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} General MPM Steps}
 		\textcolor{rwth-blue}{\textbf{Extraction}}
 		
 		\begin{columns}
@@ -159,56 +141,121 @@
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				
 			\end{column}
 			\begin{column}{0.5\textwidth}
 				Was ist MPM
 				Wie funktioniert es
 				Vor- + Nachteile
 				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				
+			\end{column}
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Fractional Step Method}
+		\textcolor{rwth-blue}{\textbf{Decoupling Pressure and Velocities}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				$$ \nabla \cdot (momentumequations) =0  $$
+				
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Was ist MPM
+				Wie funktioniert es
+				Vor- + Nachteile
+				\centering
+				
 			\end{column}
 		\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Fractional Step Method}
+		\textcolor{rwth-blue}{\textbf{iMPM And Our Method}}
+		
+		\begin{columns}
+			\begin{column}{0.5\textwidth}
+				incompressible Material Point Method (iMPM)
+				$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*} $$
+				$$ \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n} $$
+				$$ \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				Our Method 
+				$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*} $$
+				$$ \vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g} $$
+				$$ \nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
+				
+			\end{column}
+		\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Collocated Grid}
+	\textcolor{rwth-blue}{\textbf{Oscillating pressure gradients}}
 	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_gradi.png} \\
-		\small Image 1 caption
-		
-	  \end{column}
-	
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_wlines.png} \\
-		\small Image 3 caption
-		
-	  \end{column}
+		\begin{column}{0.5\textwidth}
+			\\ \vspace{0.2cm}
+			\includegraphics[width=1.0\textwidth]{Figure/collocated_grid.png} \cite{avt_extract}
+			\centering
+			\\ \vspace{0.1cm}\textbf{Collocated Grid}
+		\end{column}
+	  	\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_gradi.png} 
+			\centering
+			\\ \vspace{0.1cm}\textbf{gradients of oscillating pressure fields}
+	  	\end{column}
+	  
 	\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Staggered Grid}
+		
+		\begin{columns}
+			
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/staggered_grid.png} \cite{avt_extract}
+				\centering
+				\\ \vspace{0.1cm}\textbf{Staggered Grid}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				\centering
+				\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_wlines.png} 
+				\centering
+				\\ \vspace{0.1cm}\textbf{gradients of oscillating pressure fields}
+				
+			  \end{column}
+		\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Surface Tracking}
+	\textcolor{rwth-blue}{\textbf{Level Set method}}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/level_set_circle.png} \\
-		\small Image 1 caption
-		
+		\includegraphics[width=0.9\linewidth]{Figure/level_set_circle.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{signed distanec function calculation }
 	  \end{column}
 	
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/level_set_boundary.png} \\
-		\small Image 3 caption
-		
+		\includegraphics[width=0.9\linewidth]{Figure/level_set_boundary.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{combined signed distance function }
 	  \end{column}
 	\end{columns}
 \end{frame}
@@ -216,110 +263,151 @@
 
 \section{Implementation}
 
-\begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
-	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb.png} \\
-		\small Image 1 caption
-		
-	  \end{column}
-	
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/MitScanLines.png} \\
-		\small Image 3 caption
-		
-	  \end{column}
-	\end{columns}
-\end{frame}
+%TODO: AMREX Slide Einfuegen
+
 
 
 \begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Fractional Step Method}
+	
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb_overlap.png} \\
-		\small Image 1 caption
-		
+		\includegraphics[width=0.9\linewidth]{Figure/graph_frac_step_amrex.png.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{fractional step method for MPM in AMReX}
 	  \end{column}
 	
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/OhneScanLines.png} \\
-		\small Image 3 caption
-		
-	  \end{column}
 	\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Box Boundaries}
+	\textcolor{rwth-blue}{\textbf{Without Ghost Cells}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{Interpolation between two boxes}
+	  \end{column}
+	
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/MitScanLines.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{Scanlines appear at the box boundaries }
+	  \end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Implementation \\
+		\small \color{rwth-blue} Box Boundaries}
+		\textcolor{rwth-blue}{\textbf{Without Ghost Cells}}
 		
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/ScanLinesPartikel.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Scanlines on particles}
 			\end{column}
 			\begin{column}{0.5\textwidth}
 				soll das weg einfach?
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				
 			\end{column}
 		\end{columns}
 \end{frame}
 
-
 \begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Box Boundaries}
+	\textcolor{rwth-blue}{\textbf{Ghost Cells}}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/elastic_bounce.png} \\
-		\small Image 1 caption
+		\includegraphics[width=0.9\linewidth]{Figure/boxa_boxb_overlap.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{Interpolation between two boxes}
 		
 	  \end{column}
 	
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/wall_bounce.png} \\
-		\small Image 3 caption
+		\includegraphics[width=0.9\linewidth]{Figure/OhneScanLines.png} 
+		\centering
+			\\ \vspace{0.1cm}\textbf{Scanlines disappeared}
 		
 	  \end{column}
 	\end{columns}
 \end{frame}
 
 
+
 \begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Positional And Velocity Boundary Conditions}
+	\textcolor{rwth-blue}{\textbf{(Partially) Elastic Bounce }}
+	\begin{columns}
+
+		\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/wall_bounce.png} 
+			\centering
+				\\ \vspace{0.1cm}\textbf{Elastic bounce}
+			
+			\end{column}
+		\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/elastic_bounce.png} 
+			\centering
+				\\ \vspace{0.1cm}\textbf{Partially elastic bounce}
+			
+	  	\end{column}
+	
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Pressure Boundary Conditions}
+	\begin{columns}
+	  \
+	
+		\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/pressure_BC_wall.png} 
+			\centering
+				\\ \vspace{0.1cm}\textbf{Boundary condition at the wall}
+			
+	  	\end{column}
+	\end{columns}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Pressure Boundary Conditions}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} \\
-		\small Image 1 caption
-		
-	  \end{column}
-	
-	  \begin{column}{0.5\textwidth}
+		\includegraphics[width=0.9\linewidth]{Figure/forces_surface.png} 
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/pressure_BC_wall.png} \\
-		\small Image 3 caption
+			\\ \vspace{0.1cm}\textbf{Forces on the free surface }
 		
 	  \end{column}
+	  \begin{column}{0.5\textwidth}
+	    \centering
+	    \includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} 
+	    \centering
+		  \\ \vspace{0.1cm}\textbf{Boundary condition at the free surface }
+	  
+		\end{column}
 	\end{columns}
 \end{frame}
 
@@ -327,55 +415,58 @@
 
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Validation \\
+	\small \color{rwth-blue} Dam Break Scenarios}
+	\textcolor{rwth-blue}{\textbf{Set Up}}
+	\begin{columns}
+	  \begin{column}{0.5\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/paste-55.png} 
+		\centering
+		  \\ \vspace{0.1cm}\textbf{ Size and positioning}
+		
+	  \end{column}
+
+	  \begin{column}{0.5\textwidth}
+		\includegraphics[width=0.9\linewidth]{Figure/paste-59.png} 
+		\centering
+		  \\ \vspace{0.1cm}\textbf{Boundaries }
+	  
+	\end{column}
+	
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Reference Simulations}
+		\textcolor{rwth-blue}{\textbf{Dam Break}}
 		
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/Exagoop.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Simulation from Exagoop}
+				%TODO: Quelle
 			\end{column}
+			
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
 				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				\includegraphics[width=0.9\linewidth]{Figure/paste-33.png} 
+				\centering
+				\\ \vspace{0.1cm}\textbf{Reference data}
+				%TODO: Quelle
+				
 			\end{column}
 		\end{columns}
 \end{frame}
 
 
-\begin{frame}
-	\frametitle{Example: 4 Images in a 2x2 Grid \\
-	\small \color{rwth-blue} Essential Technical Background}
-	\textcolor{rwth-blue}{\textbf{Extraction}}
-	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/paste-55.png} \\
-		\small Image 1 caption
-		\vspace{0.5cm}
-	
-		\includegraphics[width=0.9\linewidth]{Figure/paste-59.png} \\
-		\small Image 2 caption
-	  \end{column}
-	
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/paste-33.png} \\
-		\small Image 3 caption
-		
-	  \end{column}
-	\end{columns}
-\end{frame}
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Poisson Solver}
 		\textcolor{rwth-blue}{\textbf{Extraction}}
 		
 		\begin{columns}
@@ -383,45 +474,33 @@
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/Poisson.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Poisson for \[\Delta u = 1\] }
 			\end{column}
-			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
-			\end{column}
+		
 		\end{columns}
 \end{frame}
 
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Interpolation}
+		\textcolor{rwth-blue}{\textbf{Particle-to-Grid (P2G) and Grid-to-Particle (G2P)}}
 		
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/Interpolation.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{P2G and G2P}
 			\end{column}
-			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
-			\end{column}
+		
 		\end{columns}
 \end{frame}
 
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Parallelization}
 		\textcolor{rwth-blue}{\textbf{Extraction}}
 		
 		\begin{columns}
@@ -429,58 +508,48 @@
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/MPI_Selection.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Distribution onto MPI ranks}
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				%TODO: calculation time Poisson vs Rest
+				
 			\end{column}
 		\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Diffusion And Elastic Boundaries}
+	
 		
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/paste-60.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Diffusion of particles}
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				...
+				
 			\end{column}
 		\end{columns}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Preface \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Partially Elastic Boundaries And External Forces}
 		
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
 				\includegraphics[width=1.0\textwidth]{Figure/paste-48.png} \cite{avt_extract}
 				\centering
-				\\ \vspace{0.1cm}\textbf{Counter Current Model}
+				\\ \vspace{0.1cm}\textbf{Gravitation and bouncing particles}
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
-				\\ \hspace{0.0cm}\textbf{Cross Current Model}
+				...
+				
 			\end{column}
 		\end{columns}
 \end{frame}
@@ -497,6 +566,18 @@
 		
 	\end{itemize}
 \end{frame}
+
+
+\begin{frame}
+	\frametitle{Summary and Conclusion \\
+	\small \color{rwth-blue} further work and Outlook}
+		\begin{itemize}
+			\item Level Set
+			\item further investigate stable propagation of pressure 
+				$\rightarrow$ reduce calculation time significantly
+			
+		\end{itemize}
+	\end{frame}
 
 
 \begin{thebibliography}{99}

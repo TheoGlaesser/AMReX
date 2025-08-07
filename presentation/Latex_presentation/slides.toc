@@ -5,6 +5,6 @@
 \beamer@subsectionintoc {2}{1}{...}{5}{0}{2}
 \beamer@sectionintoc {3}{Numerical Methods}{6}{0}{3}
 \beamer@subsectionintoc {3}{1}{...}{6}{0}{3}
-\beamer@sectionintoc {4}{Implementation}{9}{0}{4}
-\beamer@sectionintoc {5}{Validation}{13}{0}{5}
-\beamer@sectionintoc {6}{Conclusion}{20}{0}{6}
+\beamer@sectionintoc {4}{Implementation}{10}{0}{4}
+\beamer@sectionintoc {5}{Validation}{16}{0}{5}
+\beamer@sectionintoc {6}{Conclusion}{23}{0}{6}

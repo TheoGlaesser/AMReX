@@ -1146,7 +1146,7 @@ aenderungen: 3. implementation, 2.4-2.6 (Leif)
 
 am Ende:
 
--Text durchgehen grammatik/ gross und klein Schreibung (Tara)
+-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize einheitlich) (Tara)
 
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 
