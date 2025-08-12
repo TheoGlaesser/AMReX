@@ -393,7 +393,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 9.  Update $u^{n+1}$ and apply the boundary conditions to $v^{n+1}$
 
     $$
-    \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
+    \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p^{n+1}
     $$ {#eq-update-u-with-corrected-pressure}
 
 10. Apply the hourglass damping as described in the iMPM method [@zhang_impm_2017] to avoid numerical problems, which result from the discretisation of the divergence of $\vec{u}^*$. This is on a staggered grid with finite differences to calculate the divergence of $\vec{u}^*$. Some non-conservative and non-divergence-free patterns stay undetected due to the stencil's structure. Therefore, a term is added to subtract these patterns and ensure a better and more stable result. But as this term is nonphysical, the term should be added very carefully and therefore only with a small amplification factor to ensure an accurate result.
@@ -1134,6 +1134,14 @@ Prio gerade:
 
 -Ingos aenderungen einbauen (und deutlich mehr sagen und schon rausschreiben/ üben als auf den Folien steht)
 
+-Figure 3.4, 3.5., 3.6, 3.7, 3.8 an komischer Stelle -\> am Ende noch einmal dafuer sorgen, dass es nicht so komisch verschoben ist z.B. dadurch, dass die Nilder kleiner gemacht werden
+
+-Figure collocated grid with higher resolution (Tara)
+
+-Figure general steps MPM with description whoch arrows are velocities and which are forces -\> Ingo hatte das glaube ih auch erwaehnt in der Korrektur (Tara)
+
+-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)
+
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
 aenderungen: 1.introduction (Theo)
@@ -1149,6 +1157,8 @@ am Ende:
 -Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize einheitlich) (Tara)
 
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
+
+-Bilder auf die Richtige groesse machen (alle?)
 
 ( -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später) )
 
