@@ -2,31 +2,31 @@
 
 ![3D simulation of a dam break, made with MPM framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
 
-In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dam break scenarios, the behavior of waves in shallow waters, metal casting processes or in open channel streams.
+In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dam break scenarios, coating ﬂows, the spreading of viscous ﬂuids and the motion of drops or bubbles. [@biscarini_cfd_2010; @walkley_finite_2005]
 
-The currently used numerical methods to solve free surface flows face many issues. The main difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. [@li_wcmpm_2014]
+The currently used numerical methods, such as finite volume method (FVM), finite element method (FEM) and smoothed particle hydrodynamics (SPH), face many issues when it comes to solving free surface flows. One difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. [@li_wcmpm_2014]
 
-An alternative approach to free surface flows recently are Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of Forces, deformations and derivatives, or gradients. The method originates from rigid body mechanics but is now also used in fluid mechanics for free surface flows and similar problems, as it showed results which were very similar to the physical experiments. Especially for large deformations, non-linear phenomena like interfaces between phases or complex liquid-gas interfaces, MPM was found to be a very promising method. [@zhang_impm_2017]
+An alternative approach to free surface flows recently are Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of forces and deformations. The method originates from solid mechanics but is now also used in fluid mechanics for free surface flows and similar problems. Especially for large deformations, where non-linear phenomena like the interface between phases are difficult, MPM was found to be a very promising method. [@zhang_impm_2017]
 
 ## State of the Art {#sec-state-of-the-art}
 
 ### MPM {#sec-state-of-the-art-mpm}
 
+//THEO TODO
+
 Even though several MPM solvers exist already (and some of them solve free surface flow problems)[@zhang_impm_2017; @li_wcmpm_2014], integration into the AMReX framework or other general-purpose HPC frameworks remains limited. This project work reviews the numerical background of MPM and explores implementations, highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
 
-### Introduction to the Material Point Method {#sec-introduction}
-
-The Material Point Method also known as MPM is a method that combines particle-based and grid-based simulations. This way we couple the Lagrangian (particle) and the Eulerian (grid) view.
-
-MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods.
+MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods, which will be briefly discussed below.
 
 #### MPM Advantages Compared to (Eulerian) Grid-Based Methods {#sec-mpm-advantages-euler}
 
 The most commonly known Eulerian methods, which are also utilized for free surface flow simulations, are the Finite Element Method (FEM) [@hervouet_hydrodynamics_2007; @cairncross_finite_2000; @maronnier_numerical_1999] and the Finite Volume Method (FVM) [@hiro_finite-volume_1993].
 
-FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which results in numerical diffusion, especially when upwind methods are used in FVM. MPM can reduce this numerical diffusion created by the advection term in a grid-based method [@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion [@chandra_stabilized_2024].
+FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which requires numerical diffusion. MPM can reduce this numerical diffusion created by the advection term in a grid-based method [@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion [@chandra_stabilized_2024].
 
 Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and therefore the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
+
+//THEO TODO
 
 And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities for our applications, use cases, and also for the boundary conditions.
 
