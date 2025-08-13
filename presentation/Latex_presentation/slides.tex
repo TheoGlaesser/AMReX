@@ -278,6 +278,7 @@
 \begin{frame}
 	\frametitle{Numerical Methods \\
 	\small \color{rwth-blue} Additional Features: Surface Tracking}
+	%say: also some additional features were needed to correctly approximate and simulate the free surface flows without instabilities
 	%say: surface tracking essential to apply boundary conditions at the free surface and therefore create a free surface simulation
 	%say: only this way we can apply surface tension and pressure boundary conditions at the free surface
 	\centering\textcolor{rwth-blue}{\textbf{Level set method}}
@@ -332,7 +333,7 @@
 	%say: storing and calculating the velocities, their gradients and the pressure at the same position leads to numerical instabilities 
 	%say: the above shown example is  just a typical example of what cases might cause large problems
 	%say: there are also methods to stabilize simulations and calculations on collocated Grids
-	%say: in example the Rhie chow interpolation ( \cite{Rhie_Chow}) stabilizes these issues in mayn cases 
+	%say: in example the Rhie chow interpolation ( \cite{Rhie_Chow}) stabilizes these issues in many cases 
 	%say: but more commonly a different more stable approach is used
 \end{frame}
 
@@ -519,6 +520,11 @@
 \begin{frame}
 	\frametitle{Implementation \\
 	\small \color{rwth-blue} Issue: Box Boundaries}
+	%say: One major issue that occured during the Implementation was the occurence of these Scanlines
+	%say: this issue arose from the structure of the datastructures of AMReX. AMReX utilizes Boxes in which the data is handled and calculated locally
+	%say: This is done because these boxes can later be distributes onto different MPI ranks and the calculations can be wel parallelized
+	%say: But the communication between these boxes especially at the Box Boundaries is crucial
+	%say: Therefore Ghost Cells were introduced into AMReX and into our implementation 
 	\centering\textcolor{rwth-blue}{\textbf{Without ghost cells}}
 	\\ \vspace{0.1cm}
 	\begin{columns}
