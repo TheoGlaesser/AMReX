@@ -66,10 +66,10 @@
 	\vspace{0.5cm}
 	TODO:
 	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen) 
-	(welche Bilder und Inhalte fehlen noch?)(AMREX, Conclusion)
+	(welche Bilder und Inhalte fehlen noch?)
 	-roter faden
 	-woher kommt documentation auf der Webseite?
-	-zitationen einfuegen %(\cite())
+	-zitationen einfuegen und alle unsere quellen aus der Thesis untern einfuegen%(\cite())
 	-einheitliche Gross-klein schreibung am Satzanfang, ueberschriften und bei Bild unterschriften
 \end{frame}
 
@@ -80,7 +80,7 @@
 	\small \color{rwth-blue} About Our Project}	
 	\includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
 	\centering
-	\\ \vspace{0.1cm}\textbf{Comparable simulation from Exagoop} 		
+	\\ \vspace{0.1cm}\textbf{Comparable simulation from Exagoop} %TODO \cite{Exagopp} 		
 	\\ \hspace{0.4cm}		
 	\begin{itemize}
 		\item Simulation of free surface flows 
@@ -126,6 +126,8 @@
 			\item [\textcolor{red}{-}] calculations on particles and grid needed
 			%say: more calculations and therefore calculation time needed as well as more memory needed
 		\end{itemize}
+
+		%TODO \cite{Quellen aus dem Teil in der Thesis}
 				
 \end{frame}
 
@@ -143,7 +145,7 @@
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
+				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} 
 				\centering
 				%\\ \vspace{0.1cm}\textbf{general MPM Steps}
 				
@@ -180,6 +182,7 @@
 				\centering
 				\\ \vspace{0.1cm}\textbf{PIC velocity interpolation}
 				$$ \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1}) $$
+				%TODO \cite{PIC}
 				%say: Particle in Cell Method (PIC) interpolates velocity directly
 				%say: advantages: simplicity of the Method, numerical stability -> used for stable fluid behaviour with low details
 			\end{column}
@@ -187,6 +190,7 @@
 				\centering
 				\\ \vspace{0.1cm}\textbf{FLIP velocity/ acceleration interpolation}
 				$$ \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n}) $$
+				%TODO \cite{FLIP}
 				%say:Fluid implicit Particle Method (FLIP)
 				%say: interpolates only the difference of the velocities from the grid from this step and
 				%say: ... the previous step and adds this value to the previous velocity of the particle
@@ -201,7 +205,7 @@
 		\vspace{1.1cm}
 		\centering
 		\textcolor{rwth-blue} {\textbf{Particle-to-Grid interpolation (P2G)}}
-		%say:linear interpolations and summations of momentum (and mass analogously) 
+		%say: linear interpolations and summations of momentum (and mass analogously) 
 		$$ \vec{p}_{i}^{n} \mathrel{+{=}} I_{P2G}(\vec{p}_p^{n}) $$
 		%say: the summation and weighting with the weights of the particles allows for physically accurate interpolation of the momentum 
 		%say: ...this also ensures the momentum conservation
@@ -222,6 +226,7 @@
 		$$ \nabla \cdot (u) =0  $$
 		$\downarrow$ 
 		$$\nabla \cdot (momentum-equations) =0  $$
+		%TODO \cite{die Quelle aus der Thesis}
 		%say: divergence free-equation applied onto momentum equations 	
 				
 \end{frame}
@@ -257,6 +262,7 @@
 					%say: predictor step
 					%say: ~98\% time poisson (seen in Validation) -> better predictor important -> grad(p^n) already in predictor included
 					%say: predictor also used in FEM @ryzhakov_fem_2018 and FD @goda_fd_1979 
+					%TODO \cite{@ryzhakov_fem_2018,@goda_fd_1979}
 					\item Poisson equation:
 					$$ \nabla^2 p_{ \textcolor{rwth-green} { corr }}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
 					%say: solve poisson solver with given rhs
@@ -307,6 +313,7 @@
 	\vspace{1.0cm}\textbf{Update function for $\phi$}
 	$$ \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0 $$
 	%say: updated every timestep by solving the equation for phi using a RK3-TVd scheme in time and a weno scheme in space (just discretisation algorithms)
+	%TODO: \cite{iMPM}
 \end{frame}
 
 
@@ -357,6 +364,7 @@
 				
 			  \end{column}
 		\end{columns}
+		%TODO: \cite{staggered Grid QUelle aus Thesis}
 \end{frame}
 
 \subsection{Stability}
@@ -374,7 +382,7 @@
 	%say: typically: stability checked with cfl condition : based on max speed -> determines maximal timestep
 	%say: but not a necessary condition and difficult to do due to combination of Lagragian and Eularian View
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-	 
+	 %TODO: \cite{CFL Quellen aus der Thesis}
 \end{frame}
 
 \section{Implementation}
@@ -407,6 +415,7 @@
 			%say: infrastrucuture to include level set method which is explained later
 		\end{itemize}
 	\end{itemize}
+	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
 	 
 \end{frame}
 
@@ -457,6 +466,7 @@
 	  	\end{column}
 	
 	\end{columns}
+	%TODO: \cite{bounce BC Quelle aus Thesis}
 	%say: only the velocity in the direction normal to the wall is flipped and if it is partially elastic only, the value of the 
 	%say: velocity in that direction is also reduced (energy is lost during the bounce)
 \end{frame}
@@ -475,6 +485,7 @@
 	$\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$
 	$\rightarrow$
 	$p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
+	%TODO: \cite{Pressure BC Wall Thesis Quelle}
 		
 \end{frame}
 
@@ -511,6 +522,8 @@
 	\centering
 	$ p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta} $ with $\beta = |\frac{\Delta x_1}{\Delta x}|$
 	%say: to apply the pressur at pi_ghost an extrapolation has to be done as we only know the boundary condition for p_surface and for our value inside the fluid
+
+	%TODO: \cite{Quelle Pressure Free surface Thesis}
 \end{frame}
 
 
@@ -585,6 +598,7 @@
 		
 	  \end{column}
 	\end{columns}
+	%TODO: \cite{Quelle Ghostcells Documentation AMReX? aus Thesis}
 \end{frame}
 
 
@@ -665,7 +679,7 @@
 		\includegraphics[width=0.6\textwidth]{Figure/MPI_Selection.png} 
 		\centering
 		\\ \vspace{0.1cm}\textbf{Distribution onto MPI ranks}
-		% distribution onto different MPI Ranks on the CLAIX HPC Cluster of RWTH Aachen uuniversity
+		% distribution onto different MPI Ranks on the CLAIX HPC Cluster of RWTH Aachen university
 			
 \end{frame}
 
@@ -723,6 +737,7 @@
 	  \end{column}
 	
 	\end{columns}
+	%TODO: \cite{Quelle Set Up Thesis}
 \end{frame}
 
 \begin{frame}
@@ -736,12 +751,13 @@
 		
 		%\centering
 		%\\ \vspace{0.1cm}\textbf{Simulation from Exagoop}
-		%TODO: Quelle
+		
 		\centering
 		\includegraphics[width=0.4\linewidth]{Figure/paste-33.png} 
 		\centering
 		\\ \vspace{0.1cm}\textbf{Reference data}
-		%TODO: Quelle
+		
+		%TODO: \cite{Quelle Reference Data und Exagoop aus Thesis}
 				
 \end{frame}
 
