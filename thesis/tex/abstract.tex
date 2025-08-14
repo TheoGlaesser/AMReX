@@ -4,12 +4,12 @@ Understanding, predicting and simulating free surface flow problems is now more 
 Therefore the need for large time and energy consuming free surface flow simulations increases drastically.
 
 This thesis explores the implementation of the Material Point Method (MPM) within the AMReX framework, targeting parallelized simulations of free surface flows. 
-AMReX offers extensive infrstructure for domain decomposition, parallel calculation and communication which makes it an attractive platform for high perfomance particle grid methods like MPM.
+AMReX offers extensive infrastructure for domain decomposition, parallel calculation and communication which makes it an attractive platform for high perfomance particle-grid methods like MPM.
 
 We successfully implemented and parallelized key components of the MPM pipeline, including particle-grid interpolations, advection, gravitational forces, diffusive transport and boundary conditions. 
 Simulations were visulaized using ParaView and computation was distributed across MPI ranks on the CLAIX high perfomance cluster. 
 
-A central novel aspect of our approach was the attempt to incorporate the pressure gradient from the previous timestep into the predictor step of the MPM fractional step update to decrease calculaation time. 
+A central novel aspect of our approach was the attempt to incorporate the pressure gradient from the previous timestep into the predictor step of the MPM fractional step update to decrease calculation time. 
 While this idea could potentially improve numerical stability and the speedup of the simulation, our current implementation (based on interpolation and advection of the pressure field) resulted in non physical outcomes. 
 We hypothesize that a more robust treatment of the pressure interpolation is necessary for this approach to succeed. 
 
