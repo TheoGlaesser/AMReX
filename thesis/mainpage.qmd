@@ -498,13 +498,13 @@ The finite difference stencils use central differences for first and second deri
 First derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have this form:
 
 $$
-\left.\frac{\partial f}{\partial x}\right|x_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
+\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
 $$ {#eq-first-derivative}
 
 Second derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have the following form:
 
 $$
-\left.\frac{\partial^2 f}{\partial x^2}\right|x_i \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
+\left.\frac{\partial^2 f}{\partial x^2}\right|_i \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
 $$ {#eq-stencil-second-derivative}
 
 , where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
@@ -513,15 +513,17 @@ Also, the indices would need to be adapted to the collocated or staggered grid w
 
 One major problem that arises during this method is that instabilities and pressure oscillations arise if you calculate the pressure and the velocities at the same position. This is partly due to the fact that the calculation of the pressure depends on the first derivative of the velocities and vice versa. In finite differences with central differences or with linear basis functions, the first derivative at a position i (in 1D) is only dependent on the two neighboring points i+1 and i-1 and neglects the value at i (see: [@eq-first-derivative])
 
-This creates numerical difficulties as we can have a checkerboard-like pattern that has high-pressure oscillations, but our derivatives will still be close to zero or equal to zero (see @fig-checkerboard_pressure_gradi).
+This creates numerical difficulties as we can in example have a checkerboard-like pattern for the pressure that has high-pressure oscillations, but our pressure derivatives will still be close to zero or equal to zero the way it can be seen in [@fig-checkerboard_pressure_gradi].
 
-Also, upwind and downwind differences would be nonphysical, for example, for diffusion terms, and would only work well for advection terms. Therefore, they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
+![The black lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. Despite the oscillating pressure values , the gradients are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
+
+Also, upwind and downwind differences, that would already include the value at $f_i$, would be nonphysical, for example, for diffusion terms, and would only work well for advection terms. Therefore, they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 ### Collocated Grid Approaches {#sec-dollocated-grid-approaches}
 
-![A Collocated grid, where velocity and pressure are both saved for every node in the mesh.](images/collocated_grid.png){#fig-collocated_grid}
+![A Collocated grid, where velocities, velocity gradients, pressure and pressure gradients are saved for every node in the mesh.](images/collocated_grid.png){#fig-collocated_grid}
 
-As staggered grid approaches come with a lot of complications regarding the implementation in AMReX, we first tried to find a solution that only includes collocated grids.
+Using collocated grids is popular, since it's implementation does not require additional data structures.
 
 One of the best-known approaches is the Rhie-Chow interpolation for collocated grids [@rhie_numerical_2012]. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled, and therefore, the velocities are divergence-free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
 
@@ -537,39 +539,25 @@ $$
 \alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)}
 $$ {#eq-collocated-grid-alpha}
 
-But this method is not always able to stabilize the fractional step methods. Only for well structured, orthogonal and coarse grids with moderate changes in velocities and pressure, the method has a positive impact. Furthermore, the accuracy, the convergence and the computational efficiency will be reduced by this method.
+But this method is not always able to stabilize the fractional step methods. In example for coarse grids the interpolation can actually again cause a checkerboard pattern of the velocities instead (Quelle: <https://www.scielo.org.za/scielo.php?lng=en&nrm=iso&pid=S2309-89881997000100003&script=sci_arttext&tlng=en>). And for small timesteps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (Quelle: <https://arc.aiaa.org/doi/abs/10.2514/2.1252>).
 
 For that reason, another approach was tested and utilized.
 
 ### Staggered Grid Approaches {#sec-staggered-grid}
 
-The staggered grid approach uses several different grids to store different variables. In our application, two grids were created to store the pressure and the velocities. For that, one set of data is stored on the nodes (the velocities in all 3 dimensions), while the other set of data is stored on the cell centers (the pressure). This way, we can decouple the velocities and the pressure and their derivatives. Our application uses a semi-staggered grid as it is more intuitive and better to implement in the AMReX framework.
+The staggered grid approach uses different grids to store different variables. In our application, two grids were created to store the pressure and the velocities. For that, one set of data is stored on the nodes (the velocities in all 3 dimensions), while the other set of data is stored on the cell centers (the pressure) the way it is shown for the 2D case in [@fig-staggered_grid].
 
-![A staggered grid, where velocity is saved on the nodes of the grid, and the pressure is saved for every cell in the grid.](images/staggered_grid.png){#fig-staggered_grid}
+![A staggered grid, where velocities and pressure gradients are saved on the nodes of the grid, and the pressure and the velocity gradients are saved for every cell in the grid.](images/staggered_grid.png){#fig-staggered_grid}
 
-A staggered grid is needed to calculate the gradient of the pressure in the pressure correction step of the fractional step method. Central differences are needed, as we do not have a "flow direction" of the pressure and can therefore not use one-sided stencils effectively.
+When shifting the position where the pressure gradient is taken by half a cell ($x_{i+\frac{1}{2}}$), in respect to the position of the pressure values($x_i$), the central differences work fine, and the pressure gradient is approximated well as it can be seen in [@fig-checkerboard_pressure_wlines].
 
-If we assume central differences on a collocated grid with the equations:
+![Pressure gradient (blue) perfectly representing the underlying discretized pressure oscillations (black).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
 
-$$
-\vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{corr}^{n+1}
-$$ {#eq-collocated-grid-velocity-update}
+On this staggered grid the gradients of an artificial function f at $x_{i+\frac{1}{2}}$ are then calculated using the central finite difference scheme with the values of the function f at $x_{i}$ and $x_{i+1}$ the following way:
 
 $$
-\left.\frac{df}{dx}\right|_{x_i} \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
-$$ {#eq-collocated-grid-first-derivative}
-
-The data at the point where the gradient is calculated ($f_i$) is not taken into consideration. This can lead to shallow gradients, even if the pressure oscillates strongly.
-
-![Despite oscillating pressure (black), the gradients (blue) are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
-
-The dark blue lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. The @fig-checkerboard_pressure_gradi clearly shows that, despite the large pressure oscillations, the pressure gradients would be calculated as very small if the gradients are calculated on a collocated grid.
-
-When shifting the pressure values by half a cell, the central differences work fine, and the pressure gradient is approximated well.
-
-![Pressure gradient (blue) perfectly representing the underlying pressure (black) when saving the pressure in the cells (at $x_{i+\frac{1}{2}}$).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
-
-The dark blue lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the shifted discrete points. In @fig-checkerboard_pressure_wlines, the approximation of the pressure gradient can be seen. In the given example ( @fig-checkerboard_pressure_wlines), the pressure gradient would be approximated accurately.
+\left.\frac{\partial f}{\partial x}\right|x_{i+\frac{1}{2}} \approx \frac{f_{i+1} - f_{i}}{\Delta x}
+$$
 
 ## Level Set Method {#sec-Level-Set}
 
@@ -1112,7 +1100,7 @@ Prio gerade:
 
 -Figure 3.4, 3.5., 3.6, 3.7, 3.8 an komischer Stelle -\> am Ende noch einmal dafuer sorgen, dass es nicht so komisch verschoben ist z.B. dadurch, dass die Bilder kleiner gemacht werden. und generell alle Bilder die eine ganze Seite einnehmen evtl kleiner machen
 
--Figure collocated grid with higher resolution (Tara)
+-Figure collocated grid with higher resolution und bei figure staggered Grid und bei figure staggered grid noch $\nabla p$ $\nabla u$ $\nabla v$ einfuegen wo sie gespeichert werden. Bei collocated grid:velocity (u,v), velocity gradients($\nabla u$ $\nabla v$ ), pressure(p) and pressure gradients ($\nabla p$) alle am selben Punkt. Bei staggered Grid: an den Kreuzen: pressure (p) and velocity gradients($\nabla u$ $\nabla v$ ) und an den Kreisen: velocities (u,v) and pressure gradients ($\nabla p$) (Tara)
 
 -Figure general steps MPM with description which arrows are velocities and which are forces -\> Ingo hatte das auch erwaehnt/erklaert was er haben moechet in der Korrektur (Tara)
 
@@ -1121,6 +1109,10 @@ Prio gerade:
 -alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat
 
 -in abbreviations rechtschreibfehler/ fehler prüfen wie bei erklärung von g: frac_step??? gravitation
+
+-2 neue Quellen bei collocated grid einbauen (ins .bib file und so)
+
+-Bild pressur oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara)
 
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
