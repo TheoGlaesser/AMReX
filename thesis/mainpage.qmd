@@ -508,13 +508,13 @@ One major problem that arises during this method is that instabilities and press
 
 This creates numerical difficulties as we can in example have a checkerboard-like pattern for the pressure that has high-pressure oscillations, but our pressure derivatives will still be close to zero or equal to zero the way it can be seen in [@fig-checkerboard_pressure_gradi].
 
-![The black lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. Despite the oscillating pressure values , the gradients are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi width="40%"}
+![The black lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. Despite the oscillating pressure values , the gradients are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi width="70%"}
 
 Also, upwind and downwind differences, that would already include the value at $f_i$, would be nonphysical, for example, for diffusion terms, and would only work well for advection terms. Therefore, they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
 ### Collocated Grid Approaches {#sec-dollocated-grid-approaches}
 
-![A Collocated grid, where velocities, velocity gradients, pressure and pressure gradients are saved for every node in the mesh.](images/collocated_grid.png){#fig-collocated_grid}
+![A Collocated grid, where velocities, velocity gradients, pressure and pressure gradients are saved for every node in the mesh.](images/collocated_grid.png){#fig-collocated_grid width="70%"}
 
 Using collocated grids is popular, since it's implementation does not require additional data structures.
 
@@ -542,11 +542,11 @@ For that reason, another approach was tested and utilized.
 
 The staggered grid approach uses different grids to store different variables. In our application, two grids were created to store the pressure and the velocities. For that, one set of data is stored on the nodes (the velocities in all 3 dimensions and the pressure gradient), while the other set of data is stored on the cell centers (the pressure and the velocities gradients) the way it is shown for the 2D case in [@fig-staggered_grid].
 
-![A staggered grid, where velocities and pressure gradients are saved on the nodes of the grid, and the pressure and the velocity gradients are saved for every cell center in the grid.](images/staggered_grid.png){#fig-staggered_grid}
+![A staggered grid, where velocities and pressure gradients are saved on the nodes of the grid, and the pressure and the velocity gradients are saved for every cell center in the grid.](images/staggered_grid.png){#fig-staggered_grid width="70%"}
 
 When shifting the position where the pressure gradient is taken by half a cell ($x_{i+\frac{1}{2}}$), in respect to the position of the pressure values($x_i$), the central differences work fine, and the pressure gradient is approximated well as it can be seen in [@fig-checkerboard_pressure_wlines].
 
-![Pressure gradient (blue) perfectly representing the underlying discretized pressure oscillations (black).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines width="40%"}
+![Pressure gradient (blue) perfectly representing the underlying discretized pressure oscillations (black).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines width="70%"}
 
 On this staggered grid the gradients of an artificial function f at $x_{i+\frac{1}{2}}$ are then calculated using the central finite difference scheme with the values of the function f at $x_{i}$ and $x_{i+1}$ the following way:
 
@@ -574,11 +574,11 @@ For that, a function is implemented for every particle that calculates the signe
 
 This is achieved by using the following function, which approximates a signed distance function for each particle, where $\vec{x}_p$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point) : $\phi_{p,i} = \|\ \vec{x}_i - \vec{x}_p \|_2 -r$
 
-![Shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1), and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also, it can be seen how values inside the enclosed region have negative values, while points outside have positive values.](images/level_set_circle.png){#fig-level_set_circle width="40%"}
+![Shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1), and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also, it can be seen how values inside the enclosed region have negative values, while points outside have positive values.](images/level_set_circle.png){#fig-level_set_circle width="70%"}
 
 To determine the general function $\phi$ from these functions $\phi_p$, we take the minima overall (or the closest particles) for every grid point. This way we find the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-![Level Set Boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in [@zhang_impm_2017] to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="40%"}
+![Level Set Boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in [@zhang_impm_2017] to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="70%"}
 
 A drawback from this method is that at the initialization, the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$ (when $\|\ \vec{x}_i - \vec{x}_p \|_2 = 0$). To correct the signed distance function inside of the fluid, an iteration scheme is used to ensure $\|\ \nabla \phi \|=1$, which is crucial for the stability and correctness of the signed distance function [@sethian_level_2003]:
 
@@ -614,7 +614,7 @@ To accurately represent the second derivative of $\phi$, which is needed for $\s
 
 Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface ([@sec-pressure-boundary-condition]).
 
-![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="40%"}
+![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="70%"}
 
 ## Stability {#sec-stability}
 
