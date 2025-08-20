@@ -30,7 +30,7 @@ And also, MPM allows contact and direct interactions between particles, which cr
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994].
 
-Both MPM and SPH need some form of nodal connectivity to approximate the field variables and their spatial derivatives. The approximation of field variables and their spatial derivatives in SPH is calculated based on a current local set of arbitrarily distributed particles, which change with time. Therfore Neighbour Searching has to be done in every time step. Although with the help of a background grid for finding nearest neighbors, a significant speedup can be achieved to, it is not as trivial as mapping particle data on the computational grid in MPM, that can be used to obtain derivatives and gradients [@ma_comparison_2009].
+Both MPM and SPH need some form of nodal connectivity to approximate the field variables and their spatial derivatives. The approximation of field variables and their spatial derivatives in SPH is calculated based on a current local set of arbitrarily distributed particles, which change with time. Therfore Neighbour Searching has to be done in every time step. Although with the help of a background grid for finding nearest neighbors, a significant speedup can be achieved, it is not as trivial as mapping particle data on the computational grid in MPM, that can be used to obtain derivatives and gradients [@ma_comparison_2009].
 
 Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities [@liu_smoothed_2010].
 
@@ -46,7 +46,7 @@ But we also must acknowledge that MPM methods bring some disadvantages as well. 
 
 Furthermore, we also have a higher computational effort as we calculate on particles and on the grid and keep interpolating every particle and grid point in every timestep. This is of course also linked to higher memory usage.
 
-We just pointed out as an advantage, that imposing conforming boundary conditions is easy due to the grid. Dealing with non-conforming boundary conditions on the other hand becomes very complex in MPM, because the boundary conditions do not have to coincide with the background mesh [@liang_imposition_2023].
+We just pointed out as an advantage, that imposing conforming boundary conditions is easy due to the grid. Dealing with non-conforming boundary conditions on the other hand becomes very complex in MPM, as one requires a boundary tracking or reconstruction algorithm [@liang_imposition_2023].
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
@@ -54,7 +54,7 @@ There are several approaches to combining Eulerian and Lagrangian methods for fr
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or the liquid component [@osher_levelset_1988].
 
-Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions, in the interpolation step [@hammerquist_new_2017]. The original MPM method [@sulsky_mpm_1994] was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
+Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions, in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
 One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
 One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an EOS. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
@@ -106,7 +106,7 @@ $\vec{f}_g=mg$
 
 -   $m$: mass (kg)
 
--   $\mu$: dynamic viscosity (N\*s/m²)
+-   $\mu$: dynamic viscosity (Ns/m²)
 
 Due to the incompressibility of the fluid, the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
 
@@ -909,7 +909,7 @@ The setup involves a rectangular water column that is initially confined between
 | $H0$   | 0.2 $𝑚$      |
 | $𝐿0$   | 0.1 $𝑚$      |
 
-![Setup for the Dam Break problem in a container with corresponding boundary conditions. A column of water is being released against a wall.](images/dambreak_wall.png){#fig-setup_dambreak width="328"}
+![Setup for the Dam Break problem in a container with corresponding boundary conditions. A column of water is being released against a wall.](images/dambreak_wall.png){#fig-setup_dambreak width="294"}
 
 The recently described experimental configuration can be translated into an MPM model with the following boundary conditions and values.
 
@@ -923,7 +923,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="487"}
+![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="352" height="274"}
 
 ## Test Cases for our Implementation {#sec-test}
 
@@ -937,7 +937,7 @@ AMReX Poisson Solver GMRES:
 
 We also tested how long the poisson solver takes from the total computational time.
 
-```
+```         
 GMRES: Solve Time = 7.928582845
 bc_high: (2,2,0)
 bc_los: (2,2,0)
