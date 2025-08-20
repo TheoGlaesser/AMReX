@@ -1034,9 +1034,9 @@ Prio gerade:
 
 -Figure 3.4, 3.5., 3.6, 3.7, 3.8 an komischer Stelle -\> am Ende noch einmal dafuer sorgen, dass es nicht so komisch verschoben ist z.B. dadurch, dass die Bilder kleiner gemacht werden. und generell alle Bilder die eine ganze Seite einnehmen evtl kleiner machen
 
--Figure collocated grid with higher resolution und bei figure staggered Grid und bei figure staggered grid noch $\nabla p$ $\nabla u$ $\nabla v$ einfuegen wo sie gespeichert werden. Bei collocated grid:velocity (u,v), velocity gradients($\nabla u$ $\nabla v$ ), pressure(p) and pressure gradients ($\nabla p$) alle am selben Punkt. Bei staggered Grid: an den Kreuzen: pressure (p) and velocity gradients($\nabla u$ $\nabla v$ ) und an den Kreisen: velocities (u,v) and pressure gradients ($\nabla p$) (Tara)
+-Figure collocated grid with higher resolution und bei figure staggered Grid und bei figure staggered grid noch $\nabla p$ $\nabla u$ $\nabla v$ einfuegen wo sie gespeichert werden. Bei collocated grid:velocity (u,v), velocity gradients($\nabla u$ $\nabla v$ ), pressure(p) and pressure gradients ($\nabla p$) alle am selben Punkt. Bei staggered Grid: an den Kreuzen: pressure (p) and velocity gradients($\nabla u$ $\nabla v$ ) und an den Kreisen: velocities (u,v) and pressure gradients ($\nabla p$) (Tara) --> muss Leif machen, habe die Bilder nicht gemacht
 
--Figure general steps MPM with description which arrows are velocities and which are forces -\> Ingo hatte das auch erwaehnt/erklaert was er haben moechet in der Korrektur (Tara)
+-Figure general steps MPM with description which arrows are velocities and which are forces -\> Ingo hatte das auch erwaehnt/erklaert was er haben moechet in der Korrektur (Tara) --> Gemacht 
 
 -Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)
 
@@ -1046,7 +1046,7 @@ Prio gerade:
 
 -2 neue Quellen bei collocated grid einbauen (ins .bib file und so)
 
--Bild pressur oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara)
+-Bild pressur oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara) --> Gemacht
 
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
