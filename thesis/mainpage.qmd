@@ -32,7 +32,7 @@ And also, MPM allows contact and direct interactions between particles, which cr
 
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
-One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994]. These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
+One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed-Particle-Hydrodynamics method (SPH) [@monaghan_sphim3_1994]. These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
 
 But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities [@liu_smoothed_2010].
 
@@ -170,7 +170,7 @@ In order to update the velocities and the positions of the particles a timestepp
 2.  Calculate the new velocity from the old velocity and the interpolated acceleration from the grid (FLIP):
 
     $$
-     \vec{u}_p^{n+1} = \vec{u}_p^{n}+ I_{G2P}( \Delta t \vec{a}_i^{n} )
+     \vec{u}_p^{n+1} = \vec{u}_p^{n}+ I_{G2P}( \Delta t \vec{a}_i^{n+1} ) = \vec{u}_p^{n}+ I_{G2P}( \vec{u}_i^{n+1} - \vec{u}_i^{n})
      $$ {#eq-velocity-update-indirect}
 
     Or immediately from the interpolated grid velocity (PIC):
@@ -193,18 +193,18 @@ In order to update the velocities and the positions of the particles a timestepp
 
 ## SPH Method (for calculating the pressure) {#sec-sph-method}
 
-We first started with an approach to calculate the pressure with an Smoothed-Particle-Hydrodynamics method, similarly to the implementation of a free surface flow SPH method [@monaghan_sphim3_1994]. The implementation of MPM using an equation of state has also been implemented in WCMPM [@li_wcmpm_2014]. For the implementation, we used a typical SPH pressure calculation method based on an equation of state.
+We first started with an approach to calculate the pressure using a Smoothed-Particle-Hydrodynamics method, similar to the implementation of a free surface flow SPH method [@monaghan_sphim3_1994]. The implementation of MPM using an equation of state has also been implemented in WCMPM [@li_wcmpm_2014]. For the implementation, we used a typical SPH pressure calculation method based on an equation of state. SPH methods are based on the lagragian view and therefore mainly gridless methods.
 
-To calculate the pressure of the fluid, first, the density has to be calculated. For that, a "Cubic Spline" kernel function (@eq-sph-kernel) is used to accumulate the mass in the neighborhood of every particle [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]:
+To calculate the pressure of the fluid, first, the density has to be calculated. For that, a "Cubic Spline" kernel function (@eq-sph-kernel) is used as a weighting function to accumulate the mass in the neighborhood of every particle by[@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
 $$
-\rho_p = \sum\limits_{i}\left(m_i W\left(\frac{r_p-r_i}{h}, h\right)\right)
+\rho_p = \sum\limits_{i}\left(m_i W\left(\frac{r_p-r_i}{h}, h\right)\right) \quad.
 $$ {#eq-denstity-sph}
 
-This density calculation is based on the mass (and the number) of the neighboring particles. The function adds the contributions of each particle weighted with the kernel function $W$, which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence closer and more distant particles have on the density. A large value of h, for example, would also include particles that are further away in the density calculation. A typical kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel [@morris_sphim1_1997; @cummins_sphim2_1999]:
+This density calculation is based on the mass (and the number) of the neighboring particles. The function adds the contributions of each particle weighted with the kernel function $W$, which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence closer and more distant particles have on the density. A large value of h, for example, would also include particles that are further away in the density calculation. A typical kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel [@morris_sphim1_1997; @cummins_sphim2_1999]
 
 $$
-W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<r_n<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<r_n<2 \\ 0 & 2<r_n\end{cases}
+W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<r_n<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<r_n<2 \\ 0 & 2<r_n\end{cases} \quad.
 $$ {#eq-sph-kernel}
 
 To find the particles that might contribute to the density of one particle, a nearest neighbor function is used. A nearest neighbor function searches for particles in the vicinity of one particle the way it is shown in [@fig-kernel].
@@ -214,42 +214,42 @@ To find the particles that might contribute to the density of one particle, a ne
 To calculate the pressure, Tait's equation of state [@noauthor_tait_nodate] is used:
 
 $$
-{\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)}
+{\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)} \quad.
 $$ {#eq-sph-tait-equation}
 
 In numerical implementations, the function is used in an adapted form, as we say $p_0$ (from Tait's equation: @eq-sph-tait-equation) is not relevant. This circumstance is given, since for the velocity calculations, only the gradient of the pressure is needed. Therefore, a constant will not change our result, and we can choose $p_0 = 0$.
 
-Also, the variable $B$ is called $p_0$ in numerical methods, as we assume the pressure changes with respect to a reference pressure and a ratio of the current density and the reference density.
+Also, the variable $B$ is called $p_0$ in numerical methods, as we assume the pressure changes with respect to a reference pressure $p_0$ and a ratio of the current density $\rho$ and the reference density $\rho_0$:
 
 $$
-p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right)
+p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right) \quad.
 $$ {#eq-pressure_numerics-tait}
 
 This means that the $p_0$ from Tait's original equation: @eq-sph-tait-equation is not the same as the $p_0$ from the adapted equation in numerical implementations: [@eq-pressure_numerics-tait; @morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994].
 
-The reference pressure $p_0$ for this equation is typically a constant value calculated by the following term [@cummins_sphim2_1999]:
+The reference pressure $p_0$ for this equation is typically a constant value calculated by :
 
 $$
-p_0 = \frac{\rho_0 c_0^2}{\gamma}
+p_0 = \frac{\rho_0 c_0^2}{\gamma} \quad,
 $$ {#eq-sph-p0}
 
-Where $\rho_0$ denotes the average density of our incompressible fluid in the relaxed state. $\rho_0$ is constant and dependent on our initial condition. $c_0$ denotes the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number, which determines the strength of our pressure. This number is mostly determined from tests, depending on which values of $c_0$ create realistic and stable results.
+where $\rho_0$ denotes the average density of our incompressible fluid in the relaxed state. $\rho_0$ is constant and dependent on our initial condition. $c_0$ denotes the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number, which determines the strength of our pressure. This number is mostly determined from tests, depending on which values of $c_0$ create realistic and stable results (see: [@cummins_sphim2_1999]).
 
-In this equation, the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]:
+In this equation, the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
 $$
-{\gamma={\frac {c_{p}}{c_{v}}}\approx 7}
+{\gamma={\frac {c_{p}}{c_{v}}}\approx 7 \quad.}
 $$ {#eq-sph-water-constant}
 
 In practice, this pressure calculation can result in steep pressure gradients and pressure oscillation ,which are unphysical, especially in regions of ranging density. Therefore we clamped the pressure p between $-p_{max} < p < p_{max}$. Only this way a more stable simulation and realistic pressure approximations could be achieved.
 
-Afterwards, the acceleration term created by the pressure is calculated on the particles directly [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]:
+Afterwards, the acceleration term created by the pressure is calculated on the particles directly [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
 $$
-{\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{u}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{r_n} W_{p,j}}
+{\displaystyle {\vec{a}_{p}^{pressure} = \frac {\mathrm {d} {\vec{u}}_{p}^{pressure}}{\mathrm {d} t}}= -\frac{1}{\rho}\nabla p=-\sum _{j}m_{j}\left({\frac {p_{p}}{\rho _{p}^{2}}}+{\frac {p_{j}}{\rho _{j}^{2}}}\right)\nabla_{r_n} W_{p,j}} \quad,
 $$ {#eq-sph-acceleration-pressure}
 
-$\nabla W_{p,j}$ is the derivative of the kernel function of particle p, at the position of particle j, in respect to $r_n$. This is equivalent to $\nabla_{r_n} W(r_n, h)$ where $r_n$ denotes the distance between particle p and j.
+where $\nabla W_{p,j}$ is the derivative of the kernel function of particle p, at the position of particle j, in respect to $r_n$. This is equivalent to $\nabla_{r_n} W(r_n, h)$ where $r_n$ denotes the distance between particle p and j.
 
 This acceleration term is later added to the acceleration created by the diffusion and other (external) forces, which are calculated on the grid and interpolated onto the particles.
 
@@ -277,11 +277,13 @@ Consecuently, we changed the approach for our pressure calculation to an approac
 
 ## Fractional Step Method (for calculating the pressure) {#sec-fractional-step}
 
-For our approach, we assume the incompressibility of the simulated fluid. This leads to the incompressible Material Point Methods (iMPM) [@zhang_impm_2017]. Often used in fluid simulations is the fractional step method [@chorin_numerical_nodate]. The following fractional step methods originate directly from the Navier-Stokes equation and break down the numerical update scheme for the momentum equation into a predictor and a corrector step [@sec-fractional-step-impm, @sec-our-fractional-step]. This can also be implemented using particles and grids for the calculations. The iMPM is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 [@zhang_impm_2017]. To solve the Navier-Stokes equation, a fractional step method is utilized in Zhang's approach and our implementation as well.
+For our approach, we assume the incompressibility of the simulated fluid, which forms the foundation of the incompressible Material Point Methods (iMPM) [@zhang_impm_2017]. Often used in fluid simulations is the fractional step method [@chorin_numerical_nodate]. The following fractional step methods originate directly from the Navier-Stokes equation and break down the numerical update scheme for the momentum equation into a predictor and a corrector step [@sec-fractional-step-impm, @sec-our-fractional-step]. This can also be implemented using particles and grids for the calculations. The iMPM is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 [@zhang_impm_2017]. To solve the Navier-Stokes equation, a fractional step method is utilized in Zhang's approach and our implementation as well.
 
-Fractional steps are used as the pressure and the velocities are coupled in the Navier-Stokes equations, and therefore, we cannot calculate them separately. The general idea is that two separate steps are taken to calculate a first approximation of the velocity denoted as $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
+The pressure and the velocities are coupled in the Navier-Stokes equations. Consequently a system of equations has to solved or the equations have to be modified in order to get explicit equations.
 
-The general idea is to create another equation that includes the velocities and the pressure. This way the pressure is calculated from the velocities directly and therefore the pressure and the velocities are decoupled in the equations.
+Our goal is to create another equation that includes the velocities and the pressure. This way the pressure is calculated from the velocities directly and therefore the pressure and the velocities are decoupled in the equations. Fractional step algorithms are used for the aforementioned decoupling to create an explicit algorithm for the calculation of the pressure and the velocities.
+
+The general idea of fractional step methods is that two separate steps are taken to calculate a first approximation of the velocity denoted as $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
 
 From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ [@eq-incompressible-continuity]. By exploiting this divergence constraint onto the discretized version of the moment equations: [@eq-incompressible-navier-stokes], we create another equation:
 
@@ -304,6 +306,8 @@ $$
 $$
 
 ### Fractional Step Methods in iMPM {#sec-fractional-step-impm}
+
+In contrast to eularian methods we do not need to include the advection term in the momentum equation. This is due to the fact that the advection is already included in the particles' positions and velocities.
 
 The incompressible Material Point Method implemented the fractional steps in the following way:
 
@@ -354,21 +358,27 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 7.  Update the signed distance function $\phi$ and identify the fluid and air cells as well as the free surface (see: [@sec-Level-Set])
 
-    To keep $\phi$ a signed distance function, the following first update is applied:
+    To keep $\phi$ a signed distance function, the PDE
 
     $$
-    \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0
+    \frac{\partial \phi}{\partial \tau } = \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad, \phi(x,\tau=0) = \phi_0(x)
+    $$
+
+    is solved with the discretisation:
+
+    $$
+    \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad,
     $$ {#eq-phi-update}
 
-    Where $\tau$ is an artificial time.
+    where $\tau$ is an artificial time. This iteration is done until $|\nabla \phi|$ is sufficiently normalized again.
 
-    And in order to calculate the fully updated signed distance function for this timestep, the following equation is solved with an RK3-TVD scheme in time and a Weno scheme in space:
+    And in order to calculate the fully updated signed distance function for this timestep, the following equation is solved with a timestepping scheme and a discretisation in space:
 
     $$
     \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0
     $$ {#eq-updated-signed-distance}
 
-8.  Solve Poisson equation (with a preconditioned conjugate gradient Poisson solver) for $p^{n+1}$ :
+8.  Solve Poisson equation for $p^{n+1}$ :
 
     $$
     \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
@@ -384,45 +394,39 @@ The incompressible Material Point Method implemented the fractional steps in the
 
 10. On a staggered grid with finite differences to calculate the divergence of $u^*$, numerical instabilities occur. The authors in [@zhang_impm_2017] propose to use the so called hourglass damping (an empirical formula) to obtain stable results.
 
-11. Interpolate the velocities from the grid onto the particles using a PIC-FLIP interpolation
+11. Interpolate the velocities from the grid onto the particles using the combined PIC-FLIP interpolation
 
-    -   $$
-        \vec{u}_p^{n+1}=(1-\alpha)\vec{u}_{p,PIC}^{n+1} + \alpha \vec{u}_{p,FLIP}^{n+1}
-        $$ {#eq-PIC-FLIP-Interpolation}
+    $$
+    \vec{u}_p^{n+1}=(1-\alpha)\vec{u}_{p,PIC}^{n+1} + \alpha \vec{u}_{p,FLIP}^{n+1} \quad,
+    $$ {#eq-PIC-FLIP-Interpolation}
 
-    -   $$
-        \alpha \in [0,1] 
-        $$ {#eq-alpha-in-zeortoone}
+    where $\alpha \in [0,1]$. The interpolated velocities from PIC and FLIP are calculated with:
 
-    -   $$
-        \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1})
-        $$ {#eq-PIC}
+    $$
+    \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1}) \quad,
+    $$ {#eq-PIC}
 
-    -   $$
-        \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n})
-        $$ {#eq-FLIP}
+    $$
+    \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n}) \quad,
+    $$ {#eq-FLIP}
 
-    -   where $I_{G2P}$ is the interpolation function from the grid to the particles
+    respectively, where $I_{G2P}$ is the interpolation function from the grid to the particles.
 
-    -   iMPM uses a typical value for the PIC/FLIP interpolation, which is $\alpha=0.97$, where $\alpha=0$ denotes a PIC-only interpolation and $\alpha=1$ denotes a FLIP-only interpolation. [@zhang_impm_2017]
+    iMPM uses a typical value for the PIC/FLIP interpolation, which is $\alpha=0.97$, where $\alpha=0$ denotes a PIC-only interpolation and $\alpha=1$ denotes a FLIP-only interpolation. [@zhang_impm_2017]
 
-12. Update particle positions ( $\vec{x}_p^{n+1}$) using a RK3-TVD scheme (this is expensive, as calculations for v and p have to be made 3 times, for every timestep. But this scheme stabilizes the timestepping a lot).
+12. Update particle positions ( $\vec{x}_p^{n+1}$) using a timestepping scheme.
 
 13. Repeat steps 4-12.
 
 ### Customized Fractional Step Approach {#sec-our-fractional-step}
 
-In contrast to iMPM [@zhang_impm_2017], we propose to already include $\nabla p^{n}$ from the previous timestep, into the predictor step of the momentum equation for $u^*$. This is an approach often used in fractional step methods in Finite Elements [@ryzhakov_fem_2018] and Finite Differences [@goda_fd_1979] to increase the accuracy of the prediction step and to potentially increase the stability of the method. As $\nabla p^{n}$ is already added to the predictor step, we calculate the pressure correction term $p_{corr}^{n+1}$ with the Poisson equation and add this term to the pressure from the last timestep: $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$
-
-But as the pressure is calculated by the velocities of the particles at the old position, we would need to advect the pressure with the particles. Otherwise, the pressure would be from a previous timestep at positions where there are no longer particles, because they have been advected after the last pressure calculation. Therefore, the pressure is interpolated onto the particles, then the particles are advected, and the pressure is interpolated onto the grid again. This might not provide the most accurate pressure term due to the linear interpolation functions and a non-physical advection of the pressure. But in order to create a better approximation of the predictor momentum step, this is very likely to create a better approximation of the intermediate velocity $\vec{u}^*$ than without including the pressure. This, of course, needs a good interpolation and a sufficiently small timestep to keep the pressure as realistic and accurate as possible. In an implementation of a (Lagrangian) Finite Point Method (FPM) for free surface flows, a similar approach has been utilized, which advects the pressure with the particles to use this pressure in the next timestep as a better prediction for the predictor momentum step [@saucedo-zendejo_fpm_2017].
+In contrast to iMPM [@zhang_impm_2017], we propose to already include $\nabla p^{n}$ from the previous timestep, into the predictor step of the momentum equation for $u^*$. This is an approach often used in fractional step methods in Finite Elements [@ryzhakov_fem_2018] and Finite Differences [@goda_fd_1979] to increase the accuracy of the prediction step and to potentially increase the stability of the method. Also in an implementation of a (Lagrangian) Finite Point Method (FPM) for free surface flows, a similar approach has been utilized, which advects the pressure with the particles to use this pressure in the next timestep as a better prediction for the predictor momentum step [@saucedo-zendejo_fpm_2017]. As $\nabla p^{n}$ is already added to the predictor step, we calculate the pressure correction term $p_{corr}^{n+1}$ with the Poisson equation and add this term to the pressure from the last timestep: $p_i^{n+1} = p_i^{n} + p_{corr, i}^{n+1}$.
 
 Another change we made to the method was to interpolate the acceleration $\vec{H}^{n+1}$, which we calculated on the grid, onto the particles. This interpolation of the acceleration term $\vec{H}^{n+1}$ is nearly the same as a FLIP interpolation [@brackbill_flip_1986], as we calculate:
 
 $\vec{u}_i^{n+1} = \vec{u}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{u}_i^{n+1} - \vec{u}_i^{n} = \Delta t \vec{H}_i^{n+1}$ on the grid. This is the same as the general FLIP interpolation with the only change being that the multiplication with $\Delta t$ is done on the particles (see: [@eq-FLIP]).
 
-Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{u}^{n+1}$ instead of the RK3-TVD scheme to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well [@li_wcmpm_2014].
-
-As our method is a MPM method, we do not need to include the advection term in the momentum equation. This is due to the fact that the advection is already included in the particles' positions and velocities as we utilize a Lagrangian View.
+Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{u}^{n+1}$ instead of the RK3-TVD scheme suggested in iMPM [@zhang_impm_2017] to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well [@li_wcmpm_2014].
 
 This results in the following scheme:
 
@@ -448,9 +452,7 @@ This results in the following scheme:
     \nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*}
     $$ {#eq-own-code-poisson}
 
-    This equation is then solved for $p_{corr}$ using a Poisson solver.
-
-    The pressure boundary conditions are applied in the Poisson solver [@sec-pressure-boundary-condition]
+    This equation is then solved for $p_{corr}$ and the pressure boundary conditions are applied in the poisson solver (see: [@sec-pressure-boundary-condition])
 
 6.  The pressure is updated via:
 
@@ -491,23 +493,25 @@ This results in the following scheme:
 
 11. Repeat steps 2-10.
 
+The pressure gradient that is used in @eq-own-code-H-star seems to be simple to include as one can simply utilize the pressure from the grid from the previous timestep $p_i^{n}$. This is the case for Eularian methods, from which the idea originates [@ryzhakov_fem_2018][@goda_fd_1979]. But in MPM, between the calcultaion of $p_i{n}$ on the grid and the inclusion of $p_i{n}$ in the predictor step, the particles, which are responsible for the pressure, are advected. Therefore we might include a high pressure at a position where there are no longer particles similarly to @figure (---TODO einfuegen---). Consequently the pressure has to be changed or propagated. Which lead to the naive approach to advect the pressure with the particles. This included the interpolation of the pressure onto the particles, advecting the particles and interpolating the pressure from the particles back onto the grid. This naive approach is non physical and in combination with the linear interpolations we only used very small timesteps. This way we tried to reduce the change of the pressure during the advection and keep the error propagation during the advection minimal.
+
 The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basis functions from finite elements. We used the finite difference stencils. For the Finite Element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step] could be used.
 
 The finite difference stencils use central differences for first and second derivatives.
 
-First derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have this form:
+First derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have the form
 
 $$
-\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x}
+\left.\frac{\partial f}{\partial x}\right|_i \approx \frac{f_{i+1} - f_{i-1}}{2\Delta x} \quad.
 $$ {#eq-first-derivative}
 
-Second derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have the following form:
+And second derivative central stencils of consistency order 2 for an arbitrary function f at position $x_i$, have the following form
 
 $$
-\left.\frac{\partial^2 f}{\partial x^2}\right|_i \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2}
+\left.\frac{\partial^2 f}{\partial x^2}\right|_i \approx \frac{f_{i+1} - 2f_i + f_{i-1}}{\Delta x^2} \quad,
 $$ {#eq-stencil-second-derivative}
 
-, where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
+where $\Delta x$ denotes the grid size and $f(x_i) = f_i$ .
 
 Also, the indices would need to be adapted to the collocated or staggered grid with potential half-step indices $i+\tfrac{1}{2}$.
 
@@ -527,17 +531,19 @@ Using collocated grids is popular, since it's implementation does not require ad
 
 One of the best-known approaches is the Rhie-Chow interpolation for collocated grids [@rhie_numerical_2012]. This linear interpolation calculates the pressure correction term at the cell interfaces in a way that the conservation of mass is fulfilled, and therefore, the velocities are divergence-free in the incompressible case. This way we avoid the typical pressure oscillations and checkerboard pressure fields.
 
-The calculation (in 1D) is simply a linear interpolation with a calculated factor $\alpha$.
-
-The variables $\vec{u}_{i-1}$, $\vec{u}_{i+1}$, $p_{i-1}$ and $p_{i+1}$ denote the velocities and the pressure on the cells on the right and left-hand side of our current position. $\Delta x$ denotes the grid or cell size, and $\epsilon$ is a small arbitrary constant to avoid a division by zero.
+The calculation (in 1D) is simply a linear interpolation
 
 $$
 \vec{u}_i = \vec{u}_{i-1} + \alpha \left( \vec{u}_{i+1} - \vec{u}_{i-1} \right)
 $$ {#eq-collocated-grid-velocity}
 
+with a calculated factor
+
 $$
-\alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)}
+\alpha = \frac{\Delta x (p_{i+1} - p_{i-1})}{2 \left( p_{i+1} - p_{i-1} + \epsilon \right)} \quad.
 $$ {#eq-collocated-grid-alpha}
+
+The variables $\vec{u}_{i-1}$, $\vec{u}_{i+1}$, $p_{i-1}$ and $p_{i+1}$ denote the velocities and the pressure on the cells on the right and left-hand side of our current position. And $\Delta x$ denotes the grid or cell size, and $\epsilon$ is a small arbitrary constant to avoid a division by zero.
 
 But this method is not always able to stabilize the fractional step methods. In example for coarse grids the interpolation can actually again cause a checkerboard pattern of the velocities instead (Quelle: <https://www.scielo.org.za/scielo.php?lng=en&nrm=iso&pid=S2309-89881997000100003&script=sci_arttext&tlng=en>). And for small timesteps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (Quelle: <https://arc.aiaa.org/doi/abs/10.2514/2.1252>).
 
@@ -1014,15 +1020,13 @@ Finally, we successfully integrated a Poisson solver provided by AMReX to comput
 
 In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX [@claix] high performance cluster of RWTH Aachen University . Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to [@li_wcmpm_2014]. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
------The simulation shows a stable but nonphysical behavior of the particles. This is probably due to a combination of several factors which mainly are the lack of an hourglass damping, an RK3-TVD position update and a good level set method implementation with stable boundary conditions for the pressure (especially at the free surface) and due to the inaccurate interpolations and advections of the pressure. —-
-
 The inclusion of the pressure gradient from the old timestep [@sec-our-fractional-step] proved to be very challenging, and we suspect that this might be one of the big contributing factors for the nonphysical behavior of our simulation. Therefore, we conclude that with our implementation and interpolation, it is still nonphysical and not yet accurate to use the pressure gradient $\nabla p^{n}$ in the momentum predictor step. This is very likely due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid, as well as the non-physical advection of the pressure with the particles. Also, it is yet unclear to us if the condition of the divergence-free velocity field is still fulfilled sufficiently after the interpolation and advection of the pressure.
 
 ## Future Directions and Recommendations {#sec-Future-Directions-and-Recommendations}
 
 Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework in order to create an accurate, stable, and performant free surface flow simulation. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in [@zhang_impm_2017], an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper [@zhang_impm_2017].
 
-We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor [@sec-our-fractional-step] could lead to more accurate and faster converging results. Particularly as even the optimized Poisson solver of AMReX takes up the majority of the calculation time. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Additionally, it should be tested if the condition of the divergence-free velocity field to create a correct mass conservation is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, maybe a few Poisson steps for the advected pressure or other techniques could be tested to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tested. This better predictor step could have a huge benefit for the computation, as it could reduce the steps needed for the Poisson solver to converge, as the right hand side of the poisson equation is already closer to fulfilling the mass conservation.
+We believe that with good stabilization techniques or different approaches to change the pressure with the particles advection, the inclusion of $\nabla p^{n}$ into the momentum predictor [@sec-our-fractional-step] could lead to more accurate and faster converging results. This is because the right hand side of the poisson equation is already closer to fulfilling the mass conservation and therefore reduces the calculation time of the poisson solver. And as even the optimized Poisson solver of AMReX takes up the majority of the entire calculation time(see: [@sec-tetst-poisson]) it is essential to reduce the poisson solvers calculation time. Additionally in finite element methods[@ryzhakov_fem_2018], finite differences methods[@goda_fd_1979] and in a finite point method (FPM) for free surface flows[@saucedo-zendejo_fpm_2017] the same idea was applied successfully to reduce the computation time of the poisson solver. The following research should especially be done by testing methods to interpolate and advance (in our case, advect) the pressure from the grid, with the particles' positional update to obtain the old pressure gradient for the new momentum predictor step. Higher-order interpolation functions (like B-Splines) could be tested for the interpolations to achieve more accurate and stable results. Furthermore, it should be tested if the condition of the divergence-free velocity field, to create a correct mass conservation, is still sufficiently fulfilled after advecting the pressure. If the mass conservation is not fulfilled well enough, possibly a few poisson steps for the advected pressure or other techniques could be utilized to fulfill the mass conservation again. Or other approaches for advancing the pressure during the advection of the particles can be tried.
 
 This project work highlighted the possibilities of AMReX for the implementation of a Material Point Method that combines particle and grid calculations. And especially the possibilities of the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
 
@@ -1042,13 +1046,13 @@ Prio gerade:
 
 -Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)
 
--alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat)
+-alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
 
--in abbreviations rechtschreibfehler/ fehler prüfen wie bei erklärung von g: frac_step??? gravitation
+-in abbreviations rechtschreibfehler/ fehler prüfen wie bei erklärung von g: frac_step??? gravitation (Leif, Theo)
 
 -2 neue Quellen bei collocated grid einbauen (ins .bib file und so) (Tara)
 
--Bild pressur oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara) --\> Gemacht
+-Bild pressure oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara) --\> Gemacht
 
 -Possibilities for a Level Set Implementation in AMReX dort ist Level set nochmal erklärt mit wann phi welche Werte annimmt, aber ist ja schon in Level Set erklärt vorher. Bitte rausnehmen und einfach link zu section LLevel Set einfügen(Leif)
 
@@ -1064,7 +1068,7 @@ aenderungen: 3. implementation, 2.4-2.6 (Leif) -\> Gemacht!
 
 am Ende:
 
--Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson einheitlich)(Auch in abstract.tex!!!) (Tara)
+-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences,... einheitlich)(Auch in abstract.tex!!!) (Tara)
 
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 
