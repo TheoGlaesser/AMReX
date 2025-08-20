@@ -923,7 +923,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak. #sec-test￼￼](images/paste-62.png){width="396"}
+![This graph plots the advancement of the waterfront flooding the container over time from this data: . #sec-test￼￼](images/paste-62.png){fig-pos="H"}
 
 ## Test Cases for our Implementation {#sec-test}
 
