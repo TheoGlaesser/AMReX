@@ -12,9 +12,7 @@ An alternative approach to free surface flows recently are Material Point Method
 
 ### MPM {#sec-state-of-the-art-mpm}
 
-//THEO TODO
-
-Even though several MPM solvers exist already (and some of them solve free surface flow problems)[@zhang_impm_2017; @li_wcmpm_2014], integration into the AMReX framework or other general-purpose HPC frameworks remains limited. This project work reviews the numerical background of MPM and explores implementations, highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
+Several open-source MPM implementations exist, [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025], Exagoop [@Exagoop_Code] is one framework build upon Amrex. This project work reviews the numerical background of MPM and explores implementations, highlighting different approaches, the potential and the challenges of implementing a Material Point Method for free surface flows in the AMReX framework.
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods, which will be briefly discussed below.
 
@@ -26,19 +24,19 @@ FEM and other grid-based methods have the drawback that the advection term in th
 
 Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and therefore the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
 
-//THEO TODO
-
-And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities for our applications, use cases, and also for the boundary conditions.
+And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities like collision and contact between materials, or stress and force transmission between particles.
 
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
-One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994]. These methods make use of an equation of state to get an equation that connects the pressure and the density, and calculate the pressure, velocities, positions, and other unknowns of the particles only.
+One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994].
 
-But SPH and similar Lagrangian methods have several limitations as well. Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities [@liu_smoothed_2010].
+Both MPM and SPH need some form of nodal connectivity to approximate the field variables and their spatial derivatives. The approximation of field variables and their spatial derivatives in SPH is calculated based on a current local set of arbitrarily distributed particles, which change with time. Therfore Neighbour Searching has to be done in every time step. Although with the help of a background grid for finding nearest neighbors, a significant speedup can be achieved to, it is not as trivial as mapping particle data on the computational grid in MPM, that can be used to obtain derivatives and gradients [@ma_comparison_2009].
 
-Additionally, in particle-based methods, we do not have a direct spatial structure that we can use to obtain derivatives and gradients. We always need an additional function to find the nearest neighbors and calculate a gradient from those. But in regions with varying densities, this can be a big issue, as it is unclear at what distance to search for neighboring particles. MPM, on the other hand, uses a mesh or a grid onto which it interpolates the values and where the derivatives can be taken and the PDEs can be solved.
+Large deformations or a big compression of particles can often lead to numerical instabilities, such as the pressure in example results from the density gradient, which is again dependent on the amount and the spatial distribution of the particles. This way, large density gradients and therefore large forces will be created, which in turn lead to numerical instabilities [@liu_smoothed_2010].
 
-MPM methods are also easier to parallelize, as they have a more structured calculation using the structure of the grid. Especially in dense areas with a lot of particles, where most particles influence each other and are therefore dependent on each other, the parallelization possibilities are limited in particle-based methods, as the values cannot be calculated independently. But the interpolation onto the grid, as well as the calculations on the grid, can still be well parallelized as there are only local and very limited dependencies. Only the often-used Poisson solver for MPM methods is non-local, but AMReX provides parallelised implementations for these solvers already.
+Explicit integration in time is used in both SPH and MPM. In MPM the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH the critical time step is determined by the smallest smoothing length [@dyka_approach_1995], that depends on particle distances. As the mesh size in MPM does not change the time step can be kept constant. On the other hand in SPH, the particle distances can change severely, especially for large deformations, which can lead to much more time steps for SPH.
+
+Another advantage of MPM is that it is derived from the weak form, hence the boundary conditions on the free surface are satisfied automatically, for conforming boundary conditions. In SPH the integration by parts does not vanish on the boundary. Therefore imposing boundary conditions is not trivial and requires special treatment [@ma_comparison_2009].
 
 Therefore, MPM methods are good, especially for certain types of problems. These include large structural deformations, granular flows, free surface flows, and the combination of fluid and granular flows.
 
@@ -48,24 +46,24 @@ But we also must acknowledge that MPM methods bring some disadvantages as well. 
 
 Furthermore, we also have a higher computational effort as we calculate on particles and on the grid and keep interpolating every particle and grid point in every timestep. This is of course also linked to higher memory usage.
 
-The boundary conditions also become more complex, as it is now possible and (depending on the application) necessary to apply boundary conditions on the grid and the particles. Also, the influence of the boundary conditions on the grid may lead to unwanted changes or complications on the particles and vice versa.
-
-But still, MPM gains popularity due to the method's ability to create simulations that come very close to experimental validations.
+We just pointed out as an advantage, that imposing conforming boundary conditions is easy due to the grid. Dealing with non-conforming boundary conditions on the other hand becomes very complex in MPM, because the boundary conditions do not have to coincide with the background mesh [@liang_imposition_2023].
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
-There are several approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the benefits of this method, which are the numerical stability and the simplicity of its implementation, PIC is preferred for simulating stable fluid behaviour with low details [@foster_realistic_1996]. The Fluid Implicit Particle method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail. But because of that interpolation, the instability carries on and grows unpredictably over time, making FLIP unstable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
+There are several approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behaviour with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or the liquid component [@osher_levelset_1988].
 
-Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. Most MPM methods use a PIC, FLIP [@li_wcmpm_2014] or combined PIC-FLIP [@zhang_impm_2017] interpolation to update the particles' positions. The original MPM method [@sulsky_mpm_1994] was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
+Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions, in the interpolation step [@hammerquist_new_2017]. The original MPM method [@sulsky_mpm_1994] was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
 One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
-One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of an incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and was based on the fully incompressible Navier-Stokes equations to see if the problems the WCMPM faced, while simulating free surface flows, can be reduced and the simulations improved. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation and therefore simulation, and to reduce numerical dissipation. This is given as we combine the more stable PIC interpolation, which tends to lose energy through the interpolation, with the less stable FLIP interpolation, which conserves the energy better [@zhang_impm_2017]. For the tracking of the surface (liquid-gas interface), the aforementioned volume set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
+One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an EOS. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using an approach similar to the FLIP interpolation. First, we tried the calculation of the pressure using an equation of state that originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation [@li_wcmpm_2014]. Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update, which solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation again [@zhang_impm_2017]. Furthermore, the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step in order to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Differences [@goda_fd_1979] and Finite Elements [@ryzhakov_fem_2018].
+Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using an approach similar to the FLIP interpolation. First, we tried the calculation of the pressure using an equation of state that originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation [@li_wcmpm_2014]. Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update, which solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation [@zhang_impm_2017]. Furthermore, the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Differences [@goda_fd_1979] and Finite Elements [@ryzhakov_fem_2018].
 
 ## Fundamental Equations {#sec-fundamental-equations}
+
+The governing equations of fluid flow, i.e. the mass and momentum balance, are generally expressed as the Navier–Stokes equations:
 
 ### The Compressible Navier-Stokes Equation: {#sec-compressible-navier-stokes}
 
@@ -77,23 +75,12 @@ $$
 \frac{\partial (\rho \vec{u})}{\partial t} + \nabla \cdot (\rho \vec{u} \otimes \vec{u}) = -\nabla p + \nabla \cdot {\overline{\overline{\tau}}} + \rho \vec{f}
 $$ {#eq-navier-stokes}
 
-$$
-\frac{\partial}{\partial t} \left( \rho e_{\text{tot}} \right) + \nabla \cdot \left( \vec{u} (\rho e_{\text{tot}} + p) \right) = \nabla \cdot (\overline{\overline{{\tau}}} \cdot \vec{u}) + \nabla \cdot (k \nabla T) + \vec{f} \cdot \vec{u}
-$$ {#eq-navier-stokes-energy}
-
 -   $\rho$: Density of the fluid (kg/m³)
 -   $\vec{u}$: Velocity vector of the fluid (m/s)
 -   $t$: Time (s)
 -   $p$: Pressure (Pa) = (N/m²)
 -   $\overline{\overline{\tau}}$: Viscous stress tensor (Pa)
 -   $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
--   $e_{\text{tot}}$: Total specific energy (J/kg)\
-    $e_{\text{tot}} = e + \frac{1}{2} |\vec{u}|^2$\
-    where:
-    -   $e$: Internal energy per unit mass (e.g., dependent on temperature)
-    -   $\frac{1}{2} |\vec{u}|^2$: Kinetic energy per unit mass
--   $k$: Thermal conductivity (W/m·K)
--   $T$: Temperature (K)
 
 We focus on incompressible surface flows for which we want to simulate the fluid's movement. Therefore, we make use of the incompressible Navier-Stokes equation, and we neglect the energy term as we do not need it for our calculations, as long as we do not wish to calculate the temperature as well. This results in the following shorter equations:
 
@@ -118,6 +105,8 @@ $\vec{f}_g=mg$
 -   $\vec{g}$: gravitational constant which is taken as g=-9.81 (m/s²)
 
 -   $m$: mass (kg)
+
+-   $\mu$: dynamic viscosity (N\*s/m²)
 
 Due to the incompressibility of the fluid, the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
 
@@ -1032,7 +1021,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront}
+![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="487"}
 
 ## Test Cases for our Implementation {#sec-test}
 

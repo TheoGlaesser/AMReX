@@ -28,11 +28,8 @@ $\boldsymbol{\vec{u}}$: Velocity vector of the fluid (m/s)\
 $\boldsymbol{t}$: Time (s)\
 $p Pressure (Pa)$: = (N/m²)\
 ${\tau}$: Viscous stress tensor (Pa) \
+${\mu}$: dynamic viscosity (N*s/m²) \
 $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)\
-$e_{\text{tot}}$: Total specific energy (J/kg)\
-$e$: Internal energy per unit mass (e.g., dependent on temperature) \
-$k$: Thermal conductivity (W/m·K)\
-$T$: Temperature (K)\
 $\vec{a}$: acceleration of the particle $\frac{m}{s^2}$\
 $\vec{u}$: velocity of the particle $\frac{m}{s}$\
 $\vec{x}$: position of the particle $m$ $m$: the mass of the particle [$kg$] ($\in \mathbb{R}$) \
