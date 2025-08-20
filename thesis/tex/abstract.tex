@@ -1,20 +1,17 @@
 \chapter{Abstract}
 
 Understanding, predicting and simulating free surface flow problems is now more important than ever due to the increase in landslides and floodings as a result of the climate change.
-Therefore the need for large time and energy consuming free surface flow simulations increases drastically.
+Consequently the need for large time and energy consuming free surface flow simulations increases drastically.
 
 This thesis explores the implementation of the Material Point Method (MPM) within the AMReX framework, targeting parallelized simulations of free surface flows. 
-AMReX offers extensive infrstructure for domain decomposition, parallel calculation and communication which makes it an attractive platform for high perfomance particle grid methods like MPM.
+AMReX offers extensive infrastructure for domain decomposition, parallel calculation and communication which makes it an attractive platform for high perfomance particle-grid methods like MPM.
 
 We successfully implemented and parallelized key components of the MPM pipeline, including particle-grid interpolations, advection, gravitational forces, diffusive transport and boundary conditions. 
 Simulations were visulaized using ParaView and computation was distributed across MPI ranks on the CLAIX high perfomance cluster. 
 
-A central novel aspect of our approach was the attempt to incorporate the pressure gradient from the previous timestep into the predictor step of the MPM fractional step update to decrease calculaation time. 
-While this idea could potentially improve numerical stability and the speedup of the simulation, our current implementation (based on interpolation and advection of the pressure field) resulted in non physical outcomes. 
-We hypothesize that a more robust treatment of the pressure interpolation is necessary for this approach to succeed. 
+Since the Poisson solver takes the majority of the calculation time in this simulation, a central novel aspect of our approach was to incorporate the pressure gradient from the previous timestep into the predictor step of the MPM fractional step update, aiming to decrease the calculation time of the poisson solver. 
 
-Despite these limitations, our work demonstrates the feasibility and potential of AMReX as a high perfomance backend for MPM and highlights challenges and directions for future development. 
-The enormous calculation time of the Poisson solver and comparisons to other simulation methods (which include the previous pressure gradient in the predictor step) suggest that a pressure prediction could still offer advantages for free surface flow simulations, provided a more accurate pressure transfer scheme is applied. 
+Our work demonstrates the feasibility and potential of AMReX as a high perfomance backend for MPM and highlights challenges and directions for future development. 
 These approaches and our implementation in AMReX will allow for large scale simulations with a reduced time and energy need.
 Consequently large floodings, dam break scenarios and other free surface applications can be better understood and predicted in the future. 
 

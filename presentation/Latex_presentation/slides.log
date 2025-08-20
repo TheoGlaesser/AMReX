@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  8 AUG 2025 00:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  20 AUG 2025 13:26
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -844,24 +844,24 @@ File: l3backend-pdftex.def 2023-01-16 L3 backend support: PDF output (pdfTeX)
 (./slides.aux)
 \openout1 = `slides.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 34.
-LaTeX Font Info:    ... okay on input line 34.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -927,7 +927,7 @@ G,.JBIG2,.JB2,.eps]
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 34.
+Package hyperref Info: Link coloring OFF on input line 35.
 
 (./slides.out) (./slides.out)
 \@outlinefile=\write5
@@ -944,62 +944,62 @@ File: uni-0.def 2022/08/07 UCS: Unicode data U+0000..U+00FF
 File: uni-1.def 2022/08/07 UCS: Unicode data U+0100..U+01FF
 )
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
-(Font)                  OT1/cmr/m/n --> OT1/cmss/m/n on input line 34.
+(Font)                  OT1/cmr/m/n --> OT1/cmss/m/n on input line 35.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
-(Font)                  OT1/cmr/bx/n --> OT1/cmss/b/n on input line 34.
+(Font)                  OT1/cmr/bx/n --> OT1/cmss/b/n on input line 35.
 \symnumbers=\mathgroup6
 \sympureletters=\mathgroup7
 LaTeX Font Info:    Overwriting math alphabet `\mathrm' in version `normal'
-(Font)                  OT1/cmss/m/n --> T1/cmr/m/n on input line 34.
-LaTeX Font Info:    Redeclaring math alphabet \mathbf on input line 34.
+(Font)                  OT1/cmss/m/n --> T1/cmr/m/n on input line 35.
+LaTeX Font Info:    Redeclaring math alphabet \mathbf on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
-(Font)                  OT1/cmr/bx/n --> T1/cmss/b/n on input line 34.
+(Font)                  OT1/cmr/bx/n --> T1/cmss/b/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
-(Font)                  OT1/cmr/bx/n --> T1/cmss/b/n on input line 34.
-LaTeX Font Info:    Redeclaring math alphabet \mathsf on input line 34.
+(Font)                  OT1/cmr/bx/n --> T1/cmss/b/n on input line 35.
+LaTeX Font Info:    Redeclaring math alphabet \mathsf on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
-(Font)                  OT1/cmss/m/n --> T1/cmss/m/n on input line 34.
+(Font)                  OT1/cmss/m/n --> T1/cmss/m/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
-(Font)                  OT1/cmss/bx/n --> T1/cmss/m/n on input line 34.
-LaTeX Font Info:    Redeclaring math alphabet \mathit on input line 34.
+(Font)                  OT1/cmss/bx/n --> T1/cmss/m/n on input line 35.
+LaTeX Font Info:    Redeclaring math alphabet \mathit on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
-(Font)                  OT1/cmr/m/it --> T1/cmss/m/it on input line 34.
+(Font)                  OT1/cmr/m/it --> T1/cmss/m/it on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
-(Font)                  OT1/cmr/bx/it --> T1/cmss/m/it on input line 34.
-LaTeX Font Info:    Redeclaring math alphabet \mathtt on input line 34.
+(Font)                  OT1/cmr/bx/it --> T1/cmss/m/it on input line 35.
+LaTeX Font Info:    Redeclaring math alphabet \mathtt on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
-(Font)                  OT1/cmtt/m/n --> T1/cmtt/m/n on input line 34.
+(Font)                  OT1/cmtt/m/n --> T1/cmtt/m/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  OT1/cmtt/m/n --> T1/cmtt/m/n on input line 34.
+(Font)                  OT1/cmtt/m/n --> T1/cmtt/m/n on input line 35.
 LaTeX Font Info:    Overwriting symbol font `numbers' in version `bold'
-(Font)                  T1/cmss/m/n --> T1/cmss/b/n on input line 34.
+(Font)                  T1/cmss/m/n --> T1/cmss/b/n on input line 35.
 LaTeX Font Info:    Overwriting symbol font `pureletters' in version `bold'
-(Font)                  T1/cmss/m/it --> T1/cmss/b/it on input line 34.
+(Font)                  T1/cmss/m/it --> T1/cmss/b/it on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathrm' in version `bold'
-(Font)                  OT1/cmss/b/n --> T1/cmr/b/n on input line 34.
+(Font)                  OT1/cmss/b/n --> T1/cmr/b/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
-(Font)                  T1/cmss/b/n --> T1/cmss/b/n on input line 34.
+(Font)                  T1/cmss/b/n --> T1/cmss/b/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
-(Font)                  T1/cmss/m/n --> T1/cmss/b/n on input line 34.
+(Font)                  T1/cmss/m/n --> T1/cmss/b/n on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
-(Font)                  T1/cmss/m/it --> T1/cmss/b/it on input line 34.
+(Font)                  T1/cmss/m/it --> T1/cmss/b/it on input line 35.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  T1/cmtt/m/n --> T1/cmtt/b/n on input line 34.
-LaTeX Font Info:    Redeclaring symbol font `pureletters' on input line 34.
+(Font)                  T1/cmtt/m/n --> T1/cmtt/b/n on input line 35.
+LaTeX Font Info:    Redeclaring symbol font `pureletters' on input line 35.
 LaTeX Font Info:    Encoding `T1' has changed to `OT1' for symbol font
-(Font)              `pureletters' in the math version `normal' on input line 34
+(Font)              `pureletters' in the math version `normal' on input line 35
 .
 LaTeX Font Info:    Overwriting symbol font `pureletters' in version `normal'
-(Font)                  T1/cmss/m/it --> OT1/mathkerncmss/m/sl on input line 34
+(Font)                  T1/cmss/m/it --> OT1/mathkerncmss/m/sl on input line 35
 .
 LaTeX Font Info:    Encoding `T1' has changed to `OT1' for symbol font
-(Font)              `pureletters' in the math version `bold' on input line 34.
+(Font)              `pureletters' in the math version `bold' on input line 35.
 LaTeX Font Info:    Overwriting symbol font `pureletters' in version `bold'
-(Font)                  T1/cmss/b/it --> OT1/mathkerncmss/m/sl on input line 34
+(Font)                  T1/cmss/b/it --> OT1/mathkerncmss/m/sl on input line 35
 .
 LaTeX Font Info:    Overwriting symbol font `pureletters' in version `bold'
 (Font)                  OT1/mathkerncmss/m/sl --> OT1/mathkerncmss/bx/sl on inp
-ut line 34.
+ut line 35.
 
 (/usr/share/texlive/texmf-dist/tex/latex/translator/translator-basic-dictionary
 -English.dict
@@ -1027,13 +1027,13 @@ Dictionary: translator-theorem-dictionary, Language: English
 )
 \c@lstlisting=\count356
  (./slides.nav)
-Overfull \hbox (1.77895pt too wide) in paragraph at lines 34--34
+Overfull \hbox (1.77895pt too wide) in paragraph at lines 35--35
 [][]\T1/cmss/m/n/5 ,  
  []
 
 
 Package hyperref Warning: Option `pdfauthor' has already been used,
-(hyperref)                setting the option has no effect on input line 36.
+(hyperref)                setting the option has no effect on input line 37.
 
 [1
 
@@ -1044,34 +1044,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
  []
 
 LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 5
-0.
+3.
 (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2022/07/10 v2.5l Standard LaTeX font definitions
 ) [2
 
  <./Figure/RWTH_MBD_Logo.png>]
-LaTeX Font Info:    Trying to load font information for U+msa on input line 68.
-
- (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 68.
-
-
-(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on inp
-ut line 68.
-
-(/usr/share/texlive/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
-File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/ma
-thkerncmss.
-)
-
-Package natbib Warning: Citation `(' on page 3 undefined on input line 68.
-
-
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1079,12 +1057,29 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [3
 
 ]
-<Figure/Exagoop3d.png, id=183, 542.025pt x 180.675pt>
+<Figure/Exagoop3d.png, id=269, 542.025pt x 180.675pt>
 File: Figure/Exagoop3d.png Graphic file (type png)
 <use Figure/Exagoop3d.png>
-Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 98.
-(pdftex.def)             Requested size: 116.51355pt x 38.83609pt.
+Package pdftex.def Info: Figure/Exagoop3d.png  used on input line 96.
+(pdftex.def)             Requested size: 233.02713pt x 77.67494pt.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 96.
 
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 96.
+
+
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on inp
+ut line 96.
+
+(/usr/share/texlive/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
+File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/ma
+thkerncmss.
+)
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1092,33 +1087,18 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [4
 
  <./Figure/Exagoop3d.png>]
-<Figure/general_mpm_steps.png, id=212, 2234.3475pt x 1270.7475pt>
-File: Figure/general_mpm_steps.png Graphic file (type png)
-<use Figure/general_mpm_steps.png>
-Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 126.
-(pdftex.def)             Requested size: 166.44867pt x 94.66208pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 126--126
- [][]$[]$ 
- []
-
-
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
 
 [5
 
- <./Figure/general_mpm_steps.png>]
+]
+<Figure/general_mpm_steps.png, id=323, 2234.3475pt x 1150.2975pt>
 File: Figure/general_mpm_steps.png Graphic file (type png)
 <use Figure/general_mpm_steps.png>
-Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 154.
-(pdftex.def)             Requested size: 166.44867pt x 94.66208pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 154--154
- [][]$[]$ 
- []
-
+Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 153.
+(pdftex.def)             Requested size: 332.89735pt x 171.37874pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1126,7 +1106,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [6
 
-]
+ <./Figure/general_mpm_steps.png>]
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
@@ -1141,22 +1121,11 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [8
 
 ]
-<Figure/collocated_grid.png, id=330, 297.11pt x 131.49126pt>
-File: Figure/collocated_grid.png Graphic file (type png)
-<use Figure/collocated_grid.png>
-Package pdftex.def Info: Figure/collocated_grid.png  used on input line 218.
-(pdftex.def)             Requested size: 166.44867pt x 73.66669pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 218--218
- [][]$[]$ 
+Overfull \hbox (1.83783pt too wide) detected at line 267
+[] \OT1/cmss/m/n/10 = [] + ^^A\OT1/mathkerncmss/m/sl/10 t\OT1/cmss/m/n/10 ([][]
+ + []\OMS/cmsy/m/n/10 r[][] \OT1/cmss/m/n/10 + [])
  []
 
-<Figure/checkerboard_pressure_gradi.png, id=332, 1508.63625pt x 912.40875pt>
-File: Figure/checkerboard_pressure_gradi.png Graphic file (type png)
-<use Figure/checkerboard_pressure_gradi.png>
-Package pdftex.def Info: Figure/checkerboard_pressure_gradi.png  used on input 
-line 218.
-(pdftex.def)             Requested size: 149.80278pt x 90.59187pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1164,23 +1133,16 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [9
 
- <./Figure/collocated_grid.png> <./Figure/checkerboard_pressure_gradi.png>]
-<Figure/staggered_grid.png, id=361, 334.24875pt x 176.66pt>
-File: Figure/staggered_grid.png Graphic file (type png)
-<use Figure/staggered_grid.png>
-Package pdftex.def Info: Figure/staggered_grid.png  used on input line 240.
-(pdftex.def)             Requested size: 166.44867pt x 87.97395pt.
+]
+<Figure/forces_surface.png, id=436, 993.7125pt x 572.1375pt>
+File: Figure/forces_surface.png Graphic file (type png)
+<use Figure/forces_surface.png>
+Package pdftex.def Info: Figure/forces_surface.png  used on input line 297.
+(pdftex.def)             Requested size: 266.3189pt x 153.33554pt.
 
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 240--240
- [][]$[]$ 
+Overfull \vbox (1.93459pt too high) detected at line 297
  []
 
-<Figure/checkerboard_pressure_wlines.png, id=363, 1508.63625pt x 915.42pt>
-File: Figure/checkerboard_pressure_wlines.png Graphic file (type png)
-<use Figure/checkerboard_pressure_wlines.png>
-Package pdftex.def Info: Figure/checkerboard_pressure_wlines.png  used on input
- line 240.
-(pdftex.def)             Requested size: 149.80278pt x 90.89085pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1188,16 +1150,16 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [10
 
- <./Figure/staggered_grid.png> <./Figure/checkerboard_pressure_wlines.png>]
-<Figure/level_set_circle.png, id=391, 1207.51125pt x 1117.17375pt>
+ <./Figure/forces_surface.png>]
+<Figure/level_set_circle.png, id=464, 1207.51125pt x 1117.17375pt>
 File: Figure/level_set_circle.png Graphic file (type png)
 <use Figure/level_set_circle.png>
-Package pdftex.def Info: Figure/level_set_circle.png  used on input line 261.
-(pdftex.def)             Requested size: 149.80278pt x 138.58948pt.
-<Figure/level_set_boundary.png, id=392, 1812.7725pt x 876.27374pt>
+Package pdftex.def Info: Figure/level_set_circle.png  used on input line 335.
+(pdftex.def)             Requested size: 99.87021pt x 92.39299pt.
+<Figure/level_set_boundary.png, id=465, 1812.7725pt x 876.27374pt>
 File: Figure/level_set_boundary.png Graphic file (type png)
 <use Figure/level_set_boundary.png>
-Package pdftex.def Info: Figure/level_set_boundary.png  used on input line 261.
+Package pdftex.def Info: Figure/level_set_boundary.png  used on input line 335.
 
 (pdftex.def)             Requested size: 149.80278pt x 72.4031pt.
 
@@ -1208,12 +1170,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [11
 
  <./Figure/level_set_circle.png> <./Figure/level_set_boundary.png>]
-<Figure/graph_frac_step_amrex.png, id=421, 1387.584pt x 699.5736pt>
-File: Figure/graph_frac_step_amrex.png Graphic file (type png)
-<use Figure/graph_frac_step_amrex.png>
-Package pdftex.def Info: Figure/graph_frac_step_amrex.png  used on input line 2
-83.
-(pdftex.def)             Requested size: 149.80278pt x 75.52293pt.
+<Figure/collocated_grid.png, id=493, 297.11pt x 131.49126pt>
+File: Figure/collocated_grid.png Graphic file (type png)
+<use Figure/collocated_grid.png>
+Package pdftex.def Info: Figure/collocated_grid.png  used on input line 364.
+(pdftex.def)             Requested size: 166.44867pt x 73.66669pt.
+<Figure/checkerboard_pressure_gradi.png, id=494, 1508.63625pt x 912.40875pt>
+File: Figure/checkerboard_pressure_gradi.png Graphic file (type png)
+<use Figure/checkerboard_pressure_gradi.png>
+Package pdftex.def Info: Figure/checkerboard_pressure_gradi.png  used on input 
+line 364.
+(pdftex.def)             Requested size: 149.80278pt x 90.59187pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1221,17 +1188,19 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [12
 
- <./Figure/graph_frac_step_amrex.png>]
-<Figure/boxa_boxb.png, id=450, 1571.8725pt x 909.3975pt>
-File: Figure/boxa_boxb.png Graphic file (type png)
-<use Figure/boxa_boxb.png>
-Package pdftex.def Info: Figure/boxa_boxb.png  used on input line 304.
-(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
-<Figure/MitScanLines.png, id=451, 865.73438pt x 624.08156pt>
-File: Figure/MitScanLines.png Graphic file (type png)
-<use Figure/MitScanLines.png>
-Package pdftex.def Info: Figure/MitScanLines.png  used on input line 304.
-(pdftex.def)             Requested size: 149.80278pt x 107.98747pt.
+ <./Figure/collocated_grid.png> <./Figure/checkerboard_pressure_gradi.png>]
+<Figure/staggered_grid.png, id=523, 334.24875pt x 176.66pt>
+File: Figure/staggered_grid.png Graphic file (type png)
+<use Figure/staggered_grid.png>
+Package pdftex.def Info: Figure/staggered_grid.png  used on input line 387.
+(pdftex.def)             Requested size: 166.44867pt x 87.97395pt.
+<Figure/checkerboard_pressure_wlines_new.png, id=524, 1508.63625pt x 912.40875p
+t>
+File: Figure/checkerboard_pressure_wlines_new.png Graphic file (type png)
+<use Figure/checkerboard_pressure_wlines_new.png>
+Package pdftex.def Info: Figure/checkerboard_pressure_wlines_new.png  used on i
+nput line 387.
+(pdftex.def)             Requested size: 149.80278pt x 90.59187pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1239,15 +1208,14 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [13
 
- <./Figure/boxa_boxb.png> <./Figure/MitScanLines.png>]
-<Figure/ScanLinesPartikel.png, id=481, 836.3747pt x 623.32875pt>
-File: Figure/ScanLinesPartikel.png Graphic file (type png)
-<use Figure/ScanLinesPartikel.png>
-Package pdftex.def Info: Figure/ScanLinesPartikel.png  used on input line 323.
-(pdftex.def)             Requested size: 166.44867pt x 124.0453pt.
+ <./Figure/staggered_grid.png> <./Figure/checkerboard_pressure_wlines_new.png>]
+<Figure/CFL_condition.png, id=554, 1505.625pt x 957.5775pt>
+File: Figure/CFL_condition.png Graphic file (type png)
+<use Figure/CFL_condition.png>
+Package pdftex.def Info: Figure/CFL_condition.png  used on input line 405.
+(pdftex.def)             Requested size: 266.3189pt x 169.37578pt.
 
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 323--323
- [][]$[]$ 
+Overfull \vbox (1.34485pt too high) detected at line 405
  []
 
 
@@ -1257,17 +1225,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [14
 
- <./Figure/ScanLinesPartikel.png>]
-<Figure/boxa_boxb_overlap.png, id=510, 1571.8725pt x 909.3975pt>
-File: Figure/boxa_boxb_overlap.png Graphic file (type png)
-<use Figure/boxa_boxb_overlap.png>
-Package pdftex.def Info: Figure/boxa_boxb_overlap.png  used on input line 346.
-(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
-<Figure/OhneScanLines.png, id=511, 859.71187pt x 624.83438pt>
-File: Figure/OhneScanLines.png Graphic file (type png)
-<use Figure/OhneScanLines.png>
-Package pdftex.def Info: Figure/OhneScanLines.png  used on input line 346.
-(pdftex.def)             Requested size: 149.80278pt x 108.87094pt.
+ <./Figure/CFL_condition.png>]
+<Figure/mesh_refinement.png, id=581, 1511.6475pt x 1029.8475pt>
+File: Figure/mesh_refinement.png Graphic file (type png)
+<use Figure/mesh_refinement.png>
+Package pdftex.def Info: Figure/mesh_refinement.png  used on input line 436.
+(pdftex.def)             Requested size: 233.02713pt x 158.74472pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1275,17 +1238,13 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [15
 
- <./Figure/boxa_boxb_overlap.png> <./Figure/OhneScanLines.png>]
-<Figure/wall_bounce.png, id=541, 909.3975pt x 810.02625pt>
-File: Figure/wall_bounce.png Graphic file (type png)
-<use Figure/wall_bounce.png>
-Package pdftex.def Info: Figure/wall_bounce.png  used on input line 372.
-(pdftex.def)             Requested size: 149.80278pt x 133.42607pt.
-<Figure/elastic_bounce.png, id=542, 392.46625pt x 202.7575pt>
-File: Figure/elastic_bounce.png Graphic file (type png)
-<use Figure/elastic_bounce.png>
-Package pdftex.def Info: Figure/elastic_bounce.png  used on input line 372.
-(pdftex.def)             Requested size: 149.80278pt x 77.39206pt.
+ <./Figure/mesh_refinement.png>]
+<Figure/particle_grid_datastructure.png, id=610, 2469.225pt x 909.3975pt>
+File: Figure/particle_grid_datastructure.png Graphic file (type png)
+<use Figure/particle_grid_datastructure.png>
+Package pdftex.def Info: Figure/particle_grid_datastructure.png  used on input 
+line 463.
+(pdftex.def)             Requested size: 332.89735pt x 122.59685pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1293,12 +1252,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [16
 
- <./Figure/wall_bounce.png> <./Figure/elastic_bounce.png>]
-<Figure/pressure_BC_wall.png, id=571, 1559.8275pt x 903.375pt>
-File: Figure/pressure_BC_wall.png Graphic file (type png)
-<use Figure/pressure_BC_wall.png>
-Package pdftex.def Info: Figure/pressure_BC_wall.png  used on input line 389.
-(pdftex.def)             Requested size: 149.80278pt x 86.75885pt.
+ <./Figure/particle_grid_datastructure.png>]
+<Figure/wall_bounce.png, id=637, 909.3975pt x 810.02625pt>
+File: Figure/wall_bounce.png Graphic file (type png)
+<use Figure/wall_bounce.png>
+Package pdftex.def Info: Figure/wall_bounce.png  used on input line 512.
+(pdftex.def)             Requested size: 149.80278pt x 133.42607pt.
+<Figure/elastic_bounce.png, id=638, 392.46625pt x 202.7575pt>
+File: Figure/elastic_bounce.png Graphic file (type png)
+<use Figure/elastic_bounce.png>
+Package pdftex.def Info: Figure/elastic_bounce.png  used on input line 512.
+(pdftex.def)             Requested size: 166.44867pt x 85.99289pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1306,17 +1270,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [17
 
- <./Figure/pressure_BC_wall.png>]
-<Figure/forces_surface.png, id=598, 993.7125pt x 572.1375pt>
-File: Figure/forces_surface.png Graphic file (type png)
-<use Figure/forces_surface.png>
-Package pdftex.def Info: Figure/forces_surface.png  used on input line 412.
-(pdftex.def)             Requested size: 149.80278pt x 86.24469pt.
-<Figure/pressure_BC.png, id=599, 1385.175pt x 608.2725pt>
-File: Figure/pressure_BC.png Graphic file (type png)
-<use Figure/pressure_BC.png>
-Package pdftex.def Info: Figure/pressure_BC.png  used on input line 412.
-(pdftex.def)             Requested size: 149.80278pt x 65.77783pt.
+ <./Figure/wall_bounce.png> <./Figure/elastic_bounce.png>]
+<Figure/pressure_BC_wall.png, id=669, 1559.8275pt x 903.375pt>
+File: Figure/pressure_BC_wall.png Graphic file (type png)
+<use Figure/pressure_BC_wall.png>
+Package pdftex.def Info: Figure/pressure_BC_wall.png  used on input line 530.
+(pdftex.def)             Requested size: 299.60558pt x 173.5177pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1324,17 +1283,20 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [18
 
- <./Figure/forces_surface.png> <./Figure/pressure_BC.png>]
-<Figure/paste-55.png, id=627, 523.9575pt x 526.96875pt>
-File: Figure/paste-55.png Graphic file (type png)
-<use Figure/paste-55.png>
-Package pdftex.def Info: Figure/paste-55.png  used on input line 438.
-(pdftex.def)             Requested size: 149.80278pt x 150.66206pt.
-<Figure/paste-59.png, id=628, 526.96875pt x 430.60875pt>
-File: Figure/paste-59.png Graphic file (type png)
-<use Figure/paste-59.png>
-Package pdftex.def Info: Figure/paste-59.png  used on input line 438.
-(pdftex.def)             Requested size: 149.80278pt x 122.40938pt.
+ <./Figure/pressure_BC_wall.png>]
+<Figure/pressure_BC.png, id=696, 1385.175pt x 608.2725pt>
+File: Figure/pressure_BC.png Graphic file (type png)
+<use Figure/pressure_BC.png>
+Package pdftex.def Info: Figure/pressure_BC.png  used on input line 565.
+(pdftex.def)             Requested size: 299.60558pt x 131.56496pt.
+File: Figure/forces_surface.png Graphic file (type png)
+<use Figure/forces_surface.png>
+Package pdftex.def Info: Figure/forces_surface.png  used on input line 565.
+(pdftex.def)             Requested size: 89.88257pt x 51.74332pt.
+
+Overfull \vbox (1.84364pt too high) detected at line 565
+ []
+
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1342,22 +1304,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [19
 
- <./Figure/paste-55.png> <./Figure/paste-59.png>]
-<Figure/Exagoop.png, id=660, 764.6166pt x 165.0165pt>
-File: Figure/Exagoop.png Graphic file (type png)
-<use Figure/Exagoop.png>
-Package pdftex.def Info: Figure/Exagoop.png  used on input line 463.
-(pdftex.def)             Requested size: 166.44867pt x 35.921pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 463--463
- [][]$[]$ 
- []
-
-<Figure/paste-33.png, id=662, 642.4pt x 481.8pt>
-File: Figure/paste-33.png Graphic file (type png)
-<use Figure/paste-33.png>
-Package pdftex.def Info: Figure/paste-33.png  used on input line 463.
-(pdftex.def)             Requested size: 149.80278pt x 112.34816pt.
+ <./Figure/pressure_BC.png>]
+<Figure/boxa_boxb.png, id=725, 1571.8725pt x 909.3975pt>
+File: Figure/boxa_boxb.png Graphic file (type png)
+<use Figure/boxa_boxb.png>
+Package pdftex.def Info: Figure/boxa_boxb.png  used on input line 596.
+(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
+<Figure/MitScanLines.png, id=726, 865.73438pt x 624.08156pt>
+File: Figure/MitScanLines.png Graphic file (type png)
+<use Figure/MitScanLines.png>
+Package pdftex.def Info: Figure/MitScanLines.png  used on input line 596.
+(pdftex.def)             Requested size: 149.80278pt x 107.98747pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1365,17 +1322,17 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [20
 
- <./Figure/Exagoop.png> <./Figure/paste-33.png>]
-<Figure/Poisson.png, id=690, 469.755pt x 196.0926pt>
-File: Figure/Poisson.png Graphic file (type png)
-<use Figure/Poisson.png>
-Package pdftex.def Info: Figure/Poisson.png  used on input line 481.
-(pdftex.def)             Requested size: 166.44867pt x 69.48021pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 481--481
- [][]$[]$ 
- []
-
+ <./Figure/boxa_boxb.png> <./Figure/MitScanLines.png>]
+<Figure/boxa_boxb_overlap.png, id=754, 1571.8725pt x 909.3975pt>
+File: Figure/boxa_boxb_overlap.png Graphic file (type png)
+<use Figure/boxa_boxb_overlap.png>
+Package pdftex.def Info: Figure/boxa_boxb_overlap.png  used on input line 640.
+(pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
+<Figure/OhneScanLines.png, id=755, 859.71187pt x 624.83438pt>
+File: Figure/OhneScanLines.png Graphic file (type png)
+<use Figure/OhneScanLines.png>
+Package pdftex.def Info: Figure/OhneScanLines.png  used on input line 640.
+(pdftex.def)             Requested size: 149.80278pt x 108.87094pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1383,17 +1340,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [21
 
- <./Figure/Poisson.png>]
-<Figure/Interpolation.png, id=719, 466.1415pt x 155.3805pt>
+ <./Figure/boxa_boxb_overlap.png> <./Figure/OhneScanLines.png>]
+<Figure/Interpolation.png, id=784, 466.1415pt x 155.3805pt>
 File: Figure/Interpolation.png Graphic file (type png)
 <use Figure/Interpolation.png>
-Package pdftex.def Info: Figure/Interpolation.png  used on input line 498.
-(pdftex.def)             Requested size: 166.44867pt x 55.48409pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 498--498
- [][]$[]$ 
- []
-
+Package pdftex.def Info: Figure/Interpolation.png  used on input line 658.
+(pdftex.def)             Requested size: 332.89735pt x 110.96817pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1402,16 +1354,11 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [22
 
  <./Figure/Interpolation.png>]
-<Figure/MPI_Selection.png, id=748, 395.3169pt x 345.6915pt>
-File: Figure/MPI_Selection.png Graphic file (type png)
-<use Figure/MPI_Selection.png>
-Package pdftex.def Info: Figure/MPI_Selection.png  used on input line 518.
-(pdftex.def)             Requested size: 166.44867pt x 145.55339pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 518--518
- [][]$[]$ 
- []
-
+<Figure/paste-60.png, id=812, 1237.62375pt x 482.80376pt>
+File: Figure/paste-60.png Graphic file (type png)
+<use Figure/paste-60.png>
+Package pdftex.def Info: Figure/paste-60.png  used on input line 675.
+(pdftex.def)             Requested size: 332.89735pt x 129.86516pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1419,17 +1366,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [23
 
- <./Figure/MPI_Selection.png>]
-<Figure/paste-60.png, id=778, 1237.62375pt x 482.80376pt>
-File: Figure/paste-60.png Graphic file (type png)
-<use Figure/paste-60.png>
-Package pdftex.def Info: Figure/paste-60.png  used on input line 537.
-(pdftex.def)             Requested size: 166.44867pt x 64.93257pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 537--537
- [][]$[]$ 
- []
-
+ <./Figure/paste-60.png>]
+<Figure/paste-48.png, id=840, 1230.5975pt x 247.92625pt>
+File: Figure/paste-48.png Graphic file (type png)
+<use Figure/paste-48.png>
+Package pdftex.def Info: Figure/paste-48.png  used on input line 690.
+(pdftex.def)             Requested size: 332.89735pt x 67.06581pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1437,17 +1379,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [24
 
- <./Figure/paste-60.png>]
-<Figure/paste-48.png, id=806, 1230.5975pt x 247.92625pt>
-File: Figure/paste-48.png Graphic file (type png)
-<use Figure/paste-48.png>
-Package pdftex.def Info: Figure/paste-48.png  used on input line 555.
-(pdftex.def)             Requested size: 166.44867pt x 33.5329pt.
-
-Overfull \hbox (13.77902pt too wide) in paragraph at lines 555--555
- [][]$[]$ 
- []
-
+ <./Figure/paste-48.png>]
+<Figure/Poisson.png, id=867, 469.755pt x 196.0926pt>
+File: Figure/Poisson.png Graphic file (type png)
+<use Figure/Poisson.png>
+Package pdftex.def Info: Figure/Poisson.png  used on input line 708.
+(pdftex.def)             Requested size: 332.89735pt x 138.96341pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1455,24 +1392,41 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [25
 
- <./Figure/paste-48.png>]
+ <./Figure/Poisson.png>]
+<Figure/MPI_Selection.png, id=896, 395.3169pt x 345.6915pt>
+File: Figure/MPI_Selection.png Graphic file (type png)
+<use Figure/MPI_Selection.png>
+Package pdftex.def Info: Figure/MPI_Selection.png  used on input line 722.
+(pdftex.def)             Requested size: 199.74043pt x 174.66513pt.
+
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
 
 [26
 
-]
+ <./Figure/MPI_Selection.png>]
+<Figure/pie_chart_poisson.png, id=924, 350.5095pt x 393.3897pt>
+File: Figure/pie_chart_poisson.png Graphic file (type png)
+<use Figure/pie_chart_poisson.png>
+Package pdftex.def Info: Figure/pie_chart_poisson.png  used on input line 750.
+(pdftex.def)             Requested size: 133.1569pt x 149.44762pt.
+
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
 
 [27
 
-]
+ <./Figure/pie_chart_poisson.png>]
+<Figure/dambreak_wall.png, id=951, 1324.95pt x 1264.725pt>
+File: Figure/dambreak_wall.png Graphic file (type png)
+<use Figure/dambreak_wall.png>
+Package pdftex.def Info: Figure/dambreak_wall.png  used on input line 767.
+(pdftex.def)             Requested size: 216.38124pt x 206.52853pt.
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\translate ' on input line 583.
+Overfull \vbox (10.3139pt too high) detected at line 767
+ []
 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1481,12 +1435,56 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 
 [28
 
-]
+ <./Figure/dambreak_wall.png>]
+<Figure/Exagoop.png, id=978, 764.6166pt x 165.0165pt>
+File: Figure/Exagoop.png Graphic file (type png)
+<use Figure/Exagoop.png>
+Package pdftex.def Info: Figure/Exagoop.png  used on input line 788.
+(pdftex.def)             Requested size: 332.89735pt x 71.84453pt.
+<Figure/paste-33.png, id=979, 642.4pt x 481.8pt>
+File: Figure/paste-33.png Graphic file (type png)
+<use Figure/paste-33.png>
+Package pdftex.def Info: Figure/paste-33.png  used on input line 788.
+(pdftex.def)             Requested size: 133.1569pt x 99.86504pt.
+
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
  []
 
 [29
+
+ <./Figure/Exagoop.png> <./Figure/paste-33.png>]
+Overfull \hbox (1.77895pt too wide) has occurred while \output is active
+[][]\T1/cmss/m/n/5 , 
+ []
+
+[30
+
+]
+Overfull \hbox (1.77895pt too wide) has occurred while \output is active
+[][]\T1/cmss/m/n/5 , 
+ []
+
+[31
+
+]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\translate ' on input line 849.
+
+
+Overfull \hbox (1.77895pt too wide) has occurred while \output is active
+[][]\T1/cmss/m/n/5 , 
+ []
+
+[32
+
+]
+Overfull \hbox (1.77895pt too wide) has occurred while \output is active
+[][]\T1/cmss/m/n/5 , 
+ []
+
+[33
 
 
 ]
@@ -1499,42 +1497,39 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 \tf@snm=\write8
 \openout8 = `slides.snm'.
 
-
-
-Package natbib Warning: There were undefined citations.
-
-(./slides.aux)
+ (./slides.aux)
 Package rerunfilecheck Info: File `slides.out' has not changed.
-(rerunfilecheck)             Checksum: BCDDAD5475A9A9DD78FE23903FDEBC90;1064.
+(rerunfilecheck)             Checksum: 5335D6FD50E8AC11E7ABD27D4C50FE43;3138.
  ) 
 Here is how much of TeX's memory you used:
- 28415 strings out of 477525
- 553286 string characters out of 5832489
- 1863330 words of memory out of 5000000
- 47880 multiletter control sequences out of 15000+600000
- 524894 words of font info for 58 fonts, out of 8000000 for 9000
+ 28506 strings out of 477525
+ 554743 string characters out of 5832489
+ 1866330 words of memory out of 5000000
+ 47947 multiletter control sequences out of 15000+600000
+ 524876 words of font info for 58 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
  128i,16n,122p,381b,805s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmss8.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cm/cmssi10.pfb></usr/share/texlive/texmf-dist/fonts/type1
-/public/amsfonts/cm/cmssi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/publi
-c/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
-onts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/sy
-mbols/msam10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsi1000.pfb></u
-sr/share/texmf/fonts/type1/public/cm-super/sfss0500.pfb></usr/share/texmf/fonts
-/type1/public/cm-super/sfss0700.pfb></usr/share/texmf/fonts/type1/public/cm-sup
-er/sfss0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss0900.pfb></us
-r/share/texmf/fonts/type1/public/cm-super/sfss1000.pfb></usr/share/texmf/fonts/
-type1/public/cm-super/sfss1200.pfb></usr/share/texmf/fonts/type1/public/cm-supe
-r/sfsx0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1000.pfb></usr
-/share/texmf/fonts/type1/public/cm-super/sftt0800.pfb>
-Output written on slides.pdf (29 pages, 9262067 bytes).
+f-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmss8.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmssi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
+/amsfonts/cm/cmssi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
+nts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm
+/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/m
+sam10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsi1000.pfb></usr/shar
+e/texmf/fonts/type1/public/cm-super/sfss0500.pfb></usr/share/texmf/fonts/type1/
+public/cm-super/sfss0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss
+0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss0900.pfb></usr/share
+/texmf/fonts/type1/public/cm-super/sfss1000.pfb></usr/share/texmf/fonts/type1/p
+ublic/cm-super/sfss1200.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx0
+500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1000.pfb></usr/share/
+texmf/fonts/type1/public/cm-super/sftt0800.pfb>
+Output written on slides.pdf (33 pages, 8364546 bytes).
 PDF statistics:
- 1056 PDF objects out of 1200 (max. 8388607)
- 894 compressed objects within 9 object streams
- 89 named destinations out of 1000 (max. 500000)
- 273 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1238 PDF objects out of 1440 (max. 8388607)
+ 1066 compressed objects within 11 object streams
+ 112 named destinations out of 1000 (max. 500000)
+ 398 words of extra memory for PDF output out of 10000 (max. 10000000)
 

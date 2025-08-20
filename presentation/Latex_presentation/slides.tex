@@ -8,6 +8,7 @@
 \usepackage[super,square,sort&compress]{natbib}
 \usepackage{svg}
 \usepackage[T1]{fontenc}
+%\usepackage{enumitem}
 
 %\usepackage[utf8]{inputenc}
 %\usepackage[TS1,T1]{fontenc}
@@ -32,25 +33,30 @@
 
 
 \begin{document}
-\title[{\tt email@mbd.rwth-aachen.de change!!!}]{\textcolor{rwth-blue}{Software Lab Computational Engineering Science} \vspace{.2cm} \\ {\small Implementation of the Material Point Method (MPM) im AMReX }}
+\title[{\tt email@mbd.rwth-aachen.de change!!!}]{\textcolor{rwth-blue}{Software Lab Computational Engineering Science} \vspace{.2cm} \\ {\small Implementation of the Material-Point-Method (MPM) im AMReX }}
 \author[ ]{Lukas Beuscher \quad Leif Nelissen \quad Theo Glaesser \quad Tara Albrecht}
 \institute[Projectwork CES]{
 {Chair of Methods for Model-based Development in Computational Engineering (MBD)} \\ RWTH Aachen University \vspace{.5cm}
 }
-\date[]{August 2025}
+\date[]{September 2025}
 
 \begin{frame}[plain]
 \titlepage
 \end{frame}
 
+
 \begin{frame}
-	\frametitle{Contents}
-\vspace*{1\baselineskip}
-\tableofcontents
+    \frametitle{Contents}
+    \vspace*{1\baselineskip}
+    \scriptsize % oder \tiny, \footnotesize
+    \tableofcontents
 \end{frame}
 
 \section{Introduction}
-
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%say:Wer sind wir: Lukas, Leif, Theo and Tara
+%say:was machen wir: CES Bachelor Projektarbeit
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{TODO}
 
 \begin{frame}
@@ -59,11 +65,11 @@
 	\textcolor{rwth-blue} {\textbf{TODO}}
 	\vspace{0.5cm}
 	TODO:
-	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen) 
-	(welche Bilder und Inhalte fehlen noch?)(inclusion of gradn in predictor already?)
+	-geeandertes Bild MPM, staggered gris, Collocated grid einfuegen
+	-inhalt/ Bild advection of pressure einfuegen
 	-roter faden
-	-woher kommt documentation?
-	-zitationen einfuegen (\cite())
+	-woher kommt documentation auf der Webseite?
+	-zitationen einfuegen und alle unsere quellen aus der Thesis untern einfuegen%(\cite())
 	-einheitliche Gross-klein schreibung am Satzanfang, ueberschriften und bei Bild unterschriften
 \end{frame}
 
@@ -71,219 +77,508 @@
 
 \begin{frame}
 \frametitle{Introduction \\
-	\small \color{rwth-blue} About Our Project}
-	\begin{columns}
-		\begin{column}{0.5\textwidth}
-			\\ \includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
-			\centering
-			\\ \hspace{0.0cm}\textbf{comparison}  \cite{avt_distill}
-		\end{column}
-		\begin{column}{0.5\textwidth}
-			\\ \hspace{0.4cm}
-			Wer sind wir: Lukas, Leif, Theo and Tara
-			was machen wir: CES Bachelor Projektarbeit
-			(wo sind wir)
-			(wie sind wir)
-			was ist das ziel: a simulation code for free surface flows for 
-			was haben wir gemacht
-			unsere reise geht los:
-
-			-why relevant: typical problems free surface flow
-			-solve incompressible simplified Navier stokes equation in 3D
-			\centering
-			\\ \hspace{0.4cm}\textbf{...}
-		\end{column}
-	\end{columns}
-
+	\small \color{rwth-blue} About Our Project}	
+	\includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
+	\centering
+	\\ \vspace{0.1cm}\textbf{Comparable simulation from Exagoop} %TODO \cite{Exagopp} 		
+	\\ \hspace{0.4cm}		
+	\begin{itemize}
+		\item Simulation of free surface flows 
+		\item In AMReX framework 
+		\item Using a Material-Point-Method 
+	\end{itemize}
+	
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	%say: why relevant: typical problems free surface flow (floodings, landslides, metal casting)
+	%say: importance for flooding and landslides especially due to climate change
+	%say: for that we solve incompressible simplified Navier stokes equation in 3D
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	
 \end{frame}
 
 
-\subsection{MPM Introduction}
+\subsection{State Of The Art}
 
 \begin{frame}
 	\frametitle{Introduction \\
-		\small \color{rwth-blue} Essential Technical Background}
-		\\
-		\vspace{0.2cm}
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{general MPM Steps}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				Grid and Particle Based before now combined
-				(Was ist MPM)
-				(Wie funktioniert es)
-				Vor- + Nachteile
-				-> MPM
+		\small \color{rwth-blue} Mixed Lagragian Eularian Methods}
+		%say: Grid(Eularian) only and Particle(Lagragian) only based methods before like (FVM, FEM, SPH) 
+		%say: now combined Lagragian - Eularian methods (PIC, FLIP and MPM) -> we use MPM
+		Material-Point-Method (MPM): combination of eularian and lagragian view
+		\\ \vspace{0.3cm}
+		\textcolor{rwth-blue} {\textbf{Advantages and disadvantages}}
+		%TODO: Bild?
+		
+		
+		\begin{itemize}
+			\item [\textcolor{green}{+}] better with large deformations 
+			%say: because: grid: grid doesnt change with defomation and stress tensor normally
+			%say: because: particle based has particle cluster/ high density which creates high pressures 
+			%say: e.g. in SPH as spatial distribbution of particles ~ density ~ density gradient ~ pressure -> extremely high -> unstable
+			\item [\textcolor{green}{+}] numerical diffusion reduced (compared to grid methods) 
+			%say: because non linear advection term is not discretized on a mesh -> particles positional updates include advection
+			\item [\textcolor{green}{+}] easier to take derivatives and to parallelize (compared to particle methods)
+			%say: derivatives: nearest neighbors used in particle methods to calculate derivatives -> simply FEM/ FD on the mesh
+			%say: parallelization: due to reduced dependencies and more structure due to the derivative calculations on the grid
+			\item [\textcolor{red}{-}] boundary conditions more complex
+			\item [\textcolor{red}{-}] interpolation between grid and particles 
+			%say: inexact because every interpolation includes a numerical error
+			\item [\textcolor{red}{-}] calculations on particles and grid needed
+			%say: more calculations and therefore calculation time needed as well as more memory needed
+		\end{itemize}
+
+		%TODO \cite{Quellen aus dem Teil in der Thesis}
 				
-			\end{column}
-		\end{columns}
 \end{frame}
 
 \section{Numerical Methods}
 
-\subsection{...}
+\subsection{MPM}
 
 
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
 		\small \color{rwth-blue} General MPM Steps}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
 		
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} 
+		\centering
+		
+		%say: Interpolate velocities and positions from Particles-to-Grid (P2G)
+		%say: Calculate forces and acceleration on the grid
+		%say: Interpolate acceleration from Grid-to-Particles (G2P)
+		%say: Calculate new positions of the particles
+				
+		%say: the interpolations and the calculations on the grid will be explained in further detail in the following slides
+\end{frame}
+
+
+\subsection{Interpolations}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} G2P And P2G Interpolations}
+		\centering
+		
+		\textcolor{rwth-blue} {\textbf{Grid-to-Particle interpolation (G2P)}}
+		%say: linear interpolations for pressure and velocity/ acceleration
+		%say: from the grid cell to every particle within a certain radius 
+		%say: For Grid to Partcile Interpolations the two major approaches are PIC and FLIP
+		\vspace{0.5cm}
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} \cite{avt_extract}
 				\centering
-				
+				\\ \vspace{0.1cm}\textbf{PIC velocity interpolation}
+				$$ \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1}) $$
+				%TODO \cite{PIC}
+				%say: Particle in Cell Method (PIC) interpolates velocity directly
+				%say: advantages: simplicity of the Method, numerical stability -> used for stable fluid behaviour with low details
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
 				\centering
-				
+				\\ \vspace{0.1cm}\textbf{FLIP velocity/ acceleration interpolation}
+				$$ \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n}) $$
+				%TODO \cite{FLIP}
+				%say:Fluid implicit Particle Method (FLIP)
+				%say: interpolates only the difference of the velocities from the grid from this step and
+				%say: ... the previous step and adds this value to the previous velocity of the particle
+				%say: ... This is equivalent of an interpolation of the acceleration 
+				%say: advantages: high detail but tends to be numerically instable -> used for high detail flow such as waves breaking
 			\end{column}
 		\end{columns}
+		%say: we used a FLIP only approach as is done in (i.e in Weakly compressible MPM \cite{WCMPM}) as it is more accurate than PIC 
+		%say: ...and more physical-> but also less unstable
+		%say: linear interolation of PIC-FLIP often used in newer implementations (IMPM \cite{iMPM} 
+		
+		\vspace{1.1cm}
+		\centering
+		\textcolor{rwth-blue} {\textbf{Particle-to-Grid interpolation (P2G)}}
+		%say: linear interpolations and summations of momentum (and mass analogously) 
+		$$ \vec{p}_{i}^{n} \mathrel{+{=}} I_{P2G}(\vec{p}_p^{n}) $$
+		%say: the summation and weighting with the weights of the particles allows for physically accurate interpolation of the momentum 
+		%say: ...this also ensures the momentum conservation
+		%say: to get the velocity at each grid point we simply divide by the sum of the analogously interpolated weights of the particles at each grid point 
+		
 \end{frame}
 
+\subsection{Fractional Step}
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
-		\small \color{rwth-blue} Fractional Step Method}
-		\textcolor{rwth-blue}{\textbf{Decoupling Pressure and Velocities}}
+		\small \color{rwth-blue} Fractional Step Method (Calculation On Grid)}
+		\centering
+		\textcolor{rwth-blue} {\textbf{Decoupling pressure and velocities}}
 		
+		\centering
+	    \vspace{0.1cm}\textbf{Mass conservation from incompressible navier stokes equation}
+		$$ \nabla \cdot (\vec{u}) =0  $$
+		$\downarrow$ 
+		$$\nabla \cdot (\overrightarrow{\text{momentum equations}}) =0  $$
+		%TODO \cite{die Quelle aus der Thesis}
+		%say: divergence free-equation applied onto momentum equations 	
+				
+\end{frame}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Fractional Step Method (Calculation On Grid)}
+		\centering
+		%say: this result into the following methods (both can be derived from that)
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
-				$$ \nabla \cdot (momentumequations) =0  $$
+				\centering\hspace{0.0cm}\textbf{Incompressible Material-Point-Method (iMPM)}
+				%TODO: \cite{iMPM}
+				\begin{itemize}
+					\item Predictor:
+					$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t (\displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g}) $$ 
+					%say: predictor step
+					\item Poisson equation:
+					$$ \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
+					%say: solve poisson solver with given rhs
+					\item Corrector:
+					$$ \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p^{n+1} $$
+					%say: corrector step
+				\end{itemize}
 				
 			\end{column}
 			\begin{column}{0.5\textwidth}
-				Was ist MPM
-				Wie funktioniert es
-				Vor- + Nachteile
-				\centering
 				
-			\end{column}
-		\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Numerical Methods \\
-		\small \color{rwth-blue} Fractional Step Method}
-		\textcolor{rwth-blue}{\textbf{iMPM And Our Method}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				incompressible Material Point Method (iMPM)
-				$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*} $$
-				$$ \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n} $$
-				$$ \nabla^2 p^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				Our Method 
-				$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t \vec{H}^{*} $$
-				$$ \vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g} $$
-				$$ \nabla^2 p_{corr}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
-				
-			\end{column}
-		\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Numerical Methods \\
-	\small \color{rwth-blue} Collocated Grid}
-	\textcolor{rwth-blue}{\textbf{Oscillating pressure gradients}}
-	\begin{columns}
-		\begin{column}{0.5\textwidth}
-			\\ \vspace{0.2cm}
-			\includegraphics[width=1.0\textwidth]{Figure/collocated_grid.png} \cite{avt_extract}
-			\centering
-			\\ \vspace{0.1cm}\textbf{Collocated Grid}
-		\end{column}
-	  	\begin{column}{0.5\textwidth}
-			\centering
-			\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_gradi.png} 
-			\centering
-			\\ \vspace{0.1cm}\textbf{gradients of oscillating pressure fields}
-	  	\end{column}
-	  
-	\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Numerical Methods \\
-		\small \color{rwth-blue} Staggered Grid}
-		
-		\begin{columns}
+				\centering\hspace{0.0cm}\textbf{Our method }
+				\begin{itemize}
+					\item Predictor:
+					$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t ( \textcolor{rwth-green}{ -\frac{1}{\rho}\nabla p^{n} } + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}) $$
+					%say: predictor step
+					%say: ~98\% time poisson (seen in Validation) -> better predictor important -> grad(p^n) already in predictor included
+					%say: predictor also used in FEM @ryzhakov_fem_2018 and FD @goda_fd_1979 
+					%TODO \cite{@ryzhakov_fem_2018,@goda_fd_1979}
+					\item Poisson equation:
+					$$ \nabla^2 p_{ \textcolor{rwth-green} { corr }}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
+					%say: solve poisson solver with given rhs
+					%say: only pressure correction term as the old pressure is included in the predictor term 
+					\item Corrector:
+					$$ \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p_{\textcolor{rwth-green} { corr }}^{n+1} $$
+					%say: corrector step
+				\end{itemize}
 			
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/staggered_grid.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Staggered Grid}
+				%say: we only linearly interpolated the pressure and advected it with the particles as we wanted to avoid ...
+				%say: ...the pressure distribution to be at the old spatial positions -> there might be no particles left at this position after the advection and oly a high pressure
 			\end{column}
-			\begin{column}{0.5\textwidth}
-				\centering
-				\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_wlines.png} 
-				\centering
-				\\ \vspace{0.1cm}\textbf{gradients of oscillating pressure fields}
-				
-			  \end{column}
 		\end{columns}
 \end{frame}
+
+
+\subsection{Surface Tracking}
+
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
 	\small \color{rwth-blue} Surface Tracking}
-	\textcolor{rwth-blue}{\textbf{Level Set method}}
+	%say: Particles can be moved now but an important part is still missing as the project focusses on free surface flows
+	%say: the conditions at the free surface and the tracking of this free surface 
+	
+	\vspace{0.2cm}
+	\centering
+	\includegraphics[width=0.8\linewidth]{Figure/forces_surface.png} 
+	\centering
+	\\ \vspace{0.1cm}\textbf{Forces on the free surface }
+	%say: in order to ensure the momentum conservation along the surface we apply boundary conditions there for the pressure
+		
+	  
+	\vspace{0.2cm}
+	$$ p_i^{surface} = p^{air} + \sigma_i^{surface} $$
+	%say: surface pressure boundary condition is applied in negative direction of f1 (the surface normal)
+	%say: the surface tension is modelled/calculated from the curvature of the free surface (and therefore from divergence of the surface normal
+	%say: which is the gradient of the level set function phi) and a surface tension coefficient
+	%say: and the pressure in tangential direction is assumed to be zero
+
+	%say: later applied using embedded boundaries in the Poisson solver
+
+	%TODO: \cite{Quelle Pressure Free surface Thesis}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Surface Tracking}
+	%say: also some additional features were needed to correctly approximate and simulate the free surface flows without instabilities
+	%say: surface tracking essential to apply boundary conditions at the free surface and therefore create a free surface simulation
+	%say: only this way we can apply surface tension and pressure boundary conditions at the free surface
+	\centering\textcolor{rwth-blue}{\textbf{Level set method}}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/level_set_circle.png} 
+		\includegraphics[width=0.6\linewidth]{Figure/level_set_circle.png} 
 		\centering
-			\\ \vspace{0.1cm}\textbf{signed distanec function calculation }
+			\\ \vspace{0.1cm}\textbf{Signed distance function calculation }
 	  \end{column}
 	
 	  \begin{column}{0.5\textwidth}
 		\centering
 		\includegraphics[width=0.9\linewidth]{Figure/level_set_boundary.png} 
 		\centering
-			\\ \vspace{0.1cm}\textbf{combined signed distance function }
+			\\ \vspace{0.1cm}\textbf{Combined signed distance functions }
 	  \end{column}
 	\end{columns}
+	%say: signed distance functions are a good approximationn of a free surface
+	%say: signed distance function assigns a signed distance to every position regarding one particles position
+	%say: the combined signed distance function takes the minimal value across all (or all close) particle positions
+	%say: this way we can track the free surface which is situated at the posistions where phi =0
+	%say: for  phi<0 we assume the grid point is within the water phase and 
+	%say: for phi>0 we can assume the position is outside of the liquid/water and in gas/air phase 
+	%say: only initial signed distance function is calculated that way. Afterwards phi is updated using the following PDE:
+	\vspace{1.0cm}\textbf{Update functions for $\phi$}:
+	\\ \vspace{0.1cm} 1) $ \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0 $
+	%say: first iteration over artificial timesteps to normalize gradient phi again 
+	\\ \vspace{0.1cm} 2) $ \frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0 $
+	%say: and after that: phi updated every timestep by solving the equation for phi using a time stepping scheme 
+	%TODO: \cite{iMPM}
 \end{frame}
 
+
+\subsection{Grid Structure}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Numerical Difficulties: Collocated Grid}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\\ \vspace{0.2cm}
+			\includegraphics[width=1.0\textwidth]{Figure/collocated_grid.png} 
+			\centering
+			\\ \vspace{0.1cm}\textbf{Collocated grid}
+		\end{column}
+	  	\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_gradi.png} 
+			\centering
+			\\ \vspace{0.1cm}\textbf{Gradients of oscillating pressure fields}
+	  	\end{column}
+	  
+	\end{columns}
+	%say: also some general numerical instabilities occur when calculationg graddients on a grid.
+	%say: storing and calculating the velocities, the pressure and their gradients at the same position on the grid leads to numerical instabilities 
+	%say: the above shown example is  just a typical example of what cases might cause large problems
+	%say: there are also methods to stabilize simulations and calculations on collocated Grids
+	%say: in example the Rhie chow interpolation ( \cite{Rhie_Chow}) stabilizes these issues in many cases 
+	%say: but more commonly a different more stable approach is used
+\end{frame}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Numerical Difficulties: Staggered Grid}
+		
+		\begin{columns}
+			
+			\begin{column}{0.5\textwidth}
+				\\ \vspace{0.2cm}
+				\includegraphics[width=1.0\textwidth]{Figure/staggered_grid.png} 
+				\centering
+				\\ \vspace{0.1cm}\textbf{Staggered grid}
+			\end{column}
+			\begin{column}{0.5\textwidth}
+				\centering
+				\includegraphics[width=0.9\linewidth]{Figure/checkerboard_pressure_wlines_new.png} 
+				\centering
+				\\ \vspace{0.1cm}\textbf{Gradients of oscillating pressure fields}
+				
+			  \end{column}
+		\end{columns}
+		%TODO: \cite{staggered Grid QUelle aus Thesis}
+\end{frame}
+
+\subsection{Stability}
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Stability}
+	\centering\textcolor{rwth-blue}{\textbf{CFL condition for grids}}
+	
+	\hspace{0.0cm}\includegraphics[width=0.8\linewidth]{Figure/CFL_condition.png} 
+	\centering
+	$$ \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1 $$
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	%say: no general stability criteria for mixed Lagragian/ Eularian Methods like MPM
+	%say: typically: for explicit time integrators stability checked with cfl condition : based on max speed -> determines maximal timestep
+	%say: but not a necessary condition 
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	 %TODO: \cite{CFL Quellen aus der Thesis}
+\end{frame}
 
 \section{Implementation}
 
-%TODO: AMREX Slide Einfuegen
 
+\subsection{AMReX}
 
 
 \begin{frame}
 	\frametitle{Implementation \\
-	\small \color{rwth-blue} Fractional Step Method}
+	\small \color{rwth-blue} AMReX}
+	%say: name: AMReX = Adaptive Mesh Refinement eXtended
+
+	\centering
+	\hspace{0.0cm}\includegraphics[width=0.7\linewidth]{Figure/mesh_refinement.png} 
+		
+	\hspace{2.0cm}\begin{itemize}
+		
+		\item Mesh refinement possibilities
+		%say: for structured grids -> this made AMReX so popular in the first place
+		%say: mesh refinements are desirable if the simulations are meant to be enhanced / simulated in more detail by increasing the accuracy in certain regions
 	
+		\item parallelization on GPU, CPU and with MPI possible
+		%say: Abstracts MPI and other parallelisation concerns
+		%say: creates highly parallelizable infrastructure with features such as Ghost Cells which will be explained later on
+		%say: and also: AMReX is architecure independent
+		%say: we used it on the CLAIX HPC Cluster
+		
+	\end{itemize}
+	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
+	 
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Requirements For MPM In AMReX}
+	\centering
+	\hspace{-0.4cm}\includegraphics[width=1.0\linewidth]{Figure/particle_grid_datastructure.png} 
+
+	\hspace{2.0cm}
+	\begin{itemize}
+		%Level Set?
+		
+		\item [\textcolor{green}{$\checkmark$}] Datastructures for staggered grids and particles
+		%say: such as: Particle Container, Multifab (1 and 2 as we have a staggered grid and we need two grids or multifabs)
+		%say: also communication between them, calucluations and updates of each of the seperately and even communication across different MPI ranks 
+		%say: this allows the porpagation of the fractional step equations and therefore the calculations for 
+		%say: the mass und momentum conservation of the Navier Stokes equations
+		%say: Also these datastructures are structured in block like fasion to distribute them well onto different MPI ranks and therefore allow for a good parallelization
+		
+		\item [\textcolor{green}{$\checkmark$}] Level Set and poisson solver for embedded boundaries
+		%say: Boundarie Values can be applied at changing boundary positions like free surfaces
+		%say: therefore possiblity of accurate free surface tracking
+		
+	\end{itemize}
+	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
+	 
+\end{frame}
+
+
+%\subsection{Fractional Step In AMReX}
+%
+%\begin{frame}
+%	\frametitle{Implementation \\
+%	\small \color{rwth-blue} Fractional Step Method In AMReX}
+%	\centering
+%	\hspace{-1.7cm}\includegraphics[width=1.1\linewidth]{Figure/graph_frac_step_amrex.png} 
+%	\centering
+%		%\\ \vspace{0.1cm}\textbf{fractional step implementation for MPM in AMReX}
+%	
+%	
+%	%say: P2G: momentum interpolated as it weights the velocity with their mass and we ensure the momentum conservation
+%	%say: calculations of forces/accelerations -> predictor, Poisson solver, Corrector -> calculates acceleration at every grid point
+%	%say: Multifabs: MF1 and MF2 to store velocities and pressure seperately -> staggered grid as mentioned before
+%	%say: G2P: Flip: interpolation of acceleration
+%	%say: interpolation and advection of the pressure
+%	%say: update the velocity and the position of the Particles	 
+%\end{frame}
+
+
+\subsection{Boundary Conditions}
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Positional And Velocity Boundary Conditions}
 	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/graph_frac_step_amrex.png} 
-		\centering
-			\\ \vspace{0.1cm}\textbf{fractional step method for MPM in AMReX}
-	  \end{column}
+
+		\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Figure/wall_bounce.png} 
+			\centering
+				\\ \vspace{0.1cm}\textbf{Elastic bounce}
+			
+			\end{column}
+		\begin{column}{0.5\textwidth}
+			\centering
+			\includegraphics[width=1.0\linewidth]{Figure/elastic_bounce.png} 
+			\centering
+				\\ \vspace{0.1cm}\textbf{Partially elastic bounce}
+			
+	  	\end{column}
 	
 	\end{columns}
+	%TODO: \cite{bounce BC Quelle aus Thesis}
+	%say: only the velocity in the direction normal to the wall is flipped and if it is partially elastic only, the value of the 
+	%say: velocity in that direction is also reduced (energy is lost during the bounce)
 \end{frame}
 
 \begin{frame}
 	\frametitle{Implementation \\
-	\small \color{rwth-blue} Box Boundaries}
-	\textcolor{rwth-blue}{\textbf{Without Ghost Cells}}
+	\small \color{rwth-blue} Pressure Boundary Conditions}
+	
+	\centering
+	\includegraphics[width=0.9\linewidth]{Figure/pressure_BC_wall.png} 
+	\centering
+		\\ \vspace{0.1cm}\textbf{Boundary condition at the wall}
+
+	$\frac{\partial p^{wall}}{\partial x} = 0$
+	$\rightarrow$ 
+	$\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$
+	$\rightarrow$
+	$p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
+	%TODO: \cite{Pressure BC Wall Thesis Quelle}
+		
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Pressure Boundary Conditions}
+	%say: the boundary conditions on the free surface that were mentioned before have to applied in the following way through an extrapolation
+	\vspace{0.1cm}
+	\includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} 
+	\centering
+		\\ \vspace{0.1cm}\textbf{Boundary condition at the free surface }
+
+	\begin{columns}
+	  \begin{column}{0.3\textwidth}
+		\centering
+		\includegraphics[width=0.9\linewidth]{Figure/forces_surface.png} 
+		\centering
+			\\ \vspace{0.0cm}\textbf{\tiny Forces on the free surface }
+		
+	  \end{column}
+	  \begin{column}{0.7\textwidth}
+	    \centering
+		$$ p_i^{surface} = p^{air} + \sigma_i^{surface} $$
+		
+		\vspace{0.3cm}
+		\centering
+		$ p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta} $ with $\beta = |\frac{\Delta x_1}{\Delta x}|$
+		%say: to apply the pressure at pi_ghost an extrapolation has to be done as we only know the boundary condition for p_surface and for our value inside the fluid
+
+	  
+		\end{column}
+	\end{columns}
+	
+	%TODO: \cite{Quelle Pressure Free surface Thesis}
+\end{frame}
+
+
+\subsection{Ghost Cells}
+
+
+\begin{frame}
+	\frametitle{Implementation \\
+	\small \color{rwth-blue} Issue: Box Boundaries}
+	%say: One major issue that occured during the Implementation was the occurence of these Scanlines
+	%say: this issue arose from the structure of the datastructures of AMReX. AMReX utilizes Boxes in which the data is handled and calculated locally
+	%say: This is done because these boxes can later be distributes onto different MPI ranks and the calculations can be wel parallelized
+	%say: But the communication between these boxes especially at the Box Boundaries is crucial
+	%say: Therefore Ghost Cells were introduced into AMReX and into our implementation 
+	\centering\textcolor{rwth-blue}{\textbf{Without ghost cells}}
+	\\ \vspace{0.1cm}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
@@ -301,29 +596,30 @@
 	\end{columns}
 \end{frame}
 
-\begin{frame}
-	\frametitle{Implementation \\
-		\small \color{rwth-blue} Box Boundaries}
-		\textcolor{rwth-blue}{\textbf{Without Ghost Cells}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/ScanLinesPartikel.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Scanlines on particles}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				soll das weg einfach?
-				
-			\end{column}
-		\end{columns}
-\end{frame}
+%\begin{frame}
+%	\frametitle{Implementation \\
+%		\small \color{rwth-blue} Box Boundaries}
+%		\textcolor{rwth-blue}{\textbf{Without Ghost Cells}}
+%		
+%		\begin{columns}
+%			\begin{column}{0.5\textwidth}
+%				\\ \vspace{0.2cm}
+%				\includegraphics[width=1.0\textwidth]{Figure/ScanLinesPartikel.png} 
+%				\centering
+%				\\ \vspace{0.1cm}\textbf{Scanlines on particles}
+%			\end{column}
+%			\begin{column}{0.5\textwidth}
+%				soll das weg einfach?
+%				
+%			\end{column}
+%		\end{columns}
+%\end{frame}
 
 \begin{frame}
 	\frametitle{Implementation \\
-	\small \color{rwth-blue} Box Boundaries}
-	\textcolor{rwth-blue}{\textbf{Ghost Cells}}
+	\small \color{rwth-blue} Issue: Box Boundaries}
+	\centering\textcolor{rwth-blue}{\textbf{With ghost cells}}
+	\\ \vspace{0.1cm}
 	\begin{columns}
 	  \begin{column}{0.5\textwidth}
 		\centering
@@ -341,240 +637,213 @@
 		
 	  \end{column}
 	\end{columns}
+	%TODO: \cite{Quelle Ghostcells Documentation AMReX? aus Thesis}
 \end{frame}
 
-
-
-\begin{frame}
-	\frametitle{Implementation \\
-	\small \color{rwth-blue} Positional And Velocity Boundary Conditions}
-	\textcolor{rwth-blue}{\textbf{(Partially) Elastic Bounce }}
-	\begin{columns}
-
-		\begin{column}{0.5\textwidth}
-			\centering
-			\includegraphics[width=0.9\linewidth]{Figure/wall_bounce.png} 
-			\centering
-				\\ \vspace{0.1cm}\textbf{Elastic bounce}
-			
-			\end{column}
-		\begin{column}{0.5\textwidth}
-			\centering
-			\includegraphics[width=0.9\linewidth]{Figure/elastic_bounce.png} 
-			\centering
-				\\ \vspace{0.1cm}\textbf{Partially elastic bounce}
-			
-	  	\end{column}
-	
-	\end{columns}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Implementation \\
-	\small \color{rwth-blue} Pressure Boundary Conditions}
-	\begin{columns}
-	  \
-	
-		\begin{column}{0.5\textwidth}
-			\centering
-			\includegraphics[width=0.9\linewidth]{Figure/pressure_BC_wall.png} 
-			\centering
-				\\ \vspace{0.1cm}\textbf{Boundary condition at the wall}
-			
-	  	\end{column}
-	\end{columns}
-\end{frame}
-
-
-
-\begin{frame}
-	\frametitle{Implementation \\
-	\small \color{rwth-blue} Pressure Boundary Conditions}
-	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/forces_surface.png} 
-		\centering
-			\\ \vspace{0.1cm}\textbf{Forces on the free surface }
-		
-	  \end{column}
-	  \begin{column}{0.5\textwidth}
-	    \centering
-	    \includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} 
-	    \centering
-		  \\ \vspace{0.1cm}\textbf{Boundary condition at the free surface }
-	  
-		\end{column}
-	\end{columns}
-\end{frame}
 
 \section{Validation}
 
 
-\begin{frame}
-	\frametitle{Validation \\
-	\small \color{rwth-blue} Dam Break Scenarios}
-	\textcolor{rwth-blue}{\textbf{Set Up}}
-	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/paste-55.png} 
-		\centering
-		  \\ \vspace{0.1cm}\textbf{ Size and positioning}
-		
-	  \end{column}
-
-	  \begin{column}{0.5\textwidth}
-		\includegraphics[width=0.9\linewidth]{Figure/paste-59.png} 
-		\centering
-		  \\ \vspace{0.1cm}\textbf{Boundaries }
-	  
-	\end{column}
-	
-	\end{columns}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Validation \\
-		\small \color{rwth-blue} Reference Simulations}
-		\textcolor{rwth-blue}{\textbf{Dam Break}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/Exagoop.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Simulation from Exagoop}
-				%TODO: Quelle
-			\end{column}
-			
-			\begin{column}{0.5\textwidth}
-				\centering
-				\includegraphics[width=0.9\linewidth]{Figure/paste-33.png} 
-				\centering
-				\\ \vspace{0.1cm}\textbf{Reference data}
-				%TODO: Quelle
-				
-			\end{column}
-		\end{columns}
-\end{frame}
-
-
-
-\begin{frame}
-	\frametitle{Validation \\
-		\small \color{rwth-blue} Poisson Solver}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/Poisson.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Poisson for \[\Delta u = 1\] }
-			\end{column}
-		
-		\end{columns}
-\end{frame}
+\subsection{Interpolation}
 
 
 \begin{frame}
 	\frametitle{Validation \\
 		\small \color{rwth-blue} Interpolation}
-		\textcolor{rwth-blue}{\textbf{Particle-to-Grid (P2G) and Grid-to-Particle (G2P)}}
 		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/Interpolation.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{P2G and G2P}
-			\end{column}
-		
-		\end{columns}
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/Interpolation.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Particle-to-Grid (P2G) and Grid-to-Particle (G2P) interpolation}
+			
 \end{frame}
 
 
-\begin{frame}
-	\frametitle{Validation \\
-		\small \color{rwth-blue} Parallelization}
-		\textcolor{rwth-blue}{\textbf{Extraction}}
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/MPI_Selection.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Distribution onto MPI ranks}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				%TODO: calculation time Poisson vs Rest
-				
-			\end{column}
-		\end{columns}
-\end{frame}
+\subsection{Boundaries, Diffusion And External Forces}
+
 
 \begin{frame}
 	\frametitle{Validation \\
 		\small \color{rwth-blue} Diffusion And Elastic Boundaries}
 	
-		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/paste-60.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Diffusion of particles}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				...
-				
-			\end{column}
-		\end{columns}
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/paste-60.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Diffusive effects on particles}
+		%say: diffusive effects can be seen as the walls are fully elastic boundaries and the only way the particles can lose energy or velocity
+		%say: is through diffusive effects as every other force and effect is neglected
+		%say: therefore it can be seen that fully elastic boundaries and the modelling of diffusive effects were modelled correctly
 \end{frame}
 
 \begin{frame}
 	\frametitle{Validation \\
-		\small \color{rwth-blue} Partially Elastic Boundaries And External Forces}
+		{\small \color{rwth-blue} Partially Elastic Boundaries And External Forces}}
 		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/paste-48.png} \cite{avt_extract}
-				\centering
-				\\ \vspace{0.1cm}\textbf{Gravitation and bouncing particles}
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				...
-				
-			\end{column}
-		\end{columns}
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/paste-48.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Gravitational force and bouncing particles}
+		%say: all other effects are neglected and only the gravitational acceleration and the partially elastic boundaries affect the particles
+		%say: As the particles are bouncing as expected we can conclude that
+		%say: extrernal forces can be applied and bouncing particles/ partially elastic boundary conditions can be applied too
+
+			
 \end{frame}
+
+
+
+\subsection{Poisson}
+
+
+\begin{frame}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Poisson Solver}
+		
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/Poisson.png} 
+		\centering
+		\textbf{The right hand side (left) and the solution (right) of the poisson solver}
+		\centering		
+		\\ \vspace{0.1cm}\textbf{\[\Delta u = 1\] }
+			
+\end{frame}
+
+\subsection{Parallelization}
+
+\begin{frame}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Parallelization}
+		
+		\vspace{0.2cm}
+		\includegraphics[width=0.6\textwidth]{Figure/MPI_Selection.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Distribution onto MPI ranks}
+		% distribution onto different MPI Ranks on the CLAIX HPC Cluster of RWTH Aachen university
+			
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Calculation Time Distribution}
+		
+		%\includegraphics[width=1.0\textwidth]{Figure/amrex_time.png} 
+		\begin{itemize}
+			\item  Average total calculation time: $T_t = 8.53s$ 
+			\item  Average poisson solver calculation time: $T_p = 8.34s$ 
+			%say: average calculation time per timestep after 500 steps on an HPC Cluster Node
+			%say: for 40 particles (per cell?), 50 cells (per dimension?), on ... nodes, with ... Poisson accuracy, dt=0.01
+		\end{itemize}
+		
+		
+		\includegraphics[width=0.4\textwidth]{Figure/pie_chart_poisson.png} 
+		\centering
+		\\
+		$\rightarrow$ Importance of good predictor/convergence for poisson!
+		%say: poisson solver is global and therefore hard to parallelize
+		%say: due to the huge proportion of time the poisson solver takes a good predictor like the proposed one...
+		%say: .... which includes the old pressure information in the right hand side od the Poisson solver already
+		%say: ...the poisson solver and the calculated pressure makes sure the mass conservation is fullfilled
+		%say: ...therefore the poisson solver with the old pressure included only has to iterate less as the old pressure 
+		%say: ...already takes the predictor closer to a solution which conserves the mass 
+		%say: ... this can improve the convergence rate by a lot if it is stabilized
+				
+\end{frame}
+
+
+
+\subsection{Dam Break}
+
+
+\begin{frame}
+	\frametitle{Validation \\
+	\small \color{rwth-blue} Dam Break Scenarios}
+	\vspace{0.2cm}
+	\centering\textcolor{rwth-blue}{\textbf{Set Up}}
+	\\
+	\centering
+	\includegraphics[width=0.65\linewidth]{Figure/dambreak_wall.png} 
+	%say: definition of Size, positioning and boundaries
+	%TODO: \cite{Quelle Set Up Thesis}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Validation \\
+		\small \color{rwth-blue} Dam Break Scenarios}
+		\textcolor{rwth-blue}{\textbf{Reference simulations}}
+		
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/Exagoop.png} 
+		%say: simulation from Exagoop: Free surface flow with a damm break scenario in AMReX which we calculated and visualised on the CLAIX HPC Cluster
+		
+		%\centering
+		%\\ \vspace{0.1cm}\textbf{Simulation from Exagoop}
+		
+		\centering
+		\includegraphics[width=0.4\linewidth]{Figure/paste-33.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Reference data}
+		
+		%TODO: \cite{Quelle Reference Data und Exagoop aus Thesis}
+				
+\end{frame}
+
+
 
 
 \section{Conclusion}
 
+\subsection{What Worked Well}
+
 \begin{frame}
-\frametitle{Summary and Conclusion \\
+\frametitle{Summary And Conclusion \\
 \small \color{rwth-blue} What Worked Well}
 	\begin{itemize}
-		\item ...
-		\item ... $\rightarrow$ ...
+		
+		\item [\textcolor{green}{$\checkmark$}]  Using, initialising and calculating on particle and grid datastructure
+		\item [\textcolor{green}{$\checkmark$}]  G2P (FLIP) and P2G interpolations 
+		\item [\textcolor{green}{$\checkmark$}]  Advection, diffusion and external forces
+		\item [\textcolor{green}{$\checkmark$}]  Partially and fully elastic boundary conditions
+		\item [\textcolor{green}{$\checkmark$}]  Poisson solver 
+		\item [\textcolor{green}{$\checkmark$}]  Full parallelization on CLAIX HPC cluster 
+		\item [\textcolor{green}{$\checkmark$}]  Visualisation of resulting particle and grid structures
+		%say: also ghost cells and staggered grids wer inplemented and utilized
 		
 	\end{itemize}
 \end{frame}
 
+%(DON'T say: missing RK3-TVD, hourglass damping, different pressure BCs in poisson, correct pressure calculation/propagation, level set implementation)
+
+\subsection{Further Work And Outlook}
+
 
 \begin{frame}
-	\frametitle{Summary and Conclusion \\
-	\small \color{rwth-blue} further work and Outlook}
+	\frametitle{Summary And Conclusion \\
+	\small \color{rwth-blue} Further Work And Outlook}
 		\begin{itemize}
-			\item Level Set
-			\item further investigate stable propagation of pressure 
-				$\rightarrow$ reduce calculation time significantly
+			
+			\item [\textcolor{blue}{$+$}] More accurate approach to propagate pressure		
+			%say: other approach or try higher order interpolations and smaller timesteps for a more accurate pressure guess coming from the previous timestep
+			%say: Also the unphysical pressure propagation with the particles might not fullfill the divergence free condition and another approacg gas to be found
+			%say: but we used it as a first estimation to propagate and include the pressure in the rhs of the poisson equation
+			\item [\textcolor{blue}{$+$}] Level set implementation
+			%say: could not be done due to complexity -> due to time constraints 
+			%say: ... but the possibilities of an implementation in AMReX and into the Poisson solver are described in more detail in the thesis
+
+			%say: later also mesh refinements could also be analysed to further enhance the simulation and to get more accurate results at relevant positions 
 			
 		\end{itemize}
+		\vspace{1.5cm}
+		$\rightarrow$ Promising approach due to time consumption of poisson solver
+		%say: therefore it is very promising to look for a way to propagate the pressure in a way that the old pressure can
+		%say: ...can be used for the predictor already to be able to drasticall reduce the computation time as the Poisson solver takes nearly all the time 
+		%say: ... and a right hand side which already includes the correction from the old pressure can reduce the convergence time by a lot
+		\vspace{1.5cm}
+		\\ $\rightarrow$ Project work highlighted the possibilities of AMReX for the implementation of a Material-Point-Method 
+		%say: ...that combines particle and grid calculations. And especially the possibilities of
+		%say: ...the mesh refinement, the parallelisation, the particle and grid frameworks, the ghost cells, the
+		%say: ...functionalities for the level set implementation, and the Poisson solver show the huge potential of
+		%say: ...this implementation in AMReX for large and high-performing free surface flow simulations.
 	\end{frame}
 
 
