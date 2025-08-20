@@ -209,7 +209,7 @@ $$ {#eq-sph-kernel}
 
 To find the particles that might contribute to the density of one particle, a nearest neighbor function is used. A nearest neighbor function searches for particles in the vicinity of one particle the way it is shown in [@fig-kernel].
 
-![Visualizes the nearest neighbor functionality. The current particle is highlighted in black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius (marked in blue) belongs to the nearest neighbor vicinity of the black particle, while the other particles (marked in red) are not part of the nearest neighbor region of the black particle.](images/kernel.png){#fig-kernel}
+![Visualizes the nearest neighbor functionality. The current particle is highlighted in black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius (marked in blue) belongs to the nearest neighbor vicinity of the black particle, while the other particles (marked in red) are not part of the nearest neighbor region of the black particle.](images/kernel.png){#fig-kernel width="40%"}
 
 To calculate the pressure, Tait's equation of state [@noauthor_tait_nodate] is used:
 
@@ -515,7 +515,7 @@ One major problem that arises during this method is that instabilities and press
 
 This creates numerical difficulties as we can in example have a checkerboard-like pattern for the pressure that has high-pressure oscillations, but our pressure derivatives will still be close to zero or equal to zero the way it can be seen in [@fig-checkerboard_pressure_gradi].
 
-![The black lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. Despite the oscillating pressure values , the gradients are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi}
+![The black lines represent the pressure values at the discrete points, and the light blue lines represent the pressure gradients at the same discrete points. Despite the oscillating pressure values , the gradients are still close to zero.](images/checkerboard_pressure_gradi.png){#fig-checkerboard_pressure_gradi width="40%"}
 
 Also, upwind and downwind differences, that would already include the value at $f_i$, would be nonphysical, for example, for diffusion terms, and would only work well for advection terms. Therefore, they cannot be used for these derivatives as well. This creates the necessity to utilize stabilization techniques.
 
@@ -551,7 +551,7 @@ The staggered grid approach uses different grids to store different variables. I
 
 When shifting the position where the pressure gradient is taken by half a cell ($x_{i+\frac{1}{2}}$), in respect to the position of the pressure values($x_i$), the central differences work fine, and the pressure gradient is approximated well as it can be seen in [@fig-checkerboard_pressure_wlines].
 
-![Pressure gradient (blue) perfectly representing the underlying discretized pressure oscillations (black).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines}
+![Pressure gradient (blue) perfectly representing the underlying discretized pressure oscillations (black).](images/checkerboard_pressure_wlines.png){#fig-checkerboard_pressure_wlines width="40%"}
 
 On this staggered grid the gradients of an artificial function f at $x_{i+\frac{1}{2}}$ are then calculated using the central finite difference scheme with the values of the function f at $x_{i}$ and $x_{i+1}$ the following way:
 
@@ -579,11 +579,11 @@ For that, a function is implemented for every particle that calculates the signe
 
 This is achieved by using the following function, which approximates a signed distance function for each particle, where $\vec{x}_p$ denotes the particle position and $\vec{x}_i$ denotes the position of evaluation (in most cases a grid point) : $\phi_{p,i} = \|\ \vec{x}_i - \vec{x}_p \|_2 -r$
 
-![Shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1), and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also, it can be seen how values inside the enclosed region have negative values, while points outside have positive values.](images/level_set_circle.png){#fig-level_set_circle}
+![Shows the calculation of the signed distance function for the grid points (i,j), (i+1,j), (i,j+1), and (i+1,j+1) if only particle p with radius r creates the surface and the signed distance function. Also, it can be seen how values inside the enclosed region have negative values, while points outside have positive values.](images/level_set_circle.png){#fig-level_set_circle width="40%"}
 
 To determine the general function $\phi$ from these functions $\phi_p$, we take the minima overall (or the closest particles) for every grid point. This way we find the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-![Level Set Boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in [@zhang_impm_2017] to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary}
+![Level Set Boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in [@zhang_impm_2017] to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="40%"}
 
 A drawback from this method is that at the initialization, the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$ (when $\|\ \vec{x}_i - \vec{x}_p \|_2 = 0$). To correct the signed distance function inside of the fluid, an iteration scheme is used to ensure $\|\ \nabla \phi \|=1$, which is crucial for the stability and correctness of the signed distance function [@sethian_level_2003]:
 
@@ -619,7 +619,7 @@ To accurately represent the second derivative of $\phi$, which is needed for $\s
 
 Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface ([@sec-pressure-boundary-condition]).
 
-![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface}
+![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="40%"}
 
 ## Stability {#sec-stability}
 
@@ -629,7 +629,7 @@ The formal proof or prediction of the stability of MPM is very complex, as the f
 
 CFL-Conditions are generally used for explicit schemes, to ensure information only travels one grid point in every timestep. In MPM implementations, the CFL-Condition can be an effective measure to avoid instabilities [@bardenhagen_gimp_2004]. As incompressibility is assumed, no shock waves occur (which would travel with the speed of sound), and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise, we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
-![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable depending on\* $\Delta t$.](images/CFL_condition.png){#fig-CFL_condition}
+![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable depending on\* $\Delta t$.](images/CFL_condition.png){#fig-CFL_condition width="40%"}
 
 This results in the CFL Condition as follows:
 
@@ -861,7 +861,7 @@ For each particle in the domain do:
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
-![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/paste-61.png){#fig-elastic_bounce width="572"}
+![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/paste-61.png){#fig-elastic_bounce width="40%"}
 
 #### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -871,7 +871,7 @@ The first pressure boundary conditions are at the interface between the fluid an
 
 This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the Poisson solver).
 
-![Shows how the homogeneous Neumann pressure boundary condition is imposed at the wall. Also, it can be seen that the homogeneous Neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value, the boundary condition can be applied at the nearest grid cell behind the wall as well.](images/pressure_BC_wall.png){#fig-pressure_BC_wall}
+![Shows how the homogeneous Neumann pressure boundary condition is imposed at the wall. Also, it can be seen that the homogeneous Neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value, the boundary condition can be applied at the nearest grid cell behind the wall as well.](images/pressure_BC_wall.png){#fig-pressure_BC_wall width="40%"}
 
 The second pressure boundary condition is imposed at the free surface. To determine the positions or distance of our grid node with respect to the free surface interface, the signed distance function $\phi$ is used (See [@sec-Level-Set]). The condition imposed at these points is a Dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
@@ -928,7 +928,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront}
+![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="40%"}
 
 ## Test Cases for our Implementation {#sec-test}
 
@@ -938,11 +938,17 @@ To solve for the pressure correction in the fractional step method, a Poisson eq
 
 AMReX Poisson Solver GMRES:
 
-![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson}
+![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson width="40%"}
 
 We also tested how long the poisson solver takes from the total computational time.
 
-![One slice of the output, representative for all time steps.](images/amrex_time.png){#fig-poisson-time}
+```
+GMRES: Solve Time = 7.928582845
+bc_high: (2,2,0)
+bc_los: (2,2,0)
+Timestep took 9.003198625 seconds.
+Step: 8, Time: 0.08, dt: 0.01
+```
 
 With the average time for the poisson solver $T_p=8.34s$ and the total time $T_t=8.53s$ per timestep we get $\frac{T_p}{T_t}=0.9777$. That means 97.77% of the compute time in our code goes to the poisson solver.
 
@@ -958,7 +964,7 @@ To test the particle-to-grid and grid-to-particle functions, a simple gradient i
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every timestep. This proved that the work is indeed distributed over all MPI ranks.
 
-![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi}
+![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="40%"}
 
 Therefore, we can conclude that the parallelisation of the calculations on the particles, the positional updates on the particles and also the calculations on the grid are parallelised. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of the ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every timestep. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX the solver is well optimized and adapted to the AMReX framework.
 
