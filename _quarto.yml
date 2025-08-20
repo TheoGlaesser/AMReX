@@ -19,8 +19,6 @@ website:
     left:
       - text: "Organization"
         file: orga/organization.qmd
-      - text: "Documentation"
-        file: docs/00_tutorial.ipynb
       - text: "Thesis"
         file: thesis/mainpage.html
       - text: "Presentation"
@@ -38,11 +36,6 @@ website:
         - orga/meeting1.qmd
         - orga/meeting2.qmd
         - orga/thoughts.qmd
-    - id: documentation
-      title: "Documentation"
-      contents:
-        - docs/00_tutorial.ipynb
-        - docs/mapping.qmd
     - id: wiki
       title: "Wiki"
       contents:
