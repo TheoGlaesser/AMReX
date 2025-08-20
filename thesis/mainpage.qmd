@@ -601,7 +601,7 @@ $$
 \frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0
 $$ {#eq-level-set-time-derivative}
 
-One issue is that a suifficient amount of particles and a correct radius for the particles have to be found to create realistic and physically accurate interfaces. Because a radius that is too small or too few particles may not lead to a connected fluid representation, but rather to a scatter of many droplets, which do not create a combined isosurface. Other issues can arise as well during the usage of the level set method, which are not further elaborated here as they are already described and solved in the iMPM paper [@zhang_impm_2017]. 
+One issue is that a suifficient amount of particles and a correct radius for the particles have to be found to create realistic and physically accurate interfaces. Because a radius that is too small or too few particles may not lead to a connected fluid representation, but rather to a scatter of many droplets, which do not create a combined isosurface. Other issues can arise as well during the usage of the level set method, which are not further elaborated here as they are already described and solved in the iMPM paper [@zhang_impm_2017].
 
 ## Surface Tension {#sec-Surface_tension}
 
@@ -619,7 +619,7 @@ To accurately represent the second derivative of $\phi$, which is needed for $\s
 
 Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface ([@sec-pressure-boundary-condition]).
 
-![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma_i^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface}
+![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface}
 
 ## Stability {#sec-stability}
 
@@ -637,7 +637,7 @@ $$
 \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1
 $$ {#eq-cfl-condition}
 
-with $\Delta t$ as the time step size, $|u|_{\text{max}}$ the maximum velocity in any direction,  $\Delta x$ as the smallest grid size (equally spaced grids were utilized) and $C$ as the CFL-number (typical ($C \leq 1$) for explicit methods).
+with $\Delta t$ as the time step size, $|u|_{\text{max}}$ the maximum velocity in any direction, $\Delta x$ as the smallest grid size (equally spaced grids were utilized) and $C$ as the CFL-number (typical ($C \leq 1$) for explicit methods).
 
 Timestep $\Delta t$ can now be calculated for arbitrary CFL-numbers. Schemes are generally more stable for lower CFL-numbers, but this also results in smaller timesteps, so a good balance of stability and performance has to be found.
 
@@ -743,7 +743,6 @@ For the implementation, we use a staggered grid approach, so there must be two d
 [@fig-graph_frac_step_amrex] shows the data transfer of the MPM process wich is described in [@sec-numerical-methods].
 
 ![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
-
 
 The time loop could look like this:
 
@@ -1048,6 +1047,8 @@ Prio gerade:
 
 -Bild pressur oscillation on staggered Grid (fig-checkerboard_pressure_wlines): nicht nur xi+1/2 sondern auch xi und x+1 einzeichnen (Tara) --> Gemacht
 
+-Possibilities for a Level Set Implementation in AMReX dort ist Level set nochmal erklärt mit wann phi welche Werte annimmt, aber ist ja schon in Level Set erklärt vorher. Bitte rausnehmen und einfach link zu section LLevel Set einfügen(Leif)
+
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
 aenderungen: 1.introduction (Theo)
@@ -1056,7 +1057,7 @@ andereungen: 4.validation (Tara)
 
 aenderungen: (abstract...), (5.conclusion), (2.1 general MPM steps, 2.2 sph, 2.3 fractional steps) (Lukas)
 
-aenderungen: 3. implementation, 2.4-2.6 (Leif) -> Gemacht!
+aenderungen: 3. implementation, 2.4-2.6 (Leif) -\> Gemacht!
 
 am Ende:
 

@@ -65,8 +65,7 @@
 	\textcolor{rwth-blue} {\textbf{TODO}}
 	\vspace{0.5cm}
 	TODO:
-	-alle ueberschriften Themen durchgehen und was gesagt werden soll aufschreiben (wenn kein Bild dazu vorhanden einen Satz oder eine Gleichung einfügen) 
-	(welche Bilder und Inhalte fehlen noch?)
+	-geeandertes Bild MPM, staggered gris, Collocated grid einfuegen
 	-roter faden
 	-woher kommt documentation auf der Webseite?
 	-zitationen einfuegen und alle unsere quellen aus der Thesis untern einfuegen%(\cite())
@@ -141,27 +140,16 @@
 	\frametitle{Numerical Methods \\
 		\small \color{rwth-blue} General MPM Steps}
 		
+		\vspace{0.2cm}
+		\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} 
+		\centering
 		
-		\begin{columns}
-			\begin{column}{0.5\textwidth}
-				\\ \vspace{0.2cm}
-				\includegraphics[width=1.0\textwidth]{Figure/general_mpm_steps.png} 
-				\centering
-				%\\ \vspace{0.1cm}\textbf{general MPM Steps}
+		%say: Interpolate velocities and positions from Particles-to-Grid (P2G)
+		%say: Calculate forces and acceleration on the grid
+		%say: Interpolate acceleration from Grid-to-Particles (G2P)
+		%say: Calculate new positions of the particles
 				
-			\end{column}
-			\begin{column}{0.5\textwidth}
-				
-				\begin{enumerate}
-					\item Interpolate velocities and positions from Particles-to-Grid (P2G)
-					\item Calculate forces and acceleration on the grid
-					\item Interpolate acceleration from Grid-to-Particles (G2P)
-					\item Calculate new positions of the particles
-				\end{enumerate}
-			
-			\end{column}
-		\end{columns}
-		%say: the interpolations and the calculations on the grid will be esplained in further detail in the following slides
+		%say: the interpolations and the calculations on the grid will be explained in further detail in the following slides
 \end{frame}
 
 
@@ -223,9 +211,9 @@
 		
 		\centering
 	    \vspace{0.1cm}\textbf{Mass conservation from incompressible navier stokes equation}
-		$$ \nabla \cdot (u) =0  $$
+		$$ \nabla \cdot (\vec{u}) =0  $$
 		$\downarrow$ 
-		$$\nabla \cdot (momentum-equations) =0  $$
+		$$\nabla \cdot (\overrightarrow{\text{momentum equations}}) =0  $$
 		%TODO \cite{die Quelle aus der Thesis}
 		%say: divergence free-equation applied onto momentum equations 	
 				
@@ -281,9 +269,37 @@
 
 \subsection{Surface Tracking}
 
+
 \begin{frame}
 	\frametitle{Numerical Methods \\
-	\small \color{rwth-blue} Additional Features: Surface Tracking}
+	\small \color{rwth-blue} Surface Tracking}
+	%say: Particles can be moved now but an important part is still missing as the project focusses on free surface flows
+	%say: the conditions at the free surface and the tracking of this free surface 
+	
+	\vspace{0.2cm}
+	\centering
+	\includegraphics[width=0.8\linewidth]{Figure/forces_surface.png} 
+	\centering
+	\\ \vspace{0.1cm}\textbf{Forces on the free surface }
+	%say: in order to ensure the momentum conservation along the surface we apply boundary conditions there for the pressure
+		
+	  
+	\vspace{0.2cm}
+	$$ p_i^{surface} = p^{air} + \sigma_i^{surface} $$
+	%say: surface pressure boundary condition is applied in negative direction of f1 (the surface normal)
+	%say: the surface tension is modelled/calculated from the curvature of the free surface (and therefore from divergence of the surface normal
+	%say: which is the gradient of the level set function phi) and a surface tension coefficient
+	%say: and the pressure in tangential direction is assumed to be zero
+
+	%say: later applied using embedded boundaries in the Poisson solver
+
+	%TODO: \cite{Quelle Pressure Free surface Thesis}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Numerical Methods \\
+	\small \color{rwth-blue} Surface Tracking}
 	%say: also some additional features were needed to correctly approximate and simulate the free surface flows without instabilities
 	%say: surface tracking essential to apply boundary conditions at the free surface and therefore create a free surface simulation
 	%say: only this way we can apply surface tension and pressure boundary conditions at the free surface
@@ -310,9 +326,11 @@
 	%say: for  phi<0 we assume the grid point is within the water phase and 
 	%say: for phi>0 we can assume the position is outside of the liquid/water and in gas/air phase 
 	%say: only initial signed distance function is calculated that way. Afterwards phi is updated using the following PDE:
-	\vspace{1.0cm}\textbf{Update function for $\phi$}
-	$$ \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0 $$
-	%say: updated every timestep by solving the equation for phi using a RK3-TVd scheme in time and a weno scheme in space (just discretisation algorithms)
+	\vspace{1.0cm}\textbf{Update functions for $\phi$}:
+	\\ \vspace{0.1cm} 1) $ \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0 $
+	%say: first iteration over artificial timesteps to normalize gradient phi again 
+	\\ \vspace{0.1cm} 2) $ \frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0 $
+	%say: and after that: phi updated every timestep by solving the equation for phi using a time stepping scheme 
 	%TODO: \cite{iMPM}
 \end{frame}
 
@@ -321,7 +339,7 @@
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
-	\small \color{rwth-blue} Additional Features: Collocated Grid}
+	\small \color{rwth-blue} Numerical Difficulties: Collocated Grid}
 	\begin{columns}
 		\begin{column}{0.5\textwidth}
 			\\ \vspace{0.2cm}
@@ -337,7 +355,8 @@
 	  	\end{column}
 	  
 	\end{columns}
-	%say: storing and calculating the velocities, their gradients and the pressure at the same position leads to numerical instabilities 
+	%say: also some general numerical instabilities occur when calculationg graddients on a grid.
+	%say: storing and calculating the velocities, the pressure and their gradients at the same position on the grid leads to numerical instabilities 
 	%say: the above shown example is  just a typical example of what cases might cause large problems
 	%say: there are also methods to stabilize simulations and calculations on collocated Grids
 	%say: in example the Rhie chow interpolation ( \cite{Rhie_Chow}) stabilizes these issues in many cases 
@@ -346,7 +365,7 @@
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
-		\small \color{rwth-blue} Additional Features: Staggered Grid}
+		\small \color{rwth-blue} Numerical Difficulties: Staggered Grid}
 		
 		\begin{columns}
 			
@@ -378,9 +397,9 @@
 	\centering
 	$$ \frac{\Delta t \cdot |u|_{\text{max}}}{\Delta x} \leq C \leq 1 $$
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-	%no general stability criteria for mixed Lagragian/ Eularian Methods like MPM
-	%say: typically: stability checked with cfl condition : based on max speed -> determines maximal timestep
-	%say: but not a necessary condition and difficult to do due to combination of Lagragian and Eularian View
+	%say: no general stability criteria for mixed Lagragian/ Eularian Methods like MPM
+	%say: typically: for explicit time integrators stability checked with cfl condition : based on max speed -> determines maximal timestep
+	%say: but not a necessary condition 
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	 %TODO: \cite{CFL Quellen aus der Thesis}
 \end{frame}
@@ -394,53 +413,74 @@
 \begin{frame}
 	\frametitle{Implementation \\
 	\small \color{rwth-blue} AMReX}
-	
+	%say: name: AMReX = Adaptive Mesh Refinement eXtended
+
+	\centering
+	\hspace{0.0cm}\includegraphics[width=0.7\linewidth]{Figure/mesh_refinement.png} 
+		
 	\hspace{2.0cm}\begin{itemize}
-		%say: AMReX chosen because:
-		\item Abstracts MPI and other parallelisation concerns
+		
+		\item Mesh refinement possibilities
+		%say: for structured grids -> this made AMReX so popular in the first place
+		%say: mesh refinements are desirable if the simulations are meant to be enhanced / simulated in more detail by increasing the accuracy in certain regions
+	
+		\item parallelization on GPU, CPU and with MPI possible
+		%say: Abstracts MPI and other parallelisation concerns
 		%say: creates highly parallelizable infrastructure with features such as Ghost Cells which will be explained later on
-		%TODO: AMREX welches Foto (Logo?)
-		\item Architecure independent
+		%say: and also: AMReX is architecure independent
 		%say: we used it on the CLAIX HPC Cluster
-		\item Includes:
-		\begin{itemize}%[label=$\rightarrow$]
-			
-			\item Mesh refinement possibilities
-			%say: which are desirable if the simulations are meant to be enhanced later by increasing the accuracy in certain regions
-			\item Datastructures for particles and grids
-			%say: such as: Particle Container, Multifab
-			\item (Poisson) Solver
-			%say: different Poisson solver with different boundary conditions applicable 
-			\item Possibilities for surface tracking
-			%say: infrastrucuture to include level set method which is explained later
-		\end{itemize}
+		
 	\end{itemize}
 	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
 	 
 \end{frame}
 
 
-
-\subsection{Fractional Step In AMReX}
-
 \begin{frame}
 	\frametitle{Implementation \\
-	\small \color{rwth-blue} Fractional Step Method In AMReX}
+	\small \color{rwth-blue} Requirements For MPM In AMReX}
 	\centering
-	\hspace{-1.7cm}\includegraphics[width=1.1\linewidth]{Figure/graph_frac_step_amrex.png} 
-	\centering
-		%\\ \vspace{0.1cm}\textbf{fractional step implementation for MPM in AMReX}
-	
-	
-	%say: P2G: momentum interpolated as it weights the velocity with their mass and we ensure the momentum conservation
-	%say: calculations of forces/accelerations -> predictor, Poisson solver, Corrector -> calculates acceleration at every grid point
-	%say: Multifabs: MF1 and MF2 to store velocities and pressure seperately -> staggered grid as mentioned before
-	%say: G2P: Flip: interpolation of acceleration
-	%say: interpolation and advection of the pressure
-	%say: update the velocity and the position of the Particles
-	
+	\hspace{-0.4cm}\includegraphics[width=1.0\linewidth]{Figure/particle_grid_datastructure.png} 
+
+	\hspace{2.0cm}
+	\begin{itemize}
+		%Level Set?
+		
+		\item [\textcolor{green}{$\checkmark$}] Datastructures for staggered grids and particles
+		%say: such as: Particle Container, Multifab (1 and 2 as we have a staggered grid and we need two grids or multifabs)
+		%say: also communication between them, calucluations and updates of each of the seperately and even communication across different MPI ranks 
+		%say: this allows the porpagation of the fractional step equations and therefore the calculations for 
+		%say: the mass und momentum conservation of the Navier Stokes equations
+		%say: Also these datastructures are structured in block like fasion to distribute them well onto different MPI ranks and therefore allow for a good parallelization
+		
+		\item [\textcolor{green}{$\checkmark$}] Level Set and poisson solver for embedded boundaries
+		%say: Boundarie Values can be applied at changing boundary positions like free surfaces
+		%say: therefore possiblity of accurate free surface tracking
+		
+	\end{itemize}
+	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
 	 
 \end{frame}
+
+
+%\subsection{Fractional Step In AMReX}
+%
+%\begin{frame}
+%	\frametitle{Implementation \\
+%	\small \color{rwth-blue} Fractional Step Method In AMReX}
+%	\centering
+%	\hspace{-1.7cm}\includegraphics[width=1.1\linewidth]{Figure/graph_frac_step_amrex.png} 
+%	\centering
+%		%\\ \vspace{0.1cm}\textbf{fractional step implementation for MPM in AMReX}
+%	
+%	
+%	%say: P2G: momentum interpolated as it weights the velocity with their mass and we ensure the momentum conservation
+%	%say: calculations of forces/accelerations -> predictor, Poisson solver, Corrector -> calculates acceleration at every grid point
+%	%say: Multifabs: MF1 and MF2 to store velocities and pressure seperately -> staggered grid as mentioned before
+%	%say: G2P: Flip: interpolation of acceleration
+%	%say: interpolation and advection of the pressure
+%	%say: update the velocity and the position of the Particles	 
+%\end{frame}
 
 
 \subsection{Boundary Conditions}
@@ -494,35 +534,33 @@
 \begin{frame}
 	\frametitle{Implementation \\
 	\small \color{rwth-blue} Pressure Boundary Conditions}
-	%say: the free surface 
+	%say: the boundary conditions on the free surface that were mentioned before have to applied in the following way through an extrapolation
+	\vspace{0.1cm}
+	\includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} 
+	\centering
+		\\ \vspace{0.1cm}\textbf{Boundary condition at the free surface }
+
 	\begin{columns}
-	  \begin{column}{0.5\textwidth}
+	  \begin{column}{0.3\textwidth}
 		\centering
 		\includegraphics[width=0.9\linewidth]{Figure/forces_surface.png} 
 		\centering
-			\\ \vspace{0.1cm}\textbf{Forces on the free surface }
+			\\ \vspace{0.0cm}\textbf{\tiny Forces on the free surface }
 		
 	  \end{column}
-	  \begin{column}{0.5\textwidth}
+	  \begin{column}{0.7\textwidth}
 	    \centering
-		\\ \vspace{0.1cm}
-	    \includegraphics[width=0.9\linewidth]{Figure/pressure_BC.png} 
-	    \centering
-		  \\ \vspace{0.1cm}\textbf{Boundary condition at the free surface }
+		$$ p_i^{surface} = p^{air} + \sigma_i^{surface} $$
+		
+		\vspace{0.3cm}
+		\centering
+		$ p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta} $ with $\beta = |\frac{\Delta x_1}{\Delta x}|$
+		%say: to apply the pressure at pi_ghost an extrapolation has to be done as we only know the boundary condition for p_surface and for our value inside the fluid
+
 	  
 		\end{column}
 	\end{columns}
-	\vspace{0.5cm}
-	$$ p_i^{surface} = p^{air} + \sigma_i^{surface} $$
-	%say: surface pressure boundary condition is applied in negative direction of f1 (the surface normal)
-	%say: the surface tension is modelled/calculated from the curvature of the free surface (and therefore from divergence of the surface normal
-	%say: which is the gradient of the level set function phi) and a surface tnesion coefficient
-	%say: and the pressure in tangential direction is assumed to be zero
-	\\ \vspace{0.3cm}
-	\centering
-	$ p_{i+1}^{ghost}= \frac{ p^{surface} + (\beta -1) p_i^{fluid} }{\beta} $ with $\beta = |\frac{\Delta x_1}{\Delta x}|$
-	%say: to apply the pressur at pi_ghost an extrapolation has to be done as we only know the boundary condition for p_surface and for our value inside the fluid
-
+	
 	%TODO: \cite{Quelle Pressure Free surface Thesis}
 \end{frame}
 
@@ -719,24 +757,12 @@
 \begin{frame}
 	\frametitle{Validation \\
 	\small \color{rwth-blue} Dam Break Scenarios}
+	\vspace{0.2cm}
 	\centering\textcolor{rwth-blue}{\textbf{Set Up}}
-	\begin{columns}
-	  \begin{column}{0.5\textwidth}
-		\centering
-		\includegraphics[width=0.9\linewidth]{Figure/paste-55.png} 
-		\centering
-		  \\ \vspace{0.1cm}\textbf{Size and positioning}
-		
-	  \end{column}
-
-	  \begin{column}{0.5\textwidth}
-		\includegraphics[width=0.9\linewidth]{Figure/paste-59.png} 
-		\centering
-		  \\ \vspace{0.1cm}\textbf{Boundaries}
-	  
-	  \end{column}
-	
-	\end{columns}
+	\\
+	\centering
+	\includegraphics[width=0.65\linewidth]{Figure/dambreak_wall.png} 
+	%say: definition of Size, positioning and boundaries
 	%TODO: \cite{Quelle Set Up Thesis}
 \end{frame}
 
