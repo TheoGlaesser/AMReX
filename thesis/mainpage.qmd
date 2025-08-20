@@ -545,9 +545,9 @@ For that reason, another approach was tested and utilized.
 
 ### Staggered Grid Approaches {#sec-staggered-grid}
 
-The staggered grid approach uses different grids to store different variables. In our application, two grids were created to store the pressure and the velocities. For that, one set of data is stored on the nodes (the velocities in all 3 dimensions), while the other set of data is stored on the cell centers (the pressure) the way it is shown for the 2D case in [@fig-staggered_grid].
+The staggered grid approach uses different grids to store different variables. In our application, two grids were created to store the pressure and the velocities. For that, one set of data is stored on the nodes (the velocities in all 3 dimensions and the pressure gradient), while the other set of data is stored on the cell centers (the pressure and the velocities gradients) the way it is shown for the 2D case in [@fig-staggered_grid].
 
-![A staggered grid, where velocities and pressure gradients are saved on the nodes of the grid, and the pressure and the velocity gradients are saved for every cell in the grid.](images/staggered_grid.png){#fig-staggered_grid}
+![A staggered grid, where velocities and pressure gradients are saved on the nodes of the grid, and the pressure and the velocity gradients are saved for every cell center in the grid.](images/staggered_grid.png){#fig-staggered_grid}
 
 When shifting the position where the pressure gradient is taken by half a cell ($x_{i+\frac{1}{2}}$), in respect to the position of the pressure values($x_i$), the central differences work fine, and the pressure gradient is approximated well as it can be seen in [@fig-checkerboard_pressure_wlines].
 
