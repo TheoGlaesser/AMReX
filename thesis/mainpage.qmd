@@ -629,7 +629,7 @@ The formal proof or prediction of the stability of MPM is very complex, as the f
 
 CFL-Conditions are generally used for explicit schemes, to ensure information only travels one grid point in every timestep. In MPM implementations, the CFL-Condition can be an effective measure to avoid instabilities [@bardenhagen_gimp_2004]. As incompressibility is assumed, no shock waves occur (which would travel with the speed of sound), and our maximal velocity can simply be calculated by finding the maximal velocity among the grid points or particles. Otherwise, we would need to include the speed of sound or at least an artificial speed of sound as our fastest velocity. This allows for bigger timesteps than compressible methods, at least regarding the CFL condition.
 
-![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable depending on\* $\Delta t$.](images/CFL_condition.png){#fig-CFL_condition width="40%"}
+![Depicts how the information and the particles would travel further than one discretized grid cell size per timestep for large $\Delta t$. This shows that for the same velocity $v$ the simulation could be stable or unstable depending on\* $\Delta t$.](images/CFL_condition.png){#fig-CFL_condition width="70%"}
 
 This results in the CFL Condition as follows:
 
@@ -721,9 +721,9 @@ for (Iterator i; i++) {               // MPI Parallelism
 Because the domain is subdivided over many `Boxes` over MPI processes, there are problems when interpolating values from the particles to the grid (more @sec-particle-to-grid). When iterating over particles, we only pull the particle and grid data that belong to one box. When a particle in box A now writes a value into a grid point in box B, the value gets dropped, because the data of box B lives on another MPI process. This creates "lines" of missing mass in between the boxes.
 
 ::: grid
-![Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in box A may interpolate onto grid points in box B.](images/boxa_boxb.png){#fig-boxa_boxb width="40%" fig-pos="H"}
+![Particles (black dots) interpolate onto grid points (red dots) connected with green lines. Particles in box A may interpolate onto grid points in box B.](images/boxa_boxb.png){#fig-boxa_boxb width="60%" fig-pos="H"}
 
-![No Ghost cells: Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines width="40%" fig-pos="H"}
+![No Ghost cells: Lines arise, where particles interpolate to another box they not belong to](images/MitScanLines.png){#fig-MitScanLines width="60%" fig-pos="H"}
 :::
 
 This issue can be fixed with ghost cells [@GhostCells] (or grow cells in AMReX). This grows the boxes that divide the domain so they overlap. Because every MPI process now holds its own copy of the data, we need to join them with the `FillBoundary()` function. This copies all overlapping values to all other MPI processes that own these data points.
@@ -731,9 +731,9 @@ This issue can be fixed with ghost cells [@GhostCells] (or grow cells in AMReX).
 This change gets rid of the boundary artifacts and ensures clean boundaries between the different regions.
 
 ::: grid
-![The green zone now belongs to both boxes. Particles have access to all the data they need.](images/boxa_boxb_overlap.png){#fig-boxa_boxb_overlap width="40%" fig-pos="H"}
+![The green zone now belongs to both boxes. Particles have access to all the data they need.](images/boxa_boxb_overlap.png){#fig-boxa_boxb_overlap width="60%" fig-pos="H"}
 
-![With ghost cells: Lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines width="40%" fig-pos="H"}
+![With ghost cells: Lines from @fig-MitScanLines vanish.](images/OhneScanLines.png){#fig-OhneScanLines width="60%" fig-pos="H"}
 :::
 
 ## Numerical Integration {#sec-num-int}
@@ -861,7 +861,7 @@ For each particle in the domain do:
 
 Output: new positions of the centers of mass and particle velocities at the end of each iteration
 
-![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/paste-61.png){#fig-elastic_bounce width="40%"}
+![A particle bouncing off the wall. The blue shaded arrow would have been the trajectory without the wall.](images/paste-61.png){#fig-elastic_bounce width="70%"}
 
 #### Pressure Boundary Conditions {#sec-pressure-boundary-condition}
 
@@ -871,7 +871,7 @@ The first pressure boundary conditions are at the interface between the fluid an
 
 This is the equation that is utilized at the boundary for pressure distribution and the stencils for the derivatives (especially in the Poisson solver).
 
-![Shows how the homogeneous Neumann pressure boundary condition is imposed at the wall. Also, it can be seen that the homogeneous Neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value, the boundary condition can be applied at the nearest grid cell behind the wall as well.](images/pressure_BC_wall.png){#fig-pressure_BC_wall width="40%"}
+![Shows how the homogeneous Neumann pressure boundary condition is imposed at the wall. Also, it can be seen that the homogeneous Neumann boundary condition is fulfilled even though we do not impose it directly at the wall. But as the interpolation between two equal values is trivially the same value, the boundary condition can be applied at the nearest grid cell behind the wall as well.](images/pressure_BC_wall.png){#fig-pressure_BC_wall width="70%"}
 
 The second pressure boundary condition is imposed at the free surface. To determine the positions or distance of our grid node with respect to the free surface interface, the signed distance function $\phi$ is used (See [@sec-Level-Set]). The condition imposed at these points is a Dirichlet boundary condition depending on the pressure of the free surface. This $p_i^{surface}$ is dependent on the pressure of the gas (air in our case) and the surface tension (see surface tension @sec-Surface_tension):
 
@@ -928,7 +928,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="40%"}
+![This graph plots the advancement of the waterfront flooding the container over time from this data: @dambreak.](images/paste-33.png){#fig-waterfront width="60%" fig-pos="H"}
 
 ## Test Cases for our Implementation {#sec-test}
 
@@ -938,7 +938,7 @@ To solve for the pressure correction in the fractional step method, a Poisson eq
 
 AMReX Poisson Solver GMRES:
 
-![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson width="40%"}
+![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson width="80%"}
 
 We also tested how long the poisson solver takes from the total computational time.
 
@@ -964,7 +964,7 @@ To test the particle-to-grid and grid-to-particle functions, a simple gradient i
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every timestep. This proved that the work is indeed distributed over all MPI ranks.
 
-![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="40%"}
+![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%"}
 
 Therefore, we can conclude that the parallelisation of the calculations on the particles, the positional updates on the particles and also the calculations on the grid are parallelised. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given by the fact that the particles and the grid cells in the same regions are distributed onto the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and the grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of the ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every timestep with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every timestep. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX the solver is well optimized and adapted to the AMReX framework.
 
