@@ -80,7 +80,7 @@
 	\small \color{rwth-blue} About Our Project}	
 	\includegraphics[width=0.7\textwidth]{Figure/Exagoop3d.png}
 	\centering
-	\\ \vspace{0.1cm}\textbf{Comparable simulation from Exagoop} %TODO \cite{Exagopp} 		
+	\\ \vspace{0.1cm}\textbf{Comparable simulation from Exagoop} \cite{exagopp} 		
 	\\ \hspace{0.4cm}		
 	\begin{itemize}
 		\item Simulation of free surface flows 
@@ -127,7 +127,7 @@
 			%say: more calculations and therefore calculation time needed as well as more memory needed
 		\end{itemize}
 
-		%TODO \cite{Quellen aus dem Teil in der Thesis}
+		\cite{sph_mpm_comparison, sph, timestep}
 				
 \end{frame}
 
@@ -171,7 +171,7 @@
 				\centering
 				\\ \vspace{0.1cm}\textbf{PIC velocity interpolation}
 				$$ \vec{u}_{p,PIC}^{n+1}= I_{G2P}(\vec{u}_{i}^{n+1}) $$
-				%TODO \cite{PIC}
+				\cite{PIC}
 				%say: Particle in Cell Method (PIC) interpolates velocity directly
 				%say: advantages: simplicity of the Method, numerical stability -> used for stable fluid behaviour with low details
 			\end{column}
@@ -179,7 +179,7 @@
 				\centering
 				\\ \vspace{0.1cm}\textbf{FLIP velocity/ acceleration interpolation}
 				$$ \vec{u}_{p,FLIP}^{n+1} = \vec{u}_p^{n} + I_{G2P}(\vec{u}_i^{n+1} - \vec{u}_i^{n}) $$
-				%TODO \cite{FLIP}
+			    \cite{FLIP}
 				%say:Fluid implicit Particle Method (FLIP)
 				%say: interpolates only the difference of the velocities from the grid from this step and
 				%say: ... the previous step and adds this value to the previous velocity of the particle
@@ -215,7 +215,7 @@
 		$$ \nabla \cdot (\vec{u}) =0  $$
 		$\downarrow$ 
 		$$\nabla \cdot (\overrightarrow{\text{momentum equations}}) =0  $$
-		%TODO \cite{die Quelle aus der Thesis}
+		\cite{frac_step}
 		%say: divergence free-equation applied onto momentum equations 	
 				
 \end{frame}
@@ -228,7 +228,7 @@
 		\begin{columns}
 			\begin{column}{0.5\textwidth}
 				\centering\hspace{0.0cm}\textbf{Incompressible Material-Point-Method (iMPM)}
-				%TODO: \cite{iMPM}
+				\cite{impm}
 				\begin{itemize}
 					\item Predictor:
 					$$ \vec{u}^{*} = \vec{u}^{n} + \Delta t (\displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g}) $$ 
@@ -251,7 +251,7 @@
 					%say: predictor step
 					%say: ~98\% time poisson (seen in Validation) -> better predictor important -> grad(p^n) already in predictor included
 					%say: predictor also used in FEM @ryzhakov_fem_2018 and FD @goda_fd_1979 
-					%TODO \cite{@ryzhakov_fem_2018,@goda_fd_1979}
+					\cite{f_step1, f_step2}
 					\item Poisson equation:
 					$$ \nabla^2 p_{ \textcolor{rwth-green} { corr }}^{n+1} = \frac{\rho}{\Delta t} \nabla \cdot \vec{u}^{*} $$
 					%say: solve poisson solver with given rhs
@@ -294,7 +294,7 @@
 
 	%say: later applied using embedded boundaries in the Poisson solver
 
-	%TODO: \cite{Quelle Pressure Free surface Thesis}
+	\cite{impm}
 \end{frame}
 
 
@@ -332,7 +332,7 @@
 	%say: first iteration over artificial timesteps to normalize gradient phi again 
 	\\ \vspace{0.1cm} 2) $ \frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0 $
 	%say: and after that: phi updated every timestep by solving the equation for phi using a time stepping scheme 
-	%TODO: \cite{iMPM}
+	\cite{iMPM}
 \end{frame}
 
 
@@ -354,7 +354,7 @@
 			\centering
 			\\ \vspace{0.1cm}\textbf{Gradients of oscillating pressure fields}
 	  	\end{column}
-	  
+	\cite{colo_grid}
 	\end{columns}
 	%say: also some general numerical instabilities occur when calculationg graddients on a grid.
 	%say: storing and calculating the velocities, the pressure and their gradients at the same position on the grid leads to numerical instabilities 
@@ -384,7 +384,7 @@
 				
 			  \end{column}
 		\end{columns}
-		%TODO: \cite{staggered Grid QUelle aus Thesis}
+		
 \end{frame}
 
 \subsection{Stability}
@@ -402,7 +402,7 @@
 	%say: typically: for explicit time integrators stability checked with cfl condition : based on max speed -> determines maximal timestep
 	%say: but not a necessary condition 
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-	 %TODO: \cite{CFL Quellen aus der Thesis}
+	\cite{cfl}
 \end{frame}
 
 \section{Implementation}
@@ -432,7 +432,7 @@
 		%say: we used it on the CLAIX HPC Cluster
 		
 	\end{itemize}
-	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
+	\cite{amrex_docu, amrex_hpc}
 	 
 \end{frame}
 
@@ -459,7 +459,7 @@
 		%say: therefore possiblity of accurate free surface tracking
 		
 	\end{itemize}
-	%TODO: \cite{AMReX Documentation Quellen aus der Thesis}
+	\cite{amrex_docu}
 	 
 \end{frame}
 
@@ -507,7 +507,7 @@
 	  	\end{column}
 	
 	\end{columns}
-	%TODO: \cite{bounce BC Quelle aus Thesis}
+	\cite{boundary_bounce}
 	%say: only the velocity in the direction normal to the wall is flipped and if it is partially elastic only, the value of the 
 	%say: velocity in that direction is also reduced (energy is lost during the bounce)
 \end{frame}
@@ -526,7 +526,7 @@
 	$\frac{ p_{i+1}^{wall} - p_{i}^{fluid} }{\Delta x} = 0$
 	$\rightarrow$
 	$p_i^{fluid,n+1} = p_{i+1}^{wall,n+1}$
-	%TODO: \cite{Pressure BC Wall Thesis Quelle}
+	\cite{impm}
 		
 \end{frame}
 
@@ -562,7 +562,7 @@
 		\end{column}
 	\end{columns}
 	
-	%TODO: \cite{Quelle Pressure Free surface Thesis}
+	\cite{impm}
 \end{frame}
 
 
@@ -637,7 +637,7 @@
 		
 	  \end{column}
 	\end{columns}
-	%TODO: \cite{Quelle Ghostcells Documentation AMReX? aus Thesis}
+	\cite{amrex_ghost}
 \end{frame}
 
 
@@ -764,7 +764,6 @@
 	\centering
 	\includegraphics[width=0.65\linewidth]{Figure/dambreak_wall.png} 
 	%say: definition of Size, positioning and boundaries
-	%TODO: \cite{Quelle Set Up Thesis}
 \end{frame}
 
 \begin{frame}
@@ -784,7 +783,7 @@
 		\centering
 		\\ \vspace{0.1cm}\textbf{Reference data}
 		
-		%TODO: \cite{Quelle Reference Data und Exagoop aus Thesis}
+		\cite{exagoop, experiment}
 				
 \end{frame}
 
@@ -913,6 +912,59 @@
   Aspen Plus Software: Material Data
 \bibitem{stackexchange}
   http://www.tex.stackexchange.com
+
+\bibitem{exagoop}
+  https://github.com/NREL/Exagoop
+
+\bibitem{sph_mpm_comparison}
+  https://doi.org/10.1016/j.ijimpeng.2008.07.001
+
+\bibitem{sph}
+  https://doi.org/10.1007/s11831-010-9040-7
+
+\bibitem{timestep}
+  https://doi.org/10.1016/j.cma.2003.12.011  
+
+\bibitem{PIC}
+  https://doi.org/10.2172/4769185
+
+\bibitem{FLIP}
+  https://doi.org/10.1016/0021-9991(86)90211-1
+
+\bibitem{frac_step}
+  https://math.berkeley.edu/~chorin/chorin68.pdf
+
+\bibitem{impm}
+  https://doi.org/10.1016/j.jcp.2016.10.064
+
+\bibitem{fstep1}
+  https://doi.org/10.3390/app8010119
+
+\bibitem{fstep2}
+  https://doi.org/10.1016/0021-9991(79)90088-3
+
+\bibitem{colo_grid}
+  https://doi.org/10.2514/3.8284
+
+\bibitem{cfl}
+  https://doi.org/10.3970/cmes.2004.005.477
+
+\bibitem{amrex_docu}
+  https://amrex-codes.github.io/amrex/docs_html/
+
+\bibitem{amrex_hpc}
+  https://doi.org/10.21105/joss.01370
+
+\bibitem{boundary_bounce}
+  https://doi.org/10.1063/1.4997054
+
+\bibitem{amrex_ghost}
+  https://amrex-codes.github.io/amrex/docs_html/Basics.html#ghost-cells
+
+\bibitem{experiment}
+  https://doi.org/10.1098/rsta.1952.0006
+
+
 
 \end{frame}
 \end{thebibliography}
