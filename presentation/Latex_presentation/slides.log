@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  20 AUG 2025 12:57
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2025.4.14)  20 AUG 2025 13:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1094,11 +1094,11 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [5
 
 ]
-<Figure/general_mpm_steps.png, id=323, 2234.3475pt x 1270.7475pt>
+<Figure/general_mpm_steps.png, id=323, 2234.3475pt x 1150.2975pt>
 File: Figure/general_mpm_steps.png Graphic file (type png)
 <use Figure/general_mpm_steps.png>
 Package pdftex.def Info: Figure/general_mpm_steps.png  used on input line 153.
-(pdftex.def)             Requested size: 332.89735pt x 189.32416pt.
+(pdftex.def)             Requested size: 332.89735pt x 171.37874pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 [][]\T1/cmss/m/n/5 , 
@@ -1286,14 +1286,14 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/pressure_BC.png, id=696, 1385.175pt x 608.2725pt>
 File: Figure/pressure_BC.png Graphic file (type png)
 <use Figure/pressure_BC.png>
-Package pdftex.def Info: Figure/pressure_BC.png  used on input line 568.
+Package pdftex.def Info: Figure/pressure_BC.png  used on input line 565.
 (pdftex.def)             Requested size: 299.60558pt x 131.56496pt.
 File: Figure/forces_surface.png Graphic file (type png)
 <use Figure/forces_surface.png>
-Package pdftex.def Info: Figure/forces_surface.png  used on input line 568.
+Package pdftex.def Info: Figure/forces_surface.png  used on input line 565.
 (pdftex.def)             Requested size: 89.88257pt x 51.74332pt.
 
-Overfull \vbox (1.84364pt too high) detected at line 568
+Overfull \vbox (1.84364pt too high) detected at line 565
  []
 
 
@@ -1307,12 +1307,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/boxa_boxb.png, id=725, 1571.8725pt x 909.3975pt>
 File: Figure/boxa_boxb.png Graphic file (type png)
 <use Figure/boxa_boxb.png>
-Package pdftex.def Info: Figure/boxa_boxb.png  used on input line 599.
+Package pdftex.def Info: Figure/boxa_boxb.png  used on input line 596.
 (pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
 <Figure/MitScanLines.png, id=726, 865.73438pt x 624.08156pt>
 File: Figure/MitScanLines.png Graphic file (type png)
 <use Figure/MitScanLines.png>
-Package pdftex.def Info: Figure/MitScanLines.png  used on input line 599.
+Package pdftex.def Info: Figure/MitScanLines.png  used on input line 596.
 (pdftex.def)             Requested size: 149.80278pt x 107.98747pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1325,12 +1325,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/boxa_boxb_overlap.png, id=754, 1571.8725pt x 909.3975pt>
 File: Figure/boxa_boxb_overlap.png Graphic file (type png)
 <use Figure/boxa_boxb_overlap.png>
-Package pdftex.def Info: Figure/boxa_boxb_overlap.png  used on input line 643.
+Package pdftex.def Info: Figure/boxa_boxb_overlap.png  used on input line 640.
 (pdftex.def)             Requested size: 149.80278pt x 86.6573pt.
 <Figure/OhneScanLines.png, id=755, 859.71187pt x 624.83438pt>
 File: Figure/OhneScanLines.png Graphic file (type png)
 <use Figure/OhneScanLines.png>
-Package pdftex.def Info: Figure/OhneScanLines.png  used on input line 643.
+Package pdftex.def Info: Figure/OhneScanLines.png  used on input line 640.
 (pdftex.def)             Requested size: 149.80278pt x 108.87094pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1343,7 +1343,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/Interpolation.png, id=784, 466.1415pt x 155.3805pt>
 File: Figure/Interpolation.png Graphic file (type png)
 <use Figure/Interpolation.png>
-Package pdftex.def Info: Figure/Interpolation.png  used on input line 661.
+Package pdftex.def Info: Figure/Interpolation.png  used on input line 658.
 (pdftex.def)             Requested size: 332.89735pt x 110.96817pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1356,7 +1356,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/paste-60.png, id=812, 1237.62375pt x 482.80376pt>
 File: Figure/paste-60.png Graphic file (type png)
 <use Figure/paste-60.png>
-Package pdftex.def Info: Figure/paste-60.png  used on input line 678.
+Package pdftex.def Info: Figure/paste-60.png  used on input line 675.
 (pdftex.def)             Requested size: 332.89735pt x 129.86516pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1369,7 +1369,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/paste-48.png, id=840, 1230.5975pt x 247.92625pt>
 File: Figure/paste-48.png Graphic file (type png)
 <use Figure/paste-48.png>
-Package pdftex.def Info: Figure/paste-48.png  used on input line 693.
+Package pdftex.def Info: Figure/paste-48.png  used on input line 690.
 (pdftex.def)             Requested size: 332.89735pt x 67.06581pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1382,7 +1382,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/Poisson.png, id=867, 469.755pt x 196.0926pt>
 File: Figure/Poisson.png Graphic file (type png)
 <use Figure/Poisson.png>
-Package pdftex.def Info: Figure/Poisson.png  used on input line 711.
+Package pdftex.def Info: Figure/Poisson.png  used on input line 708.
 (pdftex.def)             Requested size: 332.89735pt x 138.96341pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1395,7 +1395,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/MPI_Selection.png, id=896, 395.3169pt x 345.6915pt>
 File: Figure/MPI_Selection.png Graphic file (type png)
 <use Figure/MPI_Selection.png>
-Package pdftex.def Info: Figure/MPI_Selection.png  used on input line 725.
+Package pdftex.def Info: Figure/MPI_Selection.png  used on input line 722.
 (pdftex.def)             Requested size: 199.74043pt x 174.66513pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1408,7 +1408,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/pie_chart_poisson.png, id=924, 350.5095pt x 393.3897pt>
 File: Figure/pie_chart_poisson.png Graphic file (type png)
 <use Figure/pie_chart_poisson.png>
-Package pdftex.def Info: Figure/pie_chart_poisson.png  used on input line 753.
+Package pdftex.def Info: Figure/pie_chart_poisson.png  used on input line 750.
 (pdftex.def)             Requested size: 133.1569pt x 149.44762pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1421,10 +1421,10 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/dambreak_wall.png, id=951, 1324.95pt x 1264.725pt>
 File: Figure/dambreak_wall.png Graphic file (type png)
 <use Figure/dambreak_wall.png>
-Package pdftex.def Info: Figure/dambreak_wall.png  used on input line 770.
+Package pdftex.def Info: Figure/dambreak_wall.png  used on input line 767.
 (pdftex.def)             Requested size: 216.38124pt x 206.52853pt.
 
-Overfull \vbox (10.3139pt too high) detected at line 770
+Overfull \vbox (10.3139pt too high) detected at line 767
  []
 
 
@@ -1438,12 +1438,12 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 <Figure/Exagoop.png, id=978, 764.6166pt x 165.0165pt>
 File: Figure/Exagoop.png Graphic file (type png)
 <use Figure/Exagoop.png>
-Package pdftex.def Info: Figure/Exagoop.png  used on input line 791.
+Package pdftex.def Info: Figure/Exagoop.png  used on input line 788.
 (pdftex.def)             Requested size: 332.89735pt x 71.84453pt.
 <Figure/paste-33.png, id=979, 642.4pt x 481.8pt>
 File: Figure/paste-33.png Graphic file (type png)
 <use Figure/paste-33.png>
-Package pdftex.def Info: Figure/paste-33.png  used on input line 791.
+Package pdftex.def Info: Figure/paste-33.png  used on input line 788.
 (pdftex.def)             Requested size: 133.1569pt x 99.86504pt.
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1469,7 +1469,7 @@ Overfull \hbox (1.77895pt too wide) has occurred while \output is active
 ]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\translate ' on input line 852.
+(hyperref)                removing `\translate ' on input line 849.
 
 
 Overfull \hbox (1.77895pt too wide) has occurred while \output is active
@@ -1525,7 +1525,7 @@ public/cm-super/sfss0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss
 ublic/cm-super/sfss1200.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx0
 500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfsx1000.pfb></usr/share/
 texmf/fonts/type1/public/cm-super/sftt0800.pfb>
-Output written on slides.pdf (33 pages, 8360720 bytes).
+Output written on slides.pdf (33 pages, 8364659 bytes).
 PDF statistics:
  1238 PDF objects out of 1440 (max. 8388607)
  1066 compressed objects within 11 object streams
