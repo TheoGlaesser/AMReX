@@ -911,15 +911,14 @@ The setup involves a rectangular water column that is initially confined between
 |        |              |
 |--------|--------------|
 | $\rho$ | 997 $kg/m^3$ |
-| $\mu$  | 0.001Nm/s    |
+| $\mu$  | 0.001 $Nm/s$ |
 | $H0$   | 0.2 $𝑚$      |
 | $𝐿0$   | 0.1 $𝑚$      |
 
-![Setup for the Dam Break problem. A column of water is being released against a wall.](images/paste-55.png){#fig-setup_dambreak width="328"}
+![Setup for the Dam Break problem in a container with corresponding boundary conditions. A column of water is being released against a wall.](images/dambreak_wall.png.png){#fig-setup_dambreak width="328"}
 
 The recently described experimental configuration can be translated into an MPM model with the following boundary conditions and values.
 
-![The container, where the Water is contained in, with corresponding boundary conditions.](images/paste-59.png){#fig-container_BC width="328"}
 
 |                           |                     |
 |---------------------------|---------------------|
