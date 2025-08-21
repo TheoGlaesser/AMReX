@@ -206,7 +206,7 @@ $$
 {\displaystyle p-p_{0}=B\left(\left({\frac {\rho }{\rho _{0}}}\right)^{\gamma}-1\right)} \quad.
 $$ {#eq-sph-tait-equation}
 
-In numerical implementations, the function is used in an adapted form, as we say $p_0$ (from Tait's equation: @eq-sph-tait-equation) is not relevant. This circumstance is given, since for the velocity calculations, only the gradient of the pressure is needed. Therefore, a constant will not change our result, and we can choose $p_0 = 0$.
+In numerical implementations, the function is used in an adapted form, as we say $p_0$ (from Tait's @eq-sph-tait-equation) is not relevant. This circumstance is given, since for the velocity calculations, only the gradient of the pressure is needed. Therefore, a constant will not change our result, and we can choose $p_0 = 0$.
 
 Also, the variable $B$ is called $p_0$ in numerical methods, as we assume the pressure changes with respect to a reference pressure $p_0$ and a ratio of the current density $\rho$ and the reference density $\rho_0$:
 
@@ -214,7 +214,7 @@ $$
 p = p_0\left(\left(\frac{\rho}{\rho_0}\right)^\gamma - 1\right) \quad.
 $$ {#eq-pressure_numerics-tait}
 
-This means that the $p_0$ from Tait's original equation: @eq-sph-tait-equation is not the same as the $p_0$ from the adapted equation in numerical implementations: [@eq-pressure_numerics-tait; @morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994].
+This means that the $p_0$ from Tait's original @eq-sph-tait-equation is not the same as the $p_0$ from the adapted equation in numerical implementations: [@eq-pressure_numerics-tait; @morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994].
 
 The reference pressure $p_0$ for this equation is typically a constant value calculated by :
 
@@ -260,7 +260,7 @@ In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement 
 
 Also, the pressure was entirely calculated on the particles, and only the diffusion was calculated on the grid. This implementation therefore only benefited very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
-In iMPM, the pressure is calculated with a Poisson equation [@eq-poisson-impm] on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values [@sec-Parallelization]. Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this [@sec-cfl-condition].
+In iMPM, the pressure is calculated with a Poisson [@eq-poisson-impm] on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values [@sec-Parallelization]. Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this [@sec-cfl-condition].
 
 Consecuently, we changed the approach for our pressure calculation to an approach similar to iMPM.
 
@@ -965,7 +965,7 @@ Therefore, we can conclude that the parallelisation of the calculations on the p
 
 ### Diffusion and Fully Elastic Boundary Conditions {#sec-test-boundarycondition}
 
-As one component of the Navier-Stokes equation @eq-navier-stokes, we implemented the diffusive term in this example. As a demonstration, gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 @sec-boundary-conditions, as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time, the particles' velocities decrease, and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form:
+As one component of the Navier-Stokes @eq-navier-stokes, we implemented the diffusive term in this example. As a demonstration, gravity and pressure are neglected in this test case. The particles start with a random velocity. The damping factor is chosen as $C$=1 @sec-boundary-conditions, as we want momentum to be conserved. This results in a perfectly elastic collision with the walls. After some time, the particles' velocities decrease, and eventually they come to a complete stop. This is because the particles lose their (kinetic) energy through the diffusive term. The resulting acceleration update has the following form:
 
 $$
 \vec{H}_i^{n+1} = \displaystyle\frac{\mu}{\rho} \nabla^2\vec{u}_i^{n}
@@ -977,7 +977,7 @@ The colors represent the velocities of the particles in the y-direction. Where r
 
 ### Gravity and Partially Inelastic Boundary Conditions {#sec-Gravity-and-partially-inelastic-Boundary-Conditions}
 
-In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes equation @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
+In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
 
 $$
 \vec{H}_i^{n+1} = \vec{g}
