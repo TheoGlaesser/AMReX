@@ -1,4 +1,4 @@
-# Introductions
+# Introduction
 
 ![3D simulation of a dam break, made with MPM framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
 
