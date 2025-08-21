@@ -807,7 +807,7 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ### Possibilities for a Level Set Implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom Level set with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. $\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
+AMReX provides functionality to implement a custom Level Set (See [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. $\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
 
 > In c++ the `()` operator can be overloaded for classes. Classes then can be called like functions.
@@ -1029,15 +1029,10 @@ Prio gerade:
 
 -Ingos aenderungen einbauen (und deutlich mehr sagen und schon rausschreiben/ üben als auf den Folien steht)
 
--Figure 3.4, 3.5., 3.6, 3.7, 3.8 an komischer Stelle -\> am Ende noch einmal dafuer sorgen, dass es nicht so komisch verschoben ist z.B. dadurch, dass die Bilder kleiner gemacht werden. und generell alle Bilder die eine ganze Seite einnehmen evtl kleiner machen
-
--Figure collocated grid with higher resolution und bei figure staggered Grid und bei figure staggered grid noch $\nabla p$ $\nabla u$ $\nabla v$ einfuegen wo sie gespeichert werden. Bei collocated grid:velocity (u,v), velocity gradients($\nabla u$ $\nabla v$ ), pressure(p) and pressure gradients ($\nabla p$) alle am selben Punkt. Bei staggered Grid: an den Kreuzen: pressure (p) and velocity gradients($\nabla u$ $\nabla v$ ) und an den Kreisen: velocities (u,v) and pressure gradients ($\nabla p$) (Leif)
-
--Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)
+-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif))
+    - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll.
 
 -alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
-
--in abbreviations rechtschreibfehler/ fehler prüfen wie bei erklärung von g: frac_step??? gravitation (Leif, Theo)
 
 -2 neue Quellen bei collocated grid einbauen (ins .bib file und so) (Tara)
 
