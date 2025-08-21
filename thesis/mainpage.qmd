@@ -1037,8 +1037,7 @@ Prio gerade:
 
 -Ingos aenderungen einbauen (und deutlich mehr sagen und schon rausschreiben/ üben als auf den Folien steht)
 
--Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif))
-    - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll.
+-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)) - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll.
 
 -alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
 
