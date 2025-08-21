@@ -809,7 +809,7 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ### Possibilities for a Level Set Implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom Level Set (See [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary. $\phi$ is negative if the point lies inside the boundaries, positive if it is outside, and zero if it is on the boundary.\
+AMReX provides functionality to implement a custom Level Set (See [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the distance to the nearest surface of the boundary.\
 $\phi$ acts as an implicit function for the level set problem.
 
 > In c++ the `()` operator can be overloaded for classes. Classes then can be called like functions.
