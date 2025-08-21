@@ -12,40 +12,26 @@ SPH: Smoothed Particle Hydrodynamics \
 FEM: Finite Element Method \
 FVM: Finite Volume Method \
 FPM: Finite Point Method \
-CFL: Courant-Friedrichs-Lewy \
-AMReX: Block-Structured Adaptive Mesh Refinement Framework \
 RK3-TVD: 3rd-order Runge-Kutta Total Variation Diminishing \
 P2G: Particle-to-Grid \
 G2P: Grid-to-particle \
-PDE: Partial Differential Equation \
 AoS: Array of Structs \
 SoA: Struct of Arrays \
-MPI: Message Passing Interface \
-GPU: Graphics Processing Unit \
-
-$\boldsymbol{\rho}$: density in (m3/s)\
-$\boldsymbol{\vec{u}}$: Velocity vector of the fluid (m/s)\
-$\boldsymbol{t}$: Time (s)\
-$p Pressure (Pa)$: = (N/m²)\
-${\tau}$: Viscous stress tensor (Pa) \
-${\mu}$: dynamic viscosity (N*s/m²) \
-$\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)\
-$\vec{a}$: acceleration of the particle $\frac{m}{s^2}$\
-$\vec{u}$: velocity of the particle $\frac{m}{s}$\
-$\vec{x}$: position of the particle $m$ $m$: the mass of the particle [$kg$] ($\in \mathbb{R}$) \
-$\Delta t$: the timestep size for our current step $s$ \
-$\rho_0$: Is the average density of our incompressible fluid in the relaxed state. It is constant and dependent on our initial condition. \
-$\gamma$: the adiabatic index controls the compressibility of the fluid \
-$\nabla W_{pj}$: the derivative of the kernel function of particle p \
-$r_n$: the distance between particle p and j \
-$\vec{g}$: frac_stepgravitational acceleration [$\frac{m}{s^2}$] ($\in \mathbb{R}^{3}$ for every grid point) \
-$p_{corr}$: the pressure correction term on the grid points [$Pa$] ($\in \mathbb{R}$ for every grid point) \
-$\vec{H}$: the momentum update which is an acceleration [$\frac{m}{s^2}$] ( $\in \mathbb{R}^3$ on every grid point) \
-$\vec{p}$: the impulses of the particle or on the grid point [$kg \frac{m}{s}$] ($\in \mathbb{R}^3$ for every particsle and grid point) \
-MF1: node-centered MultiFab, which mainly stores the velocities \
-MF2: cell-centered MultiFab, which mainly stores the pressure \
-$\Delta x$: the smallest grid size (equally spaced grids were utilized) \
-$|u|_{\text{max}}$: the maximum velocity in any direction \
-$\kappa_i$: mean curvature \
-$\vec{n}_i$: surface normal of the free surface
+$\rho$: density in (m3/s)\
+$\rho_0$: Average density of an incompressible fluid in the relaxed state. \
+$\vec{x}$: Position (m)\
+$\vec{u}$: Velocity (m/s)\
+$\vec{P}$: Impulse 
+$p$ Pressure (Pa)\
+$t$: Time (s)\
+${\tau}$: Viscous Stress Tensor (Pa) \
+${\mu}$: Dynamic Viscosity (N*s/m²) \
+$m$: Mass (kg) \
+$\Delta t$: Timestep size \
+$\Delta x$: Grid Cell Size \
+$\gamma$: Adiabatic Index \
+$\vec{g}$: Gravitational Acceleration \
+$\vec{H}$: Momentum Update in the Navier Stokes Equations \
+$\kappa_i$: Mean Curvature \
+$\vec{n}$: Surface Normal \
 
