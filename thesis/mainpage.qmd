@@ -36,17 +36,13 @@ In SPH large deformations or strong compression of particles can often lead to n
 
 Explicit integration in time can be used in both SPH and MPM. In MPM the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH the critical time step depends on the smallest smoothing length [@dyka_approach_1995], a parameter that defines the radius of influence of a particle and is closely tied to the particle spacing. Since the mesh size in MPM remains constant during the simulation (unless the mesh is adaptively refined), the time step can also remain constant, which simplifies time integration and reduces computational cost. Even when adaptive mesh refinement is applied in MPM, the refinement levels, and thus the minimal element size, are predefined and independent of the actual behavior of the solution. In contrast, in SPH, particle distances can change significantly over time, especially under large deformations. This can lead to a reduction of the smoothing length and thus to much smaller timesteps, which may severely increase the overall computational effort.
 
----Another advantage of MPM is that it is derived from the weak form, hence the boundary conditions on the free surface are satisfied automatically, for conforming boundary conditions. In SPH the integration by parts does not vanish on the boundary. Therefore imposing boundary conditions is not trivial and requires special treatment [@ma_comparison_2009].---- TODO Theo??? ist nicht aus weak form???
-
 Therefore, MPM methods are advantageous, especially for certain types of problems, which include large structural deformations, granular flows, free surface flows, and the combination of fluid and granular flows.
 
 #### Disadvantages: {#sec-general-disadvantages}
 
 But we also must acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used as they neglect structures of higher order. For example, an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information [@chandra_stabilized_2024].
 
-Furthermore, the calculational effort is increased because calculations are performed both on the particles and the grid, requiring interpolation between particle and grid points at every timestep. This naturally also leads to higher memory consumption.
-
------We just pointed out as an advantage, that imposing conforming boundary conditions is easy due to the grid. Dealing with non-conforming boundary conditions on the other hand becomes very complex in MPM, as one requires a boundary tracking or reconstruction algorithm [@liang_imposition_2023]. —– TODO Theo: faellt das mit dem Punkt davor weg? weil wir haben keine weak foormulation und dadurch auch keine weak formulation der boundaries. Was stand da vorher? dass Boundary conditions kompliziert anzuwenden sind?
+Furthermore, the computational effort is increased because calculations are performed both on the particles and the grid, requiring interpolation between particle and grid points at every timestep. This naturally also leads to higher memory consumption.
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
@@ -260,9 +256,7 @@ In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement 
 
 Also, the pressure was entirely calculated on the particles, and only the diffusion was calculated on the grid. This implementation therefore only benefited very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
-//TODO(Theo) better parallelizable argument rausnehmen?
-
-In iMPM, the pressure is calculated with a Poisson equation (see: [@eq-poisson-impm]) on the grid instead of an equation of state approximation or assumption on the particles. Also, we do not rely on the nearest neighbor function anymore, which increases the possibilities to parallelize the code as we have fewer dependencies on other results and values [@sec-Parallelization]. Moreover, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this [@sec-cfl-condition].
+In iMPM, the pressure is calculated with a Poisson equation (see: [@eq-poisson-impm]) on the grid instead of an equation of state approximation or assumption on the particles. Therefore, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this [@sec-cfl-condition].
 
 Consecuently, we changed the approach for our pressure calculation to an approach similar to iMPM.
 
