@@ -484,7 +484,9 @@ This results in the following scheme:
 
 11. Repeat steps 2-10.
 
-The pressure gradient that is used in @eq-own-code-H-star seems to be simple to include as one can simply utilize the pressure from the grid from the previous timestep $p_i^{n}$. This is the case for Eularian methods, from which the idea originates [@ryzhakov_fem_2018][@goda_fd_1979]. But in MPM, between the calcultaion of $p_i{n}$ on the grid and the inclusion of $p_i{n}$ in the predictor step, the particles, which are responsible for the pressure, are advected. Therefore we might include a high pressure at a position where there are no longer particles similarly to @figure (---TODO einfuegen---). Consequently the pressure has to be changed or propagated. Which lead to the naive approach to advect the pressure with the particles. This included the interpolation of the pressure onto the particles, advecting the particles and interpolating the pressure from the particles back onto the grid. This naive approach is non physical and in combination with the linear interpolations we only used very small timesteps. This way we tried to reduce the change of the pressure during the advection and keep the error propagation during the advection minimal.
+The pressure gradient that is used in @eq-own-code-H-star seems to be simple to include as one can simply utilize the pressure from the grid from the previous timestep $p_i^{n}$. This is the case for Eularian methods, from which the idea originates [@ryzhakov_fem_2018][@goda_fd_1979]. But in MPM, between the calcultaion of $p_i{n}$ on the grid and the inclusion of $p_i{n}$ in the predictor step, the particles, which are responsible for the pressure, are advected. Therefore we might include a high pressure at a position where there are no longer particles similarly to @fig-pressure_convection, where the particles create a pressure distribution but after the particles advection the pressure is still at the old position. Consequently the pressure has to be changed or propagated. Which lead to the naive approach to advect the pressure with the particles. This included the interpolation of the pressure onto the particles, advecting the particles and interpolating the pressure from the particles back onto the grid. For the interpolation we used the averages of the linearly interpolated pressure values from the grid and particles respectively. This naive approach is non physical and in combination with the linear interpolations we only used very small timesteps. This way we tried to reduce the change of the pressure during the advection and keep the error propagation during the advection minimal.
+
+![The isosurfaces depict the pressure distribution which is identical before and after the particles' advection. As the pressure is induced by the particles' configurations, the pressure distribution and the particles' configurations do not match anymore after the advection.](images/wo_pressure_connection.png){#fig-pressure_convection width="70%"}
 
 The derivatives of these equations can either be calculated using finite difference stencils in 3D or by using (linear or other) basis functions from finite elements. We used the finite difference stencils. For the Finite Element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step] could be used.
 
@@ -582,15 +584,19 @@ To determine the general function $\phi$ from these functions $\phi_p$, we take 
 
 ![Level Set Boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles are combined into one signed distance function. Also, a smoothing of the surface is applied in the way it is described in [@zhang_impm_2017] to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="70%"}
 
-A drawback from this method is that at the initialization, the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$ (when $\|\ \vec{x}_i - \vec{x}_p \|_2 = 0$). To correct the signed distance function inside of the fluid, an iteration scheme is used to ensure $\|\ \nabla \phi \|=1$, which is crucial for the stability and correctness of the signed distance function [@sethian_level_2003]:
+Now to find the surface, the implicit function $\phi=0$ is solved.
+
+A drawback from this method is that at the initialization, the function $\phi$ can only accurately tell the distance to the surface from within the gas and close to the boundary as $min(\phi^0)=-r$ (when $\|\ \vec{x}_i - \vec{x}_p \|_2 = 0$). To correct the signed distance function inside of the fluid, a PDE has to be solved to ensure $\|\ \nabla \phi \|=1$, which is crucial for the stability and correctness of the signed distance function [@sethian_level_2003]:
 
 $$
-\phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right)
+\frac{\partial \phi}{\partial \tau } = \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad, \phi(x,\tau=0) = \phi_0(x) \quad.
+$$This equation can in example be discretised using an explicit euler timestepping scheme to create an iteration scheme
+
+$$
+\phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad,
 $$ {#eq-level-set-euler-update}
 
-with $\tau$ being an artificial time. This is done until some satisfactory tolerance is met.
-
-Now to find the surface, the implicit function $\phi=0$ is solved.
+with $\tau$ being an artificial time. The iteration is continued until some satisfactory tolerance is met.
 
 Instead of reevaluating the function in this way for every timestep, the aforementioned calculation is only used for the initialisation. Instead, the isosurface of the interface and the signed distance function are advected with the fluid particles' velocities:
 
@@ -616,7 +622,7 @@ To accurately represent the second derivative of $\phi$, which is needed for $\s
 
 Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface ([@sec-pressure-boundary-condition]).
 
-![$\vec{n}_i$ is the force in the normal direction of the surface, and \sigma\_i\^{surface} is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="70%"}
+![$\vec{n}_i$ is the force in the normal direction of the surface, and $\sigma_i^{surface}$ is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="70%"}
 
 ## Stability {#sec-stability}
 
@@ -809,8 +815,7 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ### Possibilities for a Level Set Implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom Level Set (See [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the signed distance to the nearest surface, where the sign indicates whether the position lies inside the fluid region, outside in the gas phase, or exactly on the fluid-gas interface.
-$\phi$ acts as an implicit function for the level set problem.
+AMReX provides functionality to implement a custom Level Set (See [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the signed distance to the nearest surface, where the sign indicates whether the position lies inside the fluid region, outside in the gas phase, or exactly on the fluid-gas interface. $\phi$ acts as an implicit function for the level set problem.
 
 > In c++ the `()` operator can be overloaded for classes. Classes then can be called like functions.
 
@@ -1055,7 +1060,7 @@ Prio gerade:
 
 am Ende:
 
--Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and ,... einheitlich)(Auch in abstract.tex!!!) (Tara)
+-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise... einheitlich)(Auch in abstract.tex!!!) (Tara)
 
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 

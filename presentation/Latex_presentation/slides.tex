@@ -267,6 +267,27 @@
 \end{frame}
 
 
+\begin{frame}
+	\frametitle{Numerical Methods \\
+		\small \color{rwth-blue} Issues with this approach}
+			
+		\vspace{0.2cm}
+		\centering
+		\includegraphics[width=0.8\linewidth]{Figure/wo_pressure_connection.png} 
+		\centering
+		\\ \vspace{0.1cm}\textbf{Pressure distribution before and after the particles advection }
+		%say: The isosurfaces depict the pressure distribution which is identical before and after the particles' advection.
+		%say: As the pressure is induced by the particles' configurations, the pressure distribution and the particles' configurations 
+		%say: do not match anymore after the advection.
+
+		%say: This is an issue as the and as we can create or include pressures at positions where there should be no (high) pressure-values anymore. 
+
+		%say: naive approach to advect the pressur with the particles
+		%say: For that we interpolate the pressure from the grid onto the particles, advect the particles and interpolate the pressure back 
+		%say: we take the average of the linearly interpolated pressures as the new pressure
+				
+\end{frame}
+
 \subsection{Surface Tracking}
 
 
@@ -327,10 +348,11 @@
 	%say: for phi>0 we can assume the position is outside of the liquid/water and in gas/air phase 
 	%say: only initial signed distance function is calculated that way. Afterwards phi is updated using the following PDE:
 	\vspace{1.0cm}\textbf{Update functions for $\phi$}:
-	\\ \vspace{0.1cm} 1) $ \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) = 0 $
+	\\ \vspace{0.1cm} 1) $ \frac{\partial \phi}{\partial \tau } = \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad, \phi(x,\tau=0) = \phi_0(x) $
 	%say: first iteration over artificial timesteps to normalize gradient phi again 
 	\\ \vspace{0.1cm} 2) $ \frac{d \phi}{d t }= \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0 $
-	%say: and after that: phi updated every timestep by solving the equation for phi using a time stepping scheme 
+	%say: and after that: phi updated every timestep by solving the equation for phi 
+	%say: both updated can be discretised in time using a timestepping scheme like explicit euler or an RK3-TVD scheme
 	\cite{impm}
 \end{frame}
 
