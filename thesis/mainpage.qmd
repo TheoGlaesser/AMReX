@@ -1041,17 +1041,19 @@ Prio gerade:
 
 -2 neue Quellen bei collocated grid einbauen (ins .bib file und so) (Tara)
 
+-Bild einfuegen pressure advection (Tara)
+
 -Possibilities for a Level Set Implementation in AMReX dort ist Level set nochmal erklärt mit wann phi welche Werte annimmt, aber ist ja schon in Level Set erklärt vorher. Bitte rausnehmen und einfach link zu section Level Set einfügen(Leif)
 
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
-aenderungen: 1.introduction (Theo)
+(aenderungen: 1.introduction (Theo))
 
-andereungen: 4.validation (Tara)
+(andereungen: 4.validation (Tara))
 
 (aenderungen: (abstract...), (5.conclusion), (2.1 general MPM steps, 2.2 sph, 2.3 fractional steps) (Lukas))
 
-aenderungen: 3. implementation, 2.4-2.6 (Leif) -\> Gemacht!
+(aenderungen: 3. implementation, 2.4-2.6 (Leif) -\> Gemacht!)
 
 am Ende:
 
@@ -1060,6 +1062,8 @@ am Ende:
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 
 -Bilder auf die Richtige groesse machen (alle?)
+
+-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind
 
 ( -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später) )
 
