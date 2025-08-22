@@ -65,7 +65,6 @@
 	\textcolor{rwth-blue} {\textbf{TODO}}
 	\vspace{0.5cm}
 	TODO:
-	-inhalt/ Bild advection of pressure einfuegen
 	(-roter faden)
 	(-zitationen einfuegen und alle unsere quellen aus der Thesis untern einfuegen%(\cite()))
 	-einheitliche Gross-klein schreibung am Satzanfang, ueberschriften und bei Bild unterschriften
@@ -269,8 +268,12 @@
 
 \begin{frame}
 	\frametitle{Numerical Methods \\
-		\small \color{rwth-blue} Issues with this approach}
+		\small \color{rwth-blue} Difficulties With This Method }
 			
+		%say: The pressure gradient that is used in the predictor step seems to be simple to include as one can simply utilize the pressure 
+		%say: from the grid from the previous timestep p_i^{n}. This is the case for Eularian methods, from which the idea originates. But in MPM,
+		%say: between the calcultaion of p_i^{n} on the grid and the inclusion of p_i^{n} in the predictor step, the particles, which are responsible 
+		%say: for the pressure distribution, are advected. 
 		\vspace{0.2cm}
 		\centering
 		\includegraphics[width=0.8\linewidth]{Figure/wo_pressure_connection.png} 

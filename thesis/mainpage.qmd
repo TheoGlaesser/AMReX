@@ -417,8 +417,6 @@ Another change we made to the method was to interpolate the acceleration $\vec{H
 
 $\vec{u}_i^{n+1} = \vec{u}_i^{n}+\Delta t \vec{H}_i^{n+1}$ and therefore: $\vec{u}_i^{n+1} - \vec{u}_i^{n} = \Delta t \vec{H}_i^{n+1}$ on the grid. This is the same as the general FLIP interpolation with the only change being that the multiplication with $\Delta t$ is done on the particles (see: [@eq-FLIP]).
 
-Also, we used the simple positional update: $\vec{x}^{n+1} = \vec{x}^{n} + \Delta t \vec{u}^{n+1}$ instead of the RK3-TVD scheme suggested in iMPM [@zhang_impm_2017] to allow for faster computation and due to its simplicity. This direct integration was also used similarly in other MPM implementations as well [@li_wcmpm_2014].
-
 This results in the following scheme:
 
 1.  Initialize initial values $p^{0}$ for the pressure and $\vec{u}^{0}$ for the 3D velocity vectors in our case, and apply the boundary conditions.
@@ -484,7 +482,7 @@ This results in the following scheme:
 
 11. Repeat steps 2-10.
 
-The pressure gradient that is used in @eq-own-code-H-star seems to be simple to include as one can simply utilize the pressure from the grid from the previous timestep $p_i^{n}$. This is the case for Eularian methods, from which the idea originates [@ryzhakov_fem_2018][@goda_fd_1979]. But in MPM, between the calcultaion of $p_i{n}$ on the grid and the inclusion of $p_i{n}$ in the predictor step, the particles, which are responsible for the pressure, are advected. Therefore we might include a high pressure at a position where there are no longer particles similarly to @fig-pressure_convection, where the particles create a pressure distribution but after the particles advection the pressure is still at the old position. Consequently the pressure has to be changed or propagated. Which lead to the naive approach to advect the pressure with the particles. This included the interpolation of the pressure onto the particles, advecting the particles and interpolating the pressure from the particles back onto the grid. For the interpolation we used the averages of the linearly interpolated pressure values from the grid and particles respectively. This naive approach is non physical and in combination with the linear interpolations we only used very small timesteps. This way we tried to reduce the change of the pressure during the advection and keep the error propagation during the advection minimal.
+The pressure gradient that is used in @eq-own-code-H-star seems to be simple to include as one can simply utilize the pressure from the grid from the previous timestep $p_i^{n}$. This is the case for Eularian methods, from which the idea originates [@ryzhakov_fem_2018][@goda_fd_1979]. But in MPM, between the calcultaion of $p_i^{n}$ on the grid and the inclusion of $p_i^{n}$ in the predictor step, the particles, which are responsible for the pressure distribution, are advected. Therefore we might include high pressures at a positions where there are no longer particles similarly to @fig-pressure_convection, where the particles create a pressure distribution but after the particles advection the pressure is still at the old position. Consequently the pressure has to be changed or propagated. Which lead to the naive approach to advect the pressure with the particles. This process involved interpolating the pressure from the grid onto the particles, advecting the particles, and subsequently interpolating the pressure back onto the grid. In both interpolation steps, the average of the linearly interpolated pressure values from the grid and the particles was used, respectively. Since the approach lacks a direct physical foundation and relies on linear interpolation, we employed very small timesteps. This was done to minimize pressure variations during advection and to reduce the accumulation of interpolation errors.
 
 ![The isosurfaces depict the pressure distribution which is identical before and after the particles' advection. As the pressure is induced by the particles' configurations, the pressure distribution and the particles' configurations do not match anymore after the advection.](images/wo_pressure_connection.png){#fig-pressure_convection width="70%"}
 
@@ -1014,13 +1012,13 @@ Finally, we successfully integrated a Poisson solver provided by AMReX to comput
 
 ## Unresolved Issues and Limitations {#sec-Unresolved-Issues-and-Limitations}
 
-In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX [@claix] high performance cluster of RWTH Aachen University . Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the RK3-TVD scheme for position updates, were not fully implemented or replaced with simplified alternatives. For example, in this case, we utilized an explicit time integration for the positional update, similarly to [@li_wcmpm_2014]. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code and to implement a running framework on the CLAIX [@claix] high performance cluster of RWTH Aachen University. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the level set method, were not fully implemented. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 The inclusion of the pressure gradient from the old timestep [@sec-our-fractional-step] proved to be very challenging, and we suspect that this might be one of the big contributing factors for the nonphysical behavior of our simulation. Therefore, we conclude that with our implementation and interpolation, it is still nonphysical and not yet accurate to use the pressure gradient $\nabla p^{n}$ in the momentum predictor step. This is very likely due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid, as well as the non-physical advection of the pressure with the particles. Also, it is yet unclear to us if the condition of the divergence-free velocity field is still fulfilled sufficiently after the interpolation and advection of the pressure.
 
 ## Future Directions and Recommendations {#sec-Future-Directions-and-Recommendations}
 
-Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework in order to create an accurate, stable, and performant free surface flow simulation. This would include the implementation of a Level Set function with all the additional calculations and optimizations as described in [@zhang_impm_2017], an RK3-TVD scheme for the positional update, and an hourglass damping as described in the iMPM paper [@zhang_impm_2017].
+Further implementational work and research can be done regarding the implementation of this MPM code in the AMReX framework in order to create an accurate, stable, and performant free surface flow simulation. This would include the implementation of a level set function with all the additional calculations and optimizations as described in [@zhang_impm_2017] and an hourglass damping as described in the iMPM paper [@zhang_impm_2017].
 
 We believe that with appropriate stabilization techniques or alternative approaches to pressure advection, the inclusion of the previous time steps's pressure gradient $\nabla p^{n}$ into the momentum predictor [@sec-our-fractional-step] could lead to both improved accuracy and faster convergence. This is because the right-hand side of the poisson equation would already be closer to satisfying the mass conservation condition, thereby reducing the number of iterations required by the poisson solver.
 
@@ -1042,11 +1040,13 @@ Prio gerade:
 
 (-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)) - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll. )
 
+-Kernaussagen klar erkennbar/unterscheidbar sind von Detailaussagen prüfen (nicht zu viele unwichtige Details die den leser ablenken von den wichtigen Details) (alle)
+
 -alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
 
 -2 neue Quellen bei collocated grid einbauen (ins .bib file und so) (Tara)
 
--Bild einfuegen pressure advection (Tara)
+(-Bild einfuegen pressure advection (Tara) )
 
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
 
@@ -1060,7 +1060,7 @@ Prio gerade:
 
 am Ende:
 
--Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise... einheitlich)(Auch in abstract.tex!!!) (Tara)
+-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise, level set/Level Set ... einheitlich)(Auch in abstract.tex!!!) (Tara)
 
 -nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
 
