@@ -1038,8 +1038,6 @@ Prio gerade:
 
 -alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
 
--2 neue Quellen bei collocated grid einbauen (ins .bib file und so) (Tara)
-
 (-Bild einfuegen pressure advection (Tara) )
 
 **immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
@@ -1149,15 +1147,5 @@ with - or wo - : do as below!
 -   grid to particle x
 
 -   grid-to-particle transfer x
-
-nichtgenutzte Quellen: (kann am Ende weg) wenn gelöscht werden soll: in bibliography.bib nach dem @namen suchen und den ganzen article löschen, evtl auch um zotero ordner löschen wenn man will @noauthor_amrex-codes_nodate @noauthor_nairnmpm_nodate @coombs_ample_2020 @coombs_wmcoombsample_2025 @solowski_chapter_2021 @wyser_fast_2020 @noauthor_welcome_nodate @noauthor_material_2025 @ceccato_simulating_2024 @jiang_affine_2015 @ng_moving_2015 @stomakhin_material_2013 @yu_enhancing_2025 @he_high-performance_2024 @jassim_two-phase_2013 @lobovsky_experimental_2014 @noauthor_pdf_nodate @noauthor_multigrid_nodate @gingold_sph_1977 @monaghan_sphhistory_2005 @ihmsen_implicit_2014 @noauthor_smoothed-particle_2025 @mayrhofer_investigation_2013 @fey_hyperbolic_1999 @westra_fractional_nodate @kularathna_semiimplicit_2021
-
-steht noch nicht im text eingebunden als "Quelle: \@" @de_vaucorbeil_chapter_2020
-
-TODO Quellen: Tait equation (aus Zustandsgleichung den Druck) for MPM. Failed? Instable? link:https://csmbrannon.net/wp-content/uploads/2016/01/watercolumnkinematicanomalyproblemstatement.pdf#:\~:text=The%20pressure%20can%20be%20alternatively%20described%20by,pressure%20bulk%20modulus%20and%20thermal%20expansion%20coefficient
-
-(Source: Paper: Smoothed Particle Hydrodynamics (SPH): an Overview and Recent Developments, Page 41) \\\\ $h$ is the Kernal size. The Cell size is 1.5 Times this Value $h$ to insure that all our calculations happen only in directly (also diagonally) neighbored Cells.
-
-Material Point Method Origin Quelle(kann man nicht öffnen oder lesen): <https://cir.nii.ac.jp/crid/1572261550192093568>
 
 ------------------------------------------------------------------------
