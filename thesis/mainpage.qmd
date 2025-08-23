@@ -530,7 +530,7 @@ $$ {#eq-collocated-grid-alpha}
 
 The variables $\vec{u}_{i-1}$, $\vec{u}_{i+1}$, $p_{i-1}$ and $p_{i+1}$ denote the velocities and the pressure on the cells on the right and left-hand side of our current position. And $\Delta x$ denotes the grid or cell size, and $\epsilon$ is a small arbitrary constant to avoid a division by zero.
 
-But this method is not always able to stabilize the fractional step methods. In example for coarse grids the interpolation can actually again cause a checkerboard pattern of the velocities instead (Quelle: <https://www.scielo.org.za/scielo.php?lng=en&nrm=iso&pid=S2309-89881997000100003&script=sci_arttext&tlng=en>). And for small timesteps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (Quelle: <https://arc.aiaa.org/doi/abs/10.2514/2.1252>).
+But this method is not always able to stabilize the fractional step methods. In example for coarse grids the interpolation can actually again cause a checkerboard pattern of the velocities instead (@harms_comparison_1997). And for small timesteps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (shen_improved_2001).
 
 For that reason, another approach was tested and utilized.
 
