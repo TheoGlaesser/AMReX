@@ -256,9 +256,11 @@ In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement 
 
 Also, the pressure was entirely calculated on the particles, and only the diffusion was calculated on the grid. This implementation therefore only benefited very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
 
-In iMPM, the pressure is calculated with a Poisson equation (see: [@eq-poisson-impm]) on the grid instead of an equation of state approximation or assumption on the particles. Therefore, iMPM implementations consider incompressibilities and therefore allow for a higher maximum step size, if no other constraint hinders this [@sec-cfl-condition].
+In iMPM, the pressure is computed by solving a Poisson equation derived directly from the governing equations (see: [@eq-poisson-impm]), making it an exact and physically consistent method for pressure calculation. In contrast, the equation of state used in the SPH approach (see: [@eq-sph-tait-equation]) only approximates pressure values based on the local density.
 
-Consecuently, we changed the approach for our pressure calculation to an approach similar to iMPM.
+Additionally, the iMPM implementation is based on the assumption of incompresssibility, whereas the SPH approach allows for small compressibilities. As a consequence the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see:[@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size. 
+
+Due to the aforementioned limitations of the SPH based pressure calculation, we decided to abandon this approach in favour of a method more cloesely aligned with the iMPM formulation.
 
 ## Fractional Step Method (for calculating the pressure) {#sec-fractional-step}
 
@@ -1034,9 +1036,9 @@ Prio gerade:
 
 (-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)) - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll. )
 
--Kernaussagen klar erkennbar/unterscheidbar sind von Detailaussagen prüfen (nicht zu viele unwichtige Details die den leser ablenken von den wichtigen Details) (alle)
+**-Kernaussagen klar erkennbar/unterscheidbar sind von Detailaussagen prüfen (nicht zu viele unwichtige Details die den leser ablenken von den wichtigen Details) (alle)**
 
--alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)
+**-alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)**
 
 (-Bild einfuegen pressure advection (Tara) )
 
@@ -1052,13 +1054,13 @@ Prio gerade:
 
 am Ende:
 
--Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise, level set/Level Set ... einheitlich)(Auch in abstract.tex!!!) (Tara)
+**-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise, level set/Level Set ... einheitlich)(Auch in abstract.tex!!!) (Tara)**
 
--nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara)
+(-nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara))
 
--Bilder auf die Richtige groesse machen (alle?)
+**-Bilder auf die Richtige groesse machen (alle?)**
 
--jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind
+**-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind**
 
 ( -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später) )
 

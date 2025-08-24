@@ -115,11 +115,10 @@
 			%say: e.g. in SPH as spatial distribbution of particles ~ density ~ density gradient ~ pressure -> extremely high -> unstable
 			\item [\textcolor{green}{+}] numerical diffusion reduced (compared to grid methods) 
 			%say: because non linear advection term is not discretized on a mesh -> particles positional updates include advection
-			\item [\textcolor{green}{+}] easier to take derivatives and (to parallelize (compared to particle methods))
+			\item [\textcolor{green}{+}] easier to take derivatives (compared to particle methods)
 			%say: derivatives: nearest neighbors used in particle methods to calculate derivatives -> simply FEM/ FD on the mesh
 			%say: parallelization: due to reduced dependencies and more structure due to the derivative calculations on the grid
 			\item [\textcolor{green}{+}] timestep restrictions and thus larger timesteps
-			\item [\textcolor{red}{-}] (boundary conditions more complex)
 			\item [\textcolor{red}{-}] interpolation between grid and particles 
 			%say: inexact because every interpolation includes a numerical error
 			\item [\textcolor{red}{-}] calculations on particles and grid needed
