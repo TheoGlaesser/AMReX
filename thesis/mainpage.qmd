@@ -331,7 +331,7 @@ The incompressible Material Point Method implemented the fractional steps in the
     \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
     $$ {#eq-impm-Hn}
 
-      Where $\vec{H}$ denotes the acceleration, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ denotes the traction, $\vec{n}$ denotes the unit normal of the surface, and $h$ denotes the artificial thickness of the Boundary layer. $h$ is used as the traction is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by $h$. **(???immernoch eingerückt?)**
+      Where $\vec{H}$ denotes the acceleration, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ denotes the traction, $\vec{n}$ denotes the unit normal of the surface, and $h$ denotes the artificial thickness of the Boundary layer. $h$ is used as the traction is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by $h$.
 
         For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM [@zhang_impm_2017].
 
@@ -651,7 +651,7 @@ In our code and examples, we will restrict ourselves to not using any grid refin
 
 The most basic data structures in AMReX are `Boxes`, which define a rectangular index space, a `BoxArray` [@BoxArray], which is a collection of boxes that cover the computational domain, and a `DistributionMapping` [@DistributionMapping], which specifies which boxes are distributed to which MPI rank.
 
-On top of that, there are two key data structures for our MPM implementation: the `MultiFab` and the `ParticleContainer`. **(???reference to multifab and particle container)**
+On top of that, there are two key data structures for our MPM implementation: the `MultiFab` and the `ParticleContainer`.
 
 ### MultiFab {#sec-armex-multifab}
 
@@ -964,14 +964,14 @@ number_of_particles: 40
 To test the Particle-to-Grid and Grid-to-Particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is then interpolated the other way around onto the grid.
 
 ![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P}
-**(??? Does the figure show up?)**
+**(??? figure shows up but description does not)**
 
 ### MPI Funcionality {#sec-test-mpi}
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every time step. This proved that the work is indeed distributed over all MPI ranks.
 
 ![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%"}
-**(??? Does the figure show up?)**
+**(??? figure shows up but description does not)**
 
 Therefore, we can conclude that the parallelization of the calculations on the particles, the positional updates on the particles, and also the calculations on the grid are parallelized. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given the fact that the particles and grid cells in the same regions are distributed on the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every time step with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every time step. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX, the solver is well optimized and adapted to the AMReX framework.
 
@@ -1076,6 +1076,8 @@ eventuell (ganz am Ende):
 ( -code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen )
 
 (-MPI benchmark (grid und particle Rank) (Theo im Juli/August ?) )
+
+**(??? some figures do not show up at the same place in the pdf compared to here, is this intended?)**
 
 ------------------------------------------------------------------------
 
