@@ -3,13 +3,13 @@
 Understanding, predicting, and simulating free surface flow problems is now more important than ever due to the increase in landslides and flooding as a result of climate change.
 Consequently, the need for large time and energy-consuming free surface flow simulations increases drastically.
 
-This thesis explores the implementation of the Material Point Method (MPM) within the AMReX framework, targeting parallelized simulations of free surface flows. 
+This thesis explores the implementation of the material point method (MPM) within the AMReX framework, targeting parallelized simulations of free surface flows. 
 AMReX offers extensive infrastructure for domain decomposition, parallel calculation, and communication, which makes it an attractive platform for high-performance particle-grid methods such as MPM.
 
 We successfully implemented and parallelized key components of the MPM pipeline, including particle-grid interpolations, advection, gravitational forces, diffusive transport, and boundary conditions. 
 Simulations were visualized using ParaView, and computation was distributed across MPI ranks on the CLAIX high-performance cluster. 
 
-Since the Poisson solver uses the majority of the calculation time in this simulation, a central novel aspect of our approach was to incorporate the pressure gradient from the previous timestep into the predictor step of the MPM fractional step update, aiming to decrease the calculation time of the Poisson solver. 
+Since the Poisson solver uses the majority of the calculation time in this simulation, a central novel aspect of our approach was to incorporate the pressure gradient from the previous time step into the predictor step of the MPM fractional step update, aiming to decrease the calculation time of the Poisson solver. 
 
 Our work demonstrates the feasibility and potential of AMReX as a high-performance backend for MPM and highlights challenges and directions for future development. 
 These approaches and our implementation in AMReX will allow for large-scale simulations with reduced time and energy needs.

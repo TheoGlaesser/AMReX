@@ -46,7 +46,7 @@ Furthermore, the computational effort is increased because calculations are perf
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
-There are multiple approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behaviour with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation **(???what interpolation?)**, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
+There are multiple approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behavior with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation **(???what interpolation?)**, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve this issue with a signed distance function, which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or liquid component [@osher_levelset_1988].
 
@@ -260,7 +260,7 @@ In iMPM, the pressure is computed by solving a Poisson equation derived directly
 
 Additionally, the iMPM implementation assumes incompressibility, whereas the SPH approach allows for small compressibilities. As a consequence, the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see [@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size. 
 
-Due to the aforementioned limitations of the SPH-based pressure calculation, we decided to abandon this approach in favour of a method more closely aligned with the iMPM formulation.
+Due to the aforementioned limitations of the SPH-based pressure calculation, we decided to abandon this approach in favor of a method more closely aligned with the iMPM formulation.
 
 ## Fractional Step Method (for Calculating the Pressure) {#sec-fractional-step}
 
@@ -352,7 +352,7 @@ The incompressible Material Point Method implemented the fractional steps in the
     \frac{\partial \phi}{\partial \tau } = \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad, \phi(x,\tau=0) = \phi_0(x)
     $$
 
-    is solved with the discretisation:
+    is solved with the discretization:
 
     $$
     \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad,
@@ -360,7 +360,7 @@ The incompressible Material Point Method implemented the fractional steps in the
 
     where $\tau$ is an artificial time. This iteration is done until $|\nabla \phi|$ is sufficiently normalized again.
 
-    And in order to calculate the fully updated signed distance function for this time step, the following equation is solved with a time stepping scheme and a discretisation in space:
+    And in order to calculate the fully updated signed distance function for this time step, the following equation is solved with a time stepping scheme and a discretization in space:
 
     $$
     \frac{\partial \phi}{\partial t } + \vec{u} \cdot \nabla \phi = 0
@@ -583,7 +583,7 @@ A drawback from this method is that at the initialization, the function $\phi$ c
 
 $$
 \frac{\partial \phi}{\partial \tau } = \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad, \phi(x,\tau=0) = \phi_0(x) \quad.
-$$This equation can, for example, be discretised using an explicit Euler time stepping scheme to create an iteration scheme
+$$This equation can, for example, be discretized using an explicit Euler time stepping scheme to create an iteration scheme
 
 $$
 \phi^{n+1} = \phi^{n} + \Delta \tau \operatorname{sgn}(\phi_0)\left( 1 - |\nabla \phi| \right) \quad,
@@ -927,7 +927,7 @@ For our experimental data, we take an experiment conducted by C. Martin and W. J
 
 ![This graph plots the advancement of the waterfront flooding the container over time from this data @dambreak.](images/paste-62.png){fig-pos="H" width="413"}
 
-## Test Cases for our Implementation {#sec-test}
+## Test Cases for the Implementation {#sec-test}
 
 ### Poisson {#sec-tetst-poisson}
 
@@ -1065,8 +1065,6 @@ Prio gerade:
 
 am Ende:
 
-**-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, ... einheitlich)(Auch in abstract.tex!!!) (Tara)**
-
 **-Bilder auf die Richtige groesse machen (alle?)**
 
 **-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind**
@@ -1078,11 +1076,6 @@ eventuell (ganz am Ende):
 ( -code ohne grad(pn) im momentum predictor sondern komplett neu berechnen (Leif)-\> Lukas fragen )
 
 (-MPI benchmark (grid und particle Rank) (Theo im Juli/August ?) )
-
-spelling and writing questions:
-
--   american (-ize, -or, -er) or british (-ise, -our, -re) spelling?-\> british oder das was schneller geht/weniger zu aendern ist
-
 
 ------------------------------------------------------------------------
 
