@@ -2,17 +2,17 @@
 
 ![3D simulation of a dam break, made with MPM framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
 
-In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in many different applications such as in dam break scenarios, coating ﬂows, the spreading of viscous ﬂuids and the motion of drops or bubbles. [@biscarini_cfd_2010; @walkley_finite_2005]
+In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in various applications, including dam break scenarios, coating flows, the spreading of viscous fluids, and the motion of drops or bubbles. [@biscarini_cfd_2010; @walkley_finite_2005]
 
-The currently used numerical methods, such as finite volume method (FVM), finite element method (FEM) and smoothed particle hydrodynamics (SPH), face many issues when it comes to solving free surface flows. One difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. [@li_wcmpm_2014]
+The currently used numerical methods, such as the finite volume method (FVM), finite element method (FEM), and smoothed particle hydrodynamics (SPH), face many issues when it comes to solving free surface flows. One difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges. [@li_wcmpm_2014]
 
-An alternative approach to free surface flows recently are Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of forces and deformations. The method originates from solid mechanics but is now also used in fluid mechanics for free surface flows and similar problems. Especially for large deformations, where non-linear phenomena like the interface between phases are complex, MPM was found to be a very promising method. [@zhang_impm_2017]
+Alternative approaches to free surface flows recently are the Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of forces and deformations. The method originates from solid mechanics but is now also used in fluid mechanics for free surface flows and similar problems. Especially for large deformations, where non-linear phenomena are complex, such as the interface between phases, MPM has been found to be a very promising method. [@zhang_impm_2017]
 
 ## State of the Art {#sec-state-of-the-art}
 
 ### MPM {#sec-state-of-the-art-mpm}
 
-Several open-source implementations of MPM are available, including [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025] and Exagoop [@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials and challenges of implementing a Material Point Method for free surface flows within the AMReX framework.
+Several open-source implementations of MPM are available, including [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025], and Exagoop [@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials, and challenges of implementing a Material Point Method for free surface flows within the AMReX framework.
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods, which will be briefly discussed below.
 
@@ -22,44 +22,44 @@ The most commonly known Eulerian methods, which are also utilized for free surfa
 
 FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which can introduce numerical diffusion. MPM can reduce this numerical diffusion created by the advection term in a grid-based method [@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion [@chandra_stabilized_2024].
 
-Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and therefore the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
+Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and, therefore, the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
 
-And also, MPM allows contact and direct interactions between particles, which create a lot of new possibilities like collision and contact between materials, or stress and force transmission between particles.
+Additionally, MPM allows contact and direct interactions between particles, which creates a lot of new possibilities, such as collision and contact between materials, or stress and force transmission between particles.
 
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
 One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994].
 
-Both MPM an SPH require some form of nodal connectivity to approximate field variables and their spatial derivatives. In SPH, these approximations rely on a dynamically changing, local set of arbitrarily distributed particles, which require a computationally expensive neighbor search at every timestep. Although this search can be accelerated using a background grid, it remains a significant overhead. In contrast, MPM projects particle data onto a fixed computational grid, enabling straightforward and efficient calculation of derivatives and gradients directly on the grid nodes, completely eliminating the need for repeated neighbor searches [@ma_comparison_2009].
+Both MPM and SPH require some form of nodal connectivity to approximate field variables and their spatial derivatives. In SPH, these approximations rely on a dynamically changing, local set of arbitrarily distributed particles, which requires a computationally expensive neighbor search at every timestep. Although this search can be accelerated using a background grid, it remains a significant overhead. In contrast, MPM projects particle data onto a fixed computational grid, enabling straightforward and efficient calculation of derivatives and gradients directly on the grid nodes, completely eliminating the need for repeated neighbor searches [@ma_comparison_2009].
+	
+In SPH, large deformations or strong compression of particles can often lead to numerical instabilities. These arise because the pressure is typically computed from the density gradient, which itself depends on the number and the spatial distribution of the particles. As a result, large density gradients can cause excessive forces, ultimately leading to numerical instabilities [@liu_smoothed_2010].
 
-In SPH large deformations or strong compression of particles can often lead to numerical instabilities. These arise because the pressure is typically computed from the density gradient, which itself depends on the number and the spatial distribution of the particles. As a result, large density gradients can cause excessive forces, ultimately leading to numerical instabilities [@liu_smoothed_2010].
-
-Explicit integration in time can be used in both SPH and MPM. In MPM the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH the critical time step depends on the smallest smoothing length [@dyka_approach_1995], a parameter that defines the radius of influence of a particle and is closely tied to the particle spacing. Since the mesh size in MPM remains constant during the simulation (unless the mesh is adaptively refined), the time step can also remain constant, which simplifies time integration and reduces computational cost. Even when adaptive mesh refinement is applied in MPM, the refinement levels, and thus the minimal element size, are predefined and independent of the actual behavior of the solution. In contrast, in SPH, particle distances can change significantly over time, especially under large deformations. This can lead to a reduction of the smoothing length and thus to much smaller timesteps, which may severely increase the overall computational effort.
+Explicit integration in time can be used in both SPH and MPM. In MPM, the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH, the critical time step depends on the smallest smoothing length [@dyka_approach_1995], a parameter that defines the radius of influence of a particle and is closely tied to the particle spacing. Since the mesh size in MPM remains constant during the simulation (unless the mesh is adaptively refined), the time step can also remain constant, which simplifies time integration and reduces computational cost. Even when adaptive mesh refinement is applied in MPM, the refinement levels, and thus the minimal element size, are predefined and independent of the actual behavior of the solution. In contrast, in SPH, particle distances can change significantly over time, especially under large deformations. This can lead to a reduction of the smoothing length and thus to much smaller timesteps, which may severely increase the overall computational effort.
 
 Therefore, MPM methods are advantageous, especially for certain types of problems, which include large structural deformations, granular flows, free surface flows, and the combination of fluid and granular flows.
 
 #### Disadvantages: {#sec-general-disadvantages}
 
-But we also must acknowledge that MPM methods bring some disadvantages as well. Especially the repeated interpolations from grid to particle and vice versa create numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used as they neglect structures of higher order. For example, an interpolation of the velocity might neglect a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information [@chandra_stabilized_2024].
+However, we must also recognize that MPM methods have disadvantages as well. In particular, the repeated interpolations between grid and particles introduce numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used, as they neglect structures of higher order. For example, an interpolation of the velocity might overlook a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information [@chandra_stabilized_2024].
 
-Furthermore, the computational effort is increased because calculations are performed both on the particles and the grid, requiring interpolation between particle and grid points at every timestep. This naturally also leads to higher memory consumption.
+Furthermore, the computational effort is increased because calculations are performed on both the particles and the grid, requiring interpolation between particle and grid points at every timestep. This naturally also leads to higher memory consumption.
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
-There are several approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behaviour with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
+There are multiple approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behaviour with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation **(???what interpolation?)**, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
 
-One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve exactly this issue with a signed distance function which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or the liquid component [@osher_levelset_1988].
+One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve this issue with a signed distance function, which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or liquid component [@osher_levelset_1988].
 
-Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions, in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended further to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
+Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
-One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to relate the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
+One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
 One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try and alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using an approach similar to the FLIP interpolation. First, we tried the calculation of the pressure using an equation of state that originates from SPH methods. Both of these ideas are also used similarly in the WCMPM implementation [@li_wcmpm_2014]. Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update, which solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation [@zhang_impm_2017]. Furthermore, the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Differences [@goda_fd_1979] and Finite Elements [@ryzhakov_fem_2018].
+Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using a concept similar to the FLIP interpolation. First, we tried to calculate the pressure using an equation of state originating from SPH methods. Both of these ideas **(???to me, it is not clear which two ideas are referenced; it sounds like only one idea was talked about. Also, this sentence confuses me, since it destroys the flow of “First… Later on…”. Can it be put elsewhere?)** are also used similarly in the WCMPM implementation [@li_wcmpm_2014]. Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update. This solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation [@zhang_impm_2017]. Furthermore, the idea was pursued to include the pressure gradient from the old timestep into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in Finite Differences [@goda_fd_1979] and Finite Elements [@ryzhakov_fem_2018].
 
 ## Fundamental Equations {#sec-fundamental-equations}
 
-The governing equations of fluid flow, i.e. the mass and momentum balance, are generally expressed as the Navier–Stokes equations:
+The governing equations of fluid flow, i.e., the mass and momentum balance, are generally expressed as the Navier–Stokes equations:
 
 ### The Compressible Navier-Stokes Equation: {#sec-compressible-navier-stokes}
 
@@ -78,7 +78,7 @@ $$ {#eq-navier-stokes}
 -   $\overline{\overline{\tau}}$: Viscous stress tensor (Pa)
 -   $\vec{f}$: External body force per unit mass (e.g., gravity) (m/s²)
 
-We focus on incompressible surface flows for which we want to simulate the fluid's movement. Therefore, we make use of the incompressible Navier-Stokes equation, and we neglect the energy term as we do not need it for our calculations, as long as we do not wish to calculate the temperature as well. This results in the following shorter equations:
+We focus on incompressible surface flows for which we want to simulate the fluid's movement. Therefore, we make use of the incompressible Navier-Stokes equation, and we neglect the energy term, as we do not need it for our calculations if we do not wish to calculate the temperature as well. This results in the following shorter equations:
 
 ### Incompressible Navier-Stokes Equation without Energy Terms {#sec-incompressible-navier-stokes}
 
@@ -98,11 +98,11 @@ For our application, the external body forces reduce to the gravitational force:
 
 $\vec{f}_g=mg$
 
--   $\vec{g}$: gravitational constant which is taken as g=-9.81 (m/s²)
+-   $\vec{g}$: Gravitational constant which is taken as g=-9.81 (m/s²)
 
--   $m$: mass (kg)
+-   $m$: Mass (kg)
 
--   $\mu$: dynamic viscosity (Ns/m²)
+-   $\mu$: Dynamic viscosity (Ns/m²)
 
 Due to the incompressibility of the fluid, the divergence of the deviatoric stress tensor $\sigma_{dev}$ reduces to the diffusive term:
 
@@ -124,31 +124,31 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 
 # Numerical Methods {#sec-numerical-methods}
 
-The aforementioned fundamental equations [@sec-simplified-navier-stokes] are now converted into numerical methods in order to simulate the free surface flow. The Material Point Method is chosen as the basis for our numerical simulation.
+The aforementioned fundamental equations [@sec-simplified-navier-stokes] are now converted into numerical methods to simulate the free surface flow. The Material Point Method is chosen as the basis for our numerical simulation.
 
 ## General Steps in MPM {#sec-steps-in-mpm}
 
 This method is generally split into the following Steps:
 
-1.  Initial condition for every particle: position, velocities, mass, momentum (stress/deformation) for every particle
+1.  Initialize the condition for every particle: position, velocities, mass, momentum (stress/deformation) for every particle.
 
-2.  Particle-to-grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass) (P2G)
+2.  Particle-to-grid transfer to interpolate the needed values from the particles onto the corresponding grid points (often momentum and mass) (P2G).
 
-3.  Calculate gradients and derivatives on the grid in order to calculate the force, acceleration, and velocity at every necessary grid point
+3.  Calculate gradients and derivatives on the grid to calculate the force, acceleration, and velocity at every necessary grid point.
 
-4.  Grid-to-particle transfer to interpolate the velocities or accelerations from the grid point onto every particle (G2P)
+4.  Grid-to-particle transfer to interpolate the velocities or accelerations from the grid point onto every particle (G2P).
 
-5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values
+5.  Calculate the new velocities and positions (and deformations/stress) on the particles with the new interpolated values.
 
 6.  Repeat steps 2.-5.
 
-    The steps 2.-5. are further visualized in [@fig-general_mpm_steps] where the velocities of each particle are interpolated onto the Grid and these interpolated velocities are then used to calculate the forces or the acceleration on each grid point. This acceleration is in turn then multiplied with the timestep $\Delta t$ to update the velocities on the grid. After interpolating the velocities from the Grid onto the Particle the positions of the particles are updated using the new velocities.
+    The steps 2.-5. are further visualized in [@fig-general_mpm_steps], where the velocities of each particle are interpolated onto the Grid and these interpolated velocities are then used to calculate the forces or acceleration on each grid point. This acceleration is, in turn, then multiplied by the timestep $\Delta t$ to update the velocities on the grid. After interpolating the velocities from the Grid onto the Particle, the positions of the particles are updated using the new velocities.
 
-![The general steps of the material point method are depicted in this figure. P2G denotes the interpolation from particle to grid and G2P denotes the interpolation from grid to particle.](images/general_mpm_steps.png){#fig-general_mpm_steps}
+![The general steps of the material point method are depicted in this figure. P2G denotes the interpolation from particle to grid, and G2P denotes the interpolation from grid to particle.](images/general_mpm_steps.png){#fig-general_mpm_steps}
 
 ### General Idea of Timestepping {#sec-timestepping}
 
-In order to update the velocities and the positions of the particles a timestepping process has to be introduced.
+To update the velocities and the positions of the particles, a timestepping process has to be introduced.
 
 1.  Calculate acceleration or grid velocities dependent on the interpolations from the grid.
 
@@ -164,7 +164,7 @@ In order to update the velocities and the positions of the particles a timestepp
      \vec{u}_p^{n+1} = I_{G2P}( \vec{u}_i^{n+1} )
      $$ {#eq-velocity-update-direct}
 
-    Here the small indice $()_p$ denotes the indice of the particle, $()_i$ denotes the indice of the grid and $( )^{n}$ and $(  )^{n+1}$ denote the old and the current timestep. $\vec{u}$ is the velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle), $\vec{a}$ acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle as well), $\Delta t$ is the timestep size for our current step \[$s$\]($\in \mathbb{R}$) and $I_{G2P}$ denotes the interpolation function from the grid onto the Particles.
+    Here, the small indice $()_p$ denotes the indice of the particle, $()_i$ denotes the indice of the grid, and $( )^{n}$ and $(  )^{n+1}$ denote the old and the current timestep. $\vec{u}$ is the velocity of the particle \[$\frac{m}{s}$\](in our case $\in \mathbb{R}^{3}$ for every particle), $\vec{a}$ acceleration of the particle \[$\frac{m}{s^2}$\](in our case $\in \mathbb{R}^{3}$ for every particle as well), $\Delta t$ is the timestep size for our current step \[$s$\]($\in \mathbb{R}$) and $I_{G2P}$ denotes the interpolation function from the grid onto the Particles.
 
 3.  Calculate the position from the old position and the calculated velocity:
 
@@ -178,21 +178,21 @@ In order to update the velocities and the positions of the particles a timestepp
 
 ## SPH Method (for calculating the pressure) {#sec-sph-method}
 
-We first started with an approach to calculate the pressure using a Smoothed-Particle-Hydrodynamics method, similar to the implementation of a free surface flow SPH method [@monaghan_sphim3_1994]. The implementation of MPM using an equation of state has also been implemented in WCMPM [@li_wcmpm_2014]. For the implementation, we used a typical SPH pressure calculation method based on an equation of state. SPH methods are based on the lagragian view and therefore mainly gridless methods.
+We first started with an approach to calculate the pressure using a Smoothed-Particle-Hydrodynamics method, similar to the implementation of a free surface flow SPH method [@monaghan_sphim3_1994]. The implementation of MPM using an equation of state has also been implemented in WCMPM [@li_wcmpm_2014]. For the implementation, we used a typical SPH pressure calculation method based on an equation of state. SPH methods are based on the Lagrangian view and, therefore, are mainly gridless methods.
 
-To calculate the pressure of the fluid, first, the density has to be calculated. For that, a "Cubic Spline" kernel function (@eq-sph-kernel) is used as a weighting function to accumulate the mass in the neighborhood of every particle by[@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
+To calculate the pressure of the fluid, first, the density has to be calculated. For that, a "Cubic Spline" kernel function (@eq-sph-kernel) is used as a weighting function to accumulate the mass in the neighborhood of every particle by [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
 $$
 \rho_p = \sum\limits_{i}\left(m_i W\left(\frac{r_p-r_i}{h}, h\right)\right) \quad.
 $$ {#eq-denstity-sph}
 
-This density calculation is based on the mass (and the number) of the neighboring particles. The function adds the contributions of each particle weighted with the kernel function $W$, which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence closer and more distant particles have on the density. A large value of h, for example, would also include particles that are further away in the density calculation. A typical kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel [@morris_sphim1_1997; @cummins_sphim2_1999]
+This density calculation is based on the mass (and the number) of the neighboring particles. The function adds the contributions of each particle weighted with the kernel function $W$, which weights the contributions dependent on the distance of the neighboring particle to the current particle. The length h is used to alter the strength of the influence that closer and more distant particles have on the density. A large value of h, for example, would also include particles that are further away in the density calculation. A typical kernel for the weighting of the contributions of the particles to the density is a cubic spline kernel [@morris_sphim1_1997; @cummins_sphim2_1999]
 
 $$
 W(r_n, h) = \frac{1}{\pi h^3}\begin{cases}1 - \frac{3}{2}r_n^2+\frac{3}{4}r_n^3 & 0<r_n<1 \\ \frac{1}{4}\left(2-r_n\right)^3 & 1<r_n<2 \\ 0 & 2<r_n\end{cases} \quad.
 $$ {#eq-sph-kernel}
 
-To find the particles that might contribute to the density of one particle, a nearest neighbor function is used. A nearest neighbor function searches for particles in the vicinity of one particle the way it is shown in [@fig-kernel].
+To find the particles that might contribute to the density of one particle, a nearest neighbor function is used. A nearest neighbor function searches for particles in the vicinity of one particle, as shown in [@fig-kernel].
 
 ![Visualizes the nearest neighbor functionality. The current particle is highlighted in black with the assigned maximum nearest neighbor distance visualized as the radius. Every particle within that radius (marked in blue) belongs to the nearest neighbor vicinity of the black particle, while the other particles (marked in red) are not part of the nearest neighbor region of the black particle.](images/kernel.png){#fig-kernel width="40%"}
 
@@ -212,7 +212,7 @@ $$ {#eq-pressure_numerics-tait}
 
 This means that the $p_0$ from Tait's original @eq-sph-tait-equation is not the same as the $p_0$ from the adapted equation in numerical implementations: [@eq-pressure_numerics-tait; @morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994].
 
-The reference pressure $p_0$ for this equation is typically a constant value calculated by :
+The reference pressure $p_0$ for this equation is typically a constant value calculated by:
 
 $$
 p_0 = \frac{\rho_0 c_0^2}{\gamma} \quad,
@@ -220,13 +220,13 @@ $$ {#eq-sph-p0}
 
 where $\rho_0$ denotes the average density of our incompressible fluid in the relaxed state. $\rho_0$ is constant and dependent on our initial condition. $c_0$ denotes the light speed in the medium we are simulating. For numerical simulations, the light speed is adapted to an arbitrary number, which determines the strength of our pressure. This number is mostly determined from tests, depending on which values of $c_0$ create realistic and stable results (see: [@cummins_sphim2_1999]).
 
-In this equation, the adiabatic index $\gamma$ controls the compressibility of the fluid. For water the adiabatic index $\gamma$ is chosen as [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
+In this equation, the adiabatic index $\gamma$ controls the compressibility of the fluid. For water, the adiabatic index $\gamma$ is chosen as [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
 $$
 {\gamma={\frac {c_{p}}{c_{v}}}\approx 7 \quad.}
 $$ {#eq-sph-water-constant}
 
-In practice, this pressure calculation can result in steep pressure gradients and pressure oscillation ,which are unphysical, especially in regions of ranging density. Therefore we clamped the pressure p between $-p_{max} < p < p_{max}$. Only this way a more stable simulation and realistic pressure approximations could be achieved.
+In practice, this pressure calculation can result in steep pressure gradients and pressure oscillations, which are unphysical, especially in regions of varying density. Therefore, we clamped the pressure p between $-p_{max} < p < p_{max}$. Only this way can a more stable simulation and realistic pressure approximations be achieved.
 
 Afterwards, the acceleration term created by the pressure is calculated on the particles directly [@morris_sphim1_1997; @cummins_sphim2_1999; @monaghan_sphim3_1994]
 
@@ -240,27 +240,27 @@ This acceleration term is later added to the acceleration created by the diffusi
 
 ### Boundary Conditions for our SPH Approach {#sec-sph-boundary}
 
-To accomplish a Von Neumann boundary condition of the pressure [@cummins_sphim2_1999], we used pseudo-mirrored-particles at the boundaries. When the kernel of a particle overlaps with a wall, we mirror certain particles to avoid large nonphysical pressure gradients towards the wall. The goal was to create a homogeneous von Neumann boundary condition at the wall or very close to the wall. But as the kernel size and the size of the nearest neighbor radius might be relatively large, we created an implementation that allowed for pressure gradients in a small distance to the wall. The idea was to only mirror particles in a way that the part of the kernel that is within the wall would be filled with particles in a similar density and pattern as the surrounding area.
+To accomplish a Von Neumann boundary condition of the pressure [@cummins_sphim2_1999], we used pseudo-mirrored particles at the boundaries. When the kernel of a particle overlaps with a wall, we mirror certain particles to avoid large nonphysical pressure gradients towards the wall. The goal was to create a homogeneous von Neumann boundary condition at the wall or very close to the wall. But as the kernel size and the size of the nearest neighbor radius may be relatively large, we created an implementation that allowed for pressure gradients in a small distance from the wall. The idea was to only mirror particles in a way that the part of the kernel that is within the wall would be filled with particles in a similar density and pattern as the surrounding area.
 
-If a particle is mirrored, the mass of this particle is accumulated twice. Moreover, the kernel of the particle could overlap with the wall in two or three dimensions at the same time. In these cases, the particle's weight would be accumulated 4 times (overlapping with two walls), or it would be accumulated 8 times (overlapping with 3 walls in a corner). The same factors are also added for these mirrored particles in the calculation of the derivative of the kernel function concerning $r_n$. This way, we add the ghost particles' contribution to the density and the pressure gradient as well.
+If a particle is mirrored, the mass of this particle is accumulated twice. Moreover, the kernel of the particle could overlap with the wall in two or three dimensions at the same time. In these cases, the particle's weight would be accumulated four times (overlapping with two walls), or it would be accumulated eight times (overlapping with three walls in a corner). The same factors are also added for these mirrored particles in the calculation of the derivative of the kernel function concerning $r_n$. This way, we add the ghost particles' contribution to the density and the pressure gradient as well.
 
-![Depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated, and depending on the region and the number of walls within the kernel size, the values in this region will be multiplied by a factor of 2 or 4. In this example, only the values of the particles in the upper right-hand region will be multiplied by 4, and the particles in the other mirrored regions will be multiplied by a factor of 2. Values of particles within the kernel region who are not in a mirrored region will only be added once (factor 1).](images/mirrored_particles_circle.png){#fig-mirrored_particles_circle}
+![Depicts the mirroring of particles at a corner in 2D. Only particles in the mirrored regions will be duplicated, and depending on the region and the number of walls within the kernel size, the values in this region will be multiplied by a factor of two or four. In this example, only the values of the particles in the upper right-hand region will be multiplied by four, and the particles in the other mirrored regions will be multiplied by a factor of two. Values of particles within the kernel region that are not in a mirrored region will only be added once (factor one).](images/mirrored_particles_circle.png){#fig-mirrored_particles_circle}
 
 ### Limitations of This Approach and Reasons for Choosing an Alternative Approach {#sec-sph-limitations}
 
-In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and therefore, highly nonphysical behavior. Especially implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge from this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in iMPM [@zhang_impm_2017] due to the aforementioned advantages of iMPM [@sec-eulerian-lagrange].
+In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and, therefore, highly nonphysical behavior. In particular, implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge with this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in iMPM [@zhang_impm_2017] due to the aforementioned advantages of iMPM [@sec-eulerian-lagrange].
 
 A similar MPM implementation, which makes use of an equation of state, can be seen in the WCMPM method described in [@li_wcmpm_2014]. An implementation using the SPH method can be found in [@monaghan_sphim3_1994].
 
-In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement correct boundary conditions with this approach. Additionally, the paper shows how difficult it is to obtain physically accurate results. The results of WCMPM are still, despite many efforts and additional attempts at stabilizing the method, only partly accurate, as a nonphysical compressibility of the fluid occurred as well as pressure oscillations.
+In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement correct boundary conditions with this approach. Additionally, the paper shows the difficulty of obtaining physically accurate results. The results of WCMPM are still only partly accurate, despite many efforts and additional attempts to stabilize the method, as a nonphysical compressibility of the fluid occurred, as well as pressure oscillations.
 
-Also, the pressure was entirely calculated on the particles, and only the diffusion was calculated on the grid. This implementation therefore only benefited very scarcely from the aforementioned advantages of MPM in comparison to Lagrangian methods.
+Also, the pressure was entirely calculated on the particles, and only the diffusion was calculated on the grid. This implementation therefore only benefited very scarcely from the advantages of MPM in comparison to Lagrangian methods.
 
 In iMPM, the pressure is computed by solving a Poisson equation derived directly from the governing equations (see: [@eq-poisson-impm]), making it an exact and physically consistent method for pressure calculation. In contrast, the equation of state used in the SPH approach (see: [@eq-sph-tait-equation]) only approximates pressure values based on the local density.
 
-Additionally, the iMPM implementation is based on the assumption of incompresssibility, whereas the SPH approach allows for small compressibilities. As a consequence the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see:[@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size. 
+Additionally, the iMPM implementation assumes incompressibility, whereas the SPH approach allows for small compressibilities. As a consequence, the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see: [@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size. 
 
-Due to the aforementioned limitations of the SPH based pressure calculation, we decided to abandon this approach in favour of a method more cloesely aligned with the iMPM formulation.
+Due to the aforementioned limitations of the SPH-based pressure calculation, we decided to abandon this approach in favour of a method more closely aligned with the iMPM formulation.
 
 ## Fractional Step Method (for calculating the pressure) {#sec-fractional-step}
 
@@ -1056,8 +1056,6 @@ am Ende:
 
 **-Text durchgehen grammatik/ gross und klein Schreibung (z.B. parallelize, material point/Material Point, Grid-to-Particle/grid to particle und Particle-to-Grid, Poisson/poisson, Finite Element, Finite Poit, Finite Differences, time steps/timesteps (timestepping), projectwork/project work, divergence free/divergence-free, und: ,and/and , discretize/discretise, level set/Level Set ... einheitlich)(Auch in abstract.tex!!!) (Tara)**
 
-(-nicht genutzte Quellen rausnehmen aus dem Quellenverzeichnis (Tara))
-
 **-Bilder auf die Richtige groesse machen (alle?)**
 
 **-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind**
@@ -1151,3 +1149,4 @@ with - or wo - : do as below!
 -   grid-to-particle transfer x
 
 ------------------------------------------------------------------------
+
