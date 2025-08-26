@@ -28,10 +28,10 @@ Additionally, MPM allows contact and direct interactions between particles, whic
 
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
-One important Lagrangian approach that is also utilized for simulating free surface flows is the  smoothed particle hydrodynamics method (SPH) [@monaghan_sphim3_1994].
+One important Lagrangian approach that is also utilized for simulating free surface flows is the smoothed particle hydrodynamics method (SPH) [@monaghan_sphim3_1994].
 
 Both MPM and SPH require some form of nodal connectivity to approximate field variables and their spatial derivatives. In SPH, these approximations rely on a dynamically changing, local set of arbitrarily distributed particles, which requires a computationally expensive neighbor search at every time step. Although this search can be accelerated using a background grid, it remains a significant overhead. In contrast, MPM projects particle data onto a fixed computational grid, enabling straightforward and efficient calculation of derivatives and gradients directly on the grid nodes, completely eliminating the need for repeated neighbor searches [@ma_comparison_2009].
-	
+
 In SPH, large deformations or strong compression of particles can often lead to numerical instabilities. These arise because the pressure is typically computed from the density gradient, which itself depends on the number and the spatial distribution of the particles. As a result, large density gradients can cause excessive forces, ultimately leading to numerical instabilities [@liu_smoothed_2010].
 
 Explicit integration in time can be used in both SPH and MPM. In MPM, the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH, the critical time step depends on the smallest smoothing length [@dyka_approach_1995], a parameter that defines the radius of influence of a particle and is closely tied to the particle spacing. Since the mesh size in MPM remains constant during the simulation (unless the mesh is adaptively refined), the time step can also remain constant, which simplifies time integration and reduces computational cost. Even when adaptive mesh refinement is applied in MPM, the refinement levels, and thus the minimal element size, are predefined and independent of the actual behavior of the solution. In contrast, in SPH, particle distances can change significantly over time, especially under large deformations. This can lead to a reduction of the smoothing length and thus to much smaller time steps, which may severely increase the overall computational effort.
@@ -46,7 +46,7 @@ Furthermore, the computational effort is increased because calculations are perf
 
 ### Eulerian-Lagrangian Methods {#sec-eulerian-lagrange}
 
-There are multiple approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behavior with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation **(???what interpolation?)**, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
+There are multiple approaches to combining Eulerian and Lagrangian methods for free surface flows. Two well-known and currently available methods to simulate free surface flows are the Particle-in-Cell method (PIC) [@harlow_pic_1964] and the Fluid Implicit Particle method (FLIP) [@brackbill_flip_1986]. Particle-in-Cell methods were one of the first approaches that combined grid and particle calculations to simulate free surface flows. Particle-in-Cell, similar to MPM, uses the concept of interpolating information between an Eulerian computational grid and Lagrangian particles, which are moving through this grid. But information loss during the transfer between the grid and particles results in high dissipation. Combined with the main benefit of this method, which is the numerical stability, PIC is preferred for simulating stable fluid behavior with low details [@foster_realistic_1996]. The FLIP method was designed to reduce the numerical dissipation caused by PIC. While PIC transfers the full velocity from the grid, FLIP preserves the previous velocity on the particle and adds the interpolated difference in the velocity steps from the grid, which retains more motion detail and conserves the energy better [@zhang_impm_2017]. But because of that interpolation, the potential instability carries on and grows unpredictably over time, making FLIP less stable and noisier than PIC. Typical use cases of FLIP include high-detail fluid flow, such as breaking waves [@zhu_animating_2005].
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve this issue with a signed distance function, which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or liquid component [@osher_levelset_1988].
 
@@ -55,7 +55,7 @@ Inspired by the PIC and the FLIP methods and based on a similar approach, the MP
 One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
 One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Our approaches included the interpolation from the grid onto the particles using a concept similar to the FLIP interpolation. First, we tried to calculate the pressure using an equation of state originating from SPH methods. Both of these ideas **(???to me, it is not clear which two ideas are referenced; it sounds like only one idea was talked about. Also, this sentence confuses me, since it destroys the flow of “First… Later on…”. Can it be put elsewhere?)** are also used similarly in the WCMPM implementation [@li_wcmpm_2014]. Later on, we changed the pressure calculation and included a splitting-based fractional step velocity update. This solves a Poisson equation to calculate the current pressure, which is similar to the iMPM implementation [@zhang_impm_2017]. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
+Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Initially, our approach combined a pressure computation using an equation of state, originating from SPH methods, with a FLIP based interpolation from the grid to the particles, similar to the approach used in the WCMPM method [@li_wcmpm_2014]. While the FLIP interpolation was retained throughout, the equation of state was later replaced by a pressure calculation more in line with iMPM [@zhang_impm_2017], which solves a Poisson equation to calculate the current pressure and is based on a fractional step velocity update. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
 
 ## Fundamental Equations {#sec-fundamental-equations}
 
@@ -258,14 +258,13 @@ Also, the pressure was entirely calculated on the particles, and only the diffus
 
 In iMPM, the pressure is computed by solving a Poisson equation derived directly from the governing equations (see [@eq-poisson-impm]), making it an exact and physically consistent method for pressure calculation. In contrast, the equation of state used in the SPH approach (see [@eq-sph-tait-equation]) only approximates pressure values based on the local density.
 
-Additionally, the iMPM implementation assumes incompressibility, whereas the SPH approach allows for small compressibilities. As a consequence, the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see [@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size. 
+Additionally, the iMPM implementation assumes incompressibility, whereas the SPH approach allows for small compressibilities. As a consequence, the fastest mode of information propagation in iMPM corresponds to the maximum fluid velocity. On the other hand, the SPH method permits pressure waves (shocks) that can travel at the speed of sound. Therefore, according to the CFL condition (see [@sec-cfl-condition]), iMPM generally allows for larger time steps compared to SPH, provided that no other constraints limit the step size.
 
 Due to the aforementioned limitations of the SPH-based pressure calculation, we decided to abandon this approach in favor of a method more closely aligned with the iMPM formulation.
 
 ## Fractional Step Method (for Calculating the Pressure) {#sec-fractional-step}
 
-For our approach, we assume the incompressibility of the simulated fluid, which forms the foundation of the incompressible Material Point Methods (iMPM) [@zhang_impm_2017]. Often used in fluid simulations is the fractional step method [@chorin_numerical_nodate]. The following fractional step methods originate directly from the Navier-Stokes equation and break down the numerical update scheme for the momentum equation into a predictor and a corrector step [@sec-fractional-step-impm, @sec-our-fractional-step]. This can also be implemented using particles and grids for the calculations. The iMPM is a relatively new approach to the simulation of free surface flows and was suggested by Zhang in 2017 [@zhang_impm_2017]. To solve the Navier-Stokes equation, a fractional step method is utilized in Zhang's approach and our implementation as well.
-**(??? The first three sentences do not flow together. Seems like a list of facts that are simply listed without any regard to their context.)**
+Our approach assumes the incompressibility of the simulated fluid, which is the fundamental basis of iMPM [@zhang_impm_2017]. To numerically solve the incompressible Navier-Stokes equations governing the fluid flow, the fractional step method is commonly employed in fluid simulations [@chorin_numerical_nodate]. This method decomposes the update of the momentum equation into predictor and corrector steps [@sec-fractional-step-impm, @sec-our-fractional-step], which can be efficiently implemented using a combination of particles and grids [@zhang_impm_2017].
 
 The pressure and the velocities are coupled in the Navier-Stokes equations. Consequently, a system of equations must be solved, or the equations must be modified to get explicit equations.
 
@@ -331,16 +330,18 @@ The incompressible Material Point Method implemented the fractional steps in the
     \vec{H}^{n} = \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} +\vec{g} + \frac{1}{\rho h}\vec{t}_i^{n}
     $$ {#eq-impm-Hn}
 
-      Where $\vec{H}$ denotes the acceleration, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ denotes the traction, $\vec{n}$ denotes the unit normal of the surface, and $h$ denotes the artificial thickness of the Boundary layer. $h$ is used as the traction is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by $h$.
+    Where $\vec{H}$ denotes the acceleration, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ denotes the traction, $\vec{n}$ denotes the unit normal of the surface, and $h$ denotes the artificial thickness of the Boundary layer. $h$ is used as the traction is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by $h$.
 
-        For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM [@zhang_impm_2017].
+    ```         
+    For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM [@zhang_impm_2017].
 
-        Deviatoric stress tensor, which is the stress tensor without the pressure term:\
-        $$
-        \overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d
-        $$ {#eq-stress-tensor}
+    Deviatoric stress tensor, which is the stress tensor without the pressure term:\
+    $$
+    \overline{\overline{\sigma}}_{dev}= \overline{\overline{\sigma}} -p\overline{\overline{I}}_d
+    $$ {#eq-stress-tensor}
 
-        with $I_d$: Identity matrix.
+    with $I_d$: Identity matrix.
+    ```
 
 6.  Apply boundary conditions to $\vec{u}^*$ (see [@sec-boundary-conditions]).
 
@@ -712,7 +713,6 @@ for (Iterator i; i++) {               // MPI Parallelism
 
 *pseudo code* **(??is his needed?)**
 
-
 ### Ghost Cells {#sec-ghostcells}
 
 Because the domain is subdivided over many `Boxes` over MPI processes, there are problems when interpolating values from the particles to the grid (more at @sec-particle-to-grid). When iterating over particles, we only pull the particle and grid data that belong to one box. When a particle in box A now writes a value into a grid point in box B, the value gets dropped, because the data of box B lives on another MPI process. This creates "lines" of missing mass in between the boxes.
@@ -809,7 +809,7 @@ The points of the cell-centered grid do not lie on the boundary of the domain. T
 
 ### Possibilities for a Level Set Implementation in AMReX {#sec-impl-levelset}
 
-AMReX provides functionality to implement a custom level set (see [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the signed distance to the nearest surface, where the sign indicates whether the position lies inside the fluid region, outside in the gas phase **(??? Is the position outside of the fluid region and thus in the gas phase? => delete outside)**, or exactly on the fluid-gas interface. $\phi$ acts as an implicit function for the level set problem.
+AMReX provides functionality to implement a custom level set (see [@sec-Level-Set]) with `Embedded Boundaries` [@noauthor_initializing_nodate]. For this, a new class has to be created that overloads the `()` operator to act as a signed distance function $\phi$ that takes a position $x$ and returns the signed distance to the nearest surface, where the sign indicates whether the position lies inside the fluid region, in the gas phase, or exactly on the fluid-gas interface. $\phi$ acts as an implicit function for the level set problem.
 
 > In C++, the `()` operator can be overloaded for classes. Classes can then be called like functions.
 
@@ -821,6 +821,7 @@ public:
     }
 };
 ```
+
 **(??? Is real supposed to be capitalized?)**
 
 This structure then gets passed into a *shop*, which AMReX uses to cut the cells to match the given boundary.
@@ -949,7 +950,8 @@ Step: 8, Time: 0.08, dt: 0.01
 
 With the average time for the Poisson solver being $T_p=8.34s$ and the total time being $T_t=8.53s$ per time step, we get $\frac{T_p}{T_t}=0.9777$, meaning 97.77% of the computation time in our code is occupied by the Poisson solver.
 
-The times are taken from the CLAIX [@claix] high-performance cluster of RWTH Aachen University with the following parameters: 
+The times are taken from the CLAIX [@claix] high-performance cluster of RWTH Aachen University with the following parameters:
+
 ```         
 dt: 0.01 
 stop_time: 100 
@@ -958,20 +960,17 @@ number_of_cells: 50
 number_of_particles: 40
 ```
 
-
 ### Particle to Grid and Grid to Particle {#sec-test-p2g}
 
 To test the Particle-to-Grid and Grid-to-Particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is then interpolated the other way around onto the grid.
 
-![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P}
-**(??? figure shows up but description does not)**
+![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P} **(??? figure shows up but description does not)**
 
 ### MPI Funcionality {#sec-test-mpi}
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every time step. This proved that the work is indeed distributed over all MPI ranks.
 
-![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%"}
-**(??? figure shows up but description does not)**
+![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%"} **(??? figure shows up but description does not)**
 
 Therefore, we can conclude that the parallelization of the calculations on the particles, the positional updates on the particles, and also the calculations on the grid are parallelized. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given the fact that the particles and grid cells in the same regions are distributed on the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every time step with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every time step. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX, the solver is well optimized and adapted to the AMReX framework.
 
@@ -1080,4 +1079,3 @@ eventuell (ganz am Ende):
 **(??? some figures do not show up at the same place in the pdf compared to here, is this intended?)**
 
 ------------------------------------------------------------------------
-
