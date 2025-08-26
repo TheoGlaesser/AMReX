@@ -658,14 +658,6 @@ On top of that, there are two key data structures for our MPM implementation: th
 
 The `MultiFab` [@FabArray] is a multi-dimensional array of data associated with the grid boxes that stores grid-based field variables such as mass, velocity, and gradients. As it is associated with the grid boxes, it supports parallel communication via MPI and enables GPU offloading. In practice, that means the program iterates over all boxes to set data for a MultiFab. Then, for every box, there is a dispatch to the graphics card, where every data point in this box is processed.
 
-```         
-for every MultiFabRegion in MultiFab:
-    ParallelFor on MultiFabRegion:
-        //FORCE CALCULATIONS GIVEN TO GPU AS FUNCTION POINTER        
-```
-
-*pseudo code* **(??is his needed?)**
-
 For a staggered grid, there need to be two `MultiFab`'s, one cell-centered and one node-centered. The information where the data lives is specified on the `BoxArray` that is passed to the `MultiFab`.
 
 ```         
@@ -711,8 +703,6 @@ for (Iterator i; i++) {               // MPI Parallelism
 }
 ```
 
-*pseudo code* **(??is his needed?)**
-
 ### Ghost Cells {#sec-ghostcells}
 
 Because the domain is subdivided over many `Boxes` over MPI processes, there are problems when interpolating values from the particles to the grid (more at @sec-particle-to-grid). When iterating over particles, we only pull the particle and grid data that belong to one box. When a particle in box A now writes a value into a grid point in box B, the value gets dropped, because the data of box B lives on another MPI process. This creates "lines" of missing mass in between the boxes.
@@ -755,13 +745,11 @@ for step in 0:max_time:
 
 To solve the PDE, the field variables that occur in the PDE must be transferred to the underlying grid. In the Navier-Stokes case, this would be the velocity $\vec{u}$ of the particles.
 
-To interpolate some field variable $\phi$ onto the grid, we use the formula
+To interpolate some field variable $\phi$ onto the grid, we use the formula[@charlton_igimp_2017]
 
 $$
 \phi_{grid,i}=\sum_j{W_{ij} \phi_{particle,j}} ,
 $$ {#eq-amrex-grid-to-particle}
-
-[@charlton_igimp_2017 2.2 Weighting functions] **(???can we put this somewhere else?)**
 
 where $W_{ij}$ is an interpolation function from Node i, evaluated at the position of particle j.
 
@@ -821,8 +809,6 @@ public:
     }
 };
 ```
-
-**(??? Is real supposed to be capitalized?)**
 
 This structure then gets passed into a *shop*, which AMReX uses to cut the cells to match the given boundary.
 
@@ -932,11 +918,9 @@ For our experimental data, we take an experiment conducted by C. Martin and W. J
 
 ### Poisson {#sec-tetst-poisson}
 
-To solve for the pressure correction in the fractional step method, a Poisson equation has to be solved [@sec-fractional-step]. To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in @fig-Poisson.
+To solve for the pressure correction in the fractional step method, a Poisson equation has to be solved (see [@sec-fractional-step]). To test the functionality of the AMReX GMRES solver, the simple equation $\Delta u = 1$ is solved. The results are depicted in @fig-Poisson.
 
-AMReX Poisson Solver GMRES: **(??? Do we still need this)**
-
-![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson width="80%"}
+![Solution of the Poisson problem $\Delta u = 1$. The left figure is the right-hand side of the problem, where the whole domain is equal to one. The right figure is the solution u of the problem.](images/Poisson.png){#fig-Poisson width="80%" fig-pos="H"}
 
 We also tested the duration of the Poisson solver compared to the total computation time.
 
@@ -964,13 +948,13 @@ number_of_particles: 40
 
 To test the Particle-to-Grid and Grid-to-Particle functions, a simple gradient is applied to the grid and then interpolated onto the particles. This is then interpolated the other way around onto the grid.
 
-![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P} **(??? figure shows up but description does not)**
+![Left: Grid is initialized with data. Middle: Grid data is interpolated onto the particles. Right: Particle data is interpolated back onto the grid. In this process, the data is diffused a bit and artifacts arise at the domain borders where the average number of particles is lower.](images/Interpolation.png){#fig-interpolation-P2G-G2P fig-pos="H"}
 
 ### MPI Funcionality {#sec-test-mpi}
 
 To confirm that MPI is working and the particles and the grid are parallelized over all MPI ranks, each rank writes its identifier to the particles at every time step. This proved that the work is indeed distributed over all MPI ranks.
 
-![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%"} **(??? figure shows up but description does not)**
+![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%" fig-pos="H"}
 
 Therefore, we can conclude that the parallelization of the calculations on the particles, the positional updates on the particles, and also the calculations on the grid are parallelized. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given the fact that the particles and grid cells in the same regions are distributed on the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every time step with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every time step. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX, the solver is well optimized and adapted to the AMReX framework.
 
