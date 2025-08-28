@@ -296,7 +296,7 @@ $$
 
 In contrast to Eulerian methods, we do not need to include the advection term in the momentum equation. This is due to the advection already being included in the particles' positions and velocities.
 
-The incompressible Material Point Method implemented the fractional steps in the following way:
+The incompressible material point method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure, and $\vec{u^{0}}$ for the 3D velocity vectors.
 
