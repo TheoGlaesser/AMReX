@@ -52,8 +52,8 @@ One major issue remained: the accurate representation and tracking of the free s
 
 Inspired by the PIC and the FLIP methods and based on a similar approach, MPM [@sulsky_mpm_1994] has been developed. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
-One implementation of MPM is the weakly compressible material point method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
-One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible material point method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flows than WCMPM and managed to reduce the errors WCMPM had faced [@zhang_impm_2017].
+One implementation of MPM is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
+One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flows than WCMPM and managed to reduce the errors WCMPM had faced [@zhang_impm_2017].
 
 Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Initially, our approach combined a pressure computation using an equation of state, originating from SPH methods, with a FLIP based interpolation from the grid to the particles, similar to the approach used in WCMPM [@li_wcmpm_2014]. While the FLIP interpolation was retained throughout, the equation of state was later replaced by a pressure calculation more in line with iMPM [@zhang_impm_2017], which solves a Poisson equation to calculate the current pressure and is based on a fractional step velocity update. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
 
@@ -296,7 +296,7 @@ $$
 
 In contrast to Eulerian methods, we do not need to include the advection term in the momentum equation. This is due to the advection already being included in the particles' positions and velocities.
 
-The incompressible material point method implemented the fractional steps in the following way:
+The incompressible Material Point Method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure, and $\vec{u^{0}}$ for the 3D velocity vectors.
 
@@ -912,7 +912,7 @@ The recently described experimental configuration can be translated into an MPM 
 
 For our experimental data, we take an experiment conducted by C. Martin and W. J. Moyce @dambreak. In order to compare our specific simulation with the experiment, the evolution of the normalized position of the waterfront with time will be compared.
 
-![This graph plots the advancement of the waterfront flooding the container over time from this data @dambreak.](images/paste-62.png){fig-pos="H" width="413"}
+![This graph plots the advancement of the waterfront floods the container over time from this data @dambreak.](images/paste-62.png){fig-pos="H" width="413"}
 
 ## Test Cases for the Implementation {#sec-test}
 
