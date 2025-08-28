@@ -1,6 +1,6 @@
 # Introduction
 
-![3D simulation of a dam break, made with MPM framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
+![3D simulation of a dam break, made with the Material Point Method framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
 
 In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in various applications, including dam break scenarios, coating flows, the spreading of viscous fluids, and the motion of drops or bubbles [@biscarini_cfd_2010; @walkley_finite_2005].
 
@@ -36,11 +36,11 @@ In SPH, large deformations or strong compression of particles can often lead to 
 
 Explicit integration in time can be used in both SPH and MPM. In MPM, the critical time step to ensure stability is determined by the mesh size [@sulsky_implicit_2004], whereas in SPH, the critical time step depends on the smallest smoothing length [@dyka_approach_1995], a parameter that defines the radius of influence of a particle and is closely tied to the particle spacing. Since the mesh size in MPM remains constant during the simulation (unless the mesh is adaptively refined), the time step can also remain constant, which simplifies time integration and reduces computational cost. Even when adaptive mesh refinement is applied in MPM, the refinement levels, and thus the minimal element size, are predefined and independent of the actual behavior of the solution. In contrast, in SPH, particle distances can change significantly over time, especially under large deformations. This can lead to a reduction of the smoothing length and thus to much smaller time steps, which may severely increase the overall computational effort.
 
-Therefore, MPM methods are advantageous, especially for certain types of problems, which include large structural deformations, granular flows, free surface flows, and the combination of fluid and granular flows.
+Therefore, MPM is advantageous, especially for certain types of problems, which include large structural deformations, granular flows, free surface flows, and the combination of fluid and granular flows.
 
 #### Disadvantages {#sec-general-disadvantages}
 
-However, we must also recognize that MPM methods have disadvantages as well. In particular, the repeated interpolations between grid and particles introduce numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used, as they neglect structures of higher order. For example, an interpolation of the velocity might overlook a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information [@chandra_stabilized_2024].
+However, we must also recognize that MPM has disadvantages as well. In particular, the repeated interpolations between grid and particles introduce numerical damping or dissipation, and a part of the kinetic energy might get lost in the mapping. This is especially an issue if linear interpolations are used, as they neglect structures of higher order. For example, an interpolation of the velocity might overlook a second derivative term $\frac{\partial^{2} u}{\partial x^{2}}$. This error acts as a numerically induced diffusion on the solution. This may lead to inaccurate results or numerical instabilities in certain cases due to a loss of information [@chandra_stabilized_2024].
 
 Furthermore, the computational effort is increased because calculations are performed on both the particles and the grid, requiring interpolation between particle and grid points at every time step. This naturally also leads to higher memory consumption.
 
@@ -50,12 +50,12 @@ There are multiple approaches to combining Eulerian and Lagrangian methods for f
 
 One major issue remained: the accurate representation and tracking of the free surface. Level set methods [@osher_levelset_1988] try to solve this issue with a signed distance function, which calculates the distance to the free surface and returns information if the particle is outside or inside of the region the free surface covers. And therefore, this function can also tell us if a certain point is part of the gas or liquid component [@osher_levelset_1988].
 
-Inspired by the PIC and the FLIP methods and based on a similar approach, the MPM methods [@sulsky_mpm_1994] have been created. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
+Inspired by the PIC and the FLIP methods and based on a similar approach, MPM [@sulsky_mpm_1994] has been developed. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
-One implementation of the MPM method is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
-One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flow than the WCMPM method and managed to reduce the errors WCMPM had faced.
+One implementation of MPM is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
+One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flows than WCMPM and managed to reduce the errors WCMPM had faced [@zhang_impm_2017].
 
-Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Initially, our approach combined a pressure computation using an equation of state, originating from SPH methods, with a FLIP based interpolation from the grid to the particles, similar to the approach used in the WCMPM method [@li_wcmpm_2014]. While the FLIP interpolation was retained throughout, the equation of state was later replaced by a pressure calculation more in line with iMPM [@zhang_impm_2017], which solves a Poisson equation to calculate the current pressure and is based on a fractional step velocity update. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
+Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Initially, our approach combined a pressure computation using an equation of state, originating from SPH methods, with a FLIP based interpolation from the grid to the particles, similar to the approach used in WCMPM [@li_wcmpm_2014]. While the FLIP interpolation was retained throughout, the equation of state was later replaced by a pressure calculation more in line with iMPM [@zhang_impm_2017], which solves a Poisson equation to calculate the current pressure and is based on a fractional step velocity update. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
 
 ## Fundamental Equations {#sec-fundamental-equations}
 
@@ -250,7 +250,7 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and, therefore, highly nonphysical behavior. In particular, implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge with this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in iMPM [@zhang_impm_2017] due to the aforementioned advantages of iMPM [@sec-eulerian-lagrange].
 
-A similar MPM implementation, which makes use of an equation of state, can be seen in the WCMPM method described in [@li_wcmpm_2014]. An implementation using the SPH method can be found in [@monaghan_sphim3_1994].
+A similar MPM implementation, which makes use of an equation of state, can be seen in WCMPM described in [@li_wcmpm_2014]. An implementation using the SPH method can be found in [@monaghan_sphim3_1994].
 
 In WCMPM [@li_wcmpm_2014], it can also be seen how difficult it is to implement correct boundary conditions with this approach. Additionally, the paper shows the difficulty of obtaining physically accurate results. The results of WCMPM are still only partly accurate, despite many efforts and additional attempts to stabilize the method, as a nonphysical compressibility of the fluid occurred, as well as pressure oscillations.
 
@@ -984,7 +984,7 @@ with $g_x = 0$, $g_y=0$ and $g_z= -9.81 \frac{m}{s^2}$.
 
 # Conclusion {#sec-conclusion}
 
-This project focused on the development of a free surface flow solver based on the Material Point Method (MPM) and using the AMReX framework.
+This project focused on the development of a free surface flow solver based on MPM and the AMReX framework.
 
 ## Implemented Features and Achievements {#sec-Implemented-Features-and-Achievements}
 
@@ -1002,7 +1002,7 @@ Finally, we successfully integrated a Poisson solver provided by AMReX to comput
 
 ## Unresolved Issues and Limitations {#sec-Unresolved-Issues-and-Limitations}
 
-In comparison to the full iMPM method, we were not yet able to implement all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM methods, how to interpret and translate existing research into functioning code, and to implement a running framework on the CLAIX [@claix] high-performance cluster of RWTH Aachen University. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the level set method, were not fully implemented. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
+In comparison to the full iMPM implementation, we were not yet able to include all of its features due to time constraints. This was particularly the case given the initial need to thoroughly understand the AMReX framework, the visualizations with ParaView, the fundamentals of various MPM variants, how to interpret and translate existing research into functioning code, and to implement a running framework on the CLAIX [@claix] high-performance cluster of RWTH Aachen University. Moreover, we had to first establish our own framework within AMReX to support computations on both particles and grids. As a result, some components, such as the level set method, were not fully implemented. A complete comparison to iMPM is therefore only meaningful for selected aspects of the implementation. Nevertheless, despite not achieving the same level of physical accuracy as iMPM, our approach provided valuable insights into the potential and challenges of coupling particles and grids within the AMReX framework for simulating free surface flows.
 
 The inclusion of the pressure gradient from the old time step [@sec-our-fractional-step] proved to be very challenging, and we suspect that this might be one of the big contributing factors for the nonphysical behavior of our simulation. Therefore, we conclude that with our implementation and interpolation, it is still nonphysical and not yet accurate to use the pressure gradient $\nabla p^{n}$ in the momentum predictor step. This is very likely due to the overhead and inaccuracies through the interpolations from grid to particle and from particle to grid, as well as the non-physical advection of the pressure with the particles. Also, it is yet unclear to us if the condition of the divergence-free velocity field is still fulfilled sufficiently after the interpolation and advection of the pressure.
 
@@ -1030,13 +1030,13 @@ Prio gerade:
 
 (-Figure Boundary erklaeren und Bild genauer machen und mehr Inhalt/Detail (Ingo hatte das glaube ich aich erwaehnt in der Korrektur (Leif)) - Hab es raus genommen und nur im Text erklärt. Wüsste nicht wie man das Bild besser machen soll. )
 
-**-Kernaussagen klar erkennbar/unterscheidbar sind von Detailaussagen prüfen (nicht zu viele unwichtige Details die den leser ablenken von den wichtigen Details) (alle)**
+**(-Kernaussagen klar erkennbar/unterscheidbar sind von Detailaussagen prüfen (nicht zu viele unwichtige Details die den leser ablenken von den wichtigen Details)) (alle)**
 
-**-alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)**
+**-alle Quellen und referenzen sinnvoll in den Text eingebunden im PDF (weil machmal ein Link zum Beispiel als Equation 3 übersetzte wird und man dann equation Equation 3 in der PDF stehen hat) und konsistent eingebaut (also evtl nicht wenn man einmal eine Quelle am Satzenede einbaut (Quelle) schreiben und nächstes mal einfach nur Quelle)(Leif)**
 
 (-Bild einfuegen pressure advection (Tara) )
 
-**immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!!**
+**immer bei dem eigenen Teil den Text davor und danach lesen ob es ein flüssiger Übergang immernoch ist und der rote Faden weiter besteht nach den änderungen !!! (Lukas,Leif,Theo,Tara)**
 
 (aenderungen: 1.introduction (Theo))
 
@@ -1048,9 +1048,11 @@ Prio gerade:
 
 am Ende:
 
-**-Bilder auf die Richtige groesse machen (alle?)**
+**-Bilder auf die Richtige groesse machen (Leif)**
 
-**-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind**
+**-jeder einmal finales Dokument/ alles komplett durchlesen und gucken ob aussehen und Inhalt korrekt ist und keine unnötigen Fehler drin sind (Lukas,Leif,Theo,Tara)**
+
+**vor dem Abschicken als leztes den Comment Teil hier rausnehmen!!!!**
 
 ( -einen guten Abstract, Conclusion, einleitung schreiben/ verbessern (später) )
 
