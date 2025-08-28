@@ -1,18 +1,18 @@
 # Introduction
 
-![3D simulation of a dam break, made with the Material Point Method framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
+![3D simulation of a dam break, made with the material point method framework Exagoop [@Exagoop_Code]](images/Exagoop3d.png){#fig-Exagoop3d}
 
 In numerical fluid dynamics, the precise and stable simulation of free surface flows remains a major challenge. These flows occur in various applications, including dam break scenarios, coating flows, the spreading of viscous fluids, and the motion of drops or bubbles [@biscarini_cfd_2010; @walkley_finite_2005].
 
-The currently used numerical methods, such as the finite volume method (FVM), finite element method (FEM), and smoothed particle hydrodynamics (SPH), encounter several challenges when it comes to solving free surface flows. One difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges [@li_wcmpm_2014].
+The currently used numerical methods, such as the finite volume method (FVM), finite element method (FEM), and Smoothed Particle Hydrodynamics (SPH), encounter several challenges when it comes to solving free surface flows. One difficulty lies in the correct simulation of the dynamically changing liquid-gas interface (in most cases, the interface between water and air), especially with drastic deformations and fast changes or breakups of free surfaces. But also ensuring mass conservation and creating realistic pressures are still huge challenges [@li_wcmpm_2014].
 
-Alternative approaches to free surface flows recently are the Material Point Methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of forces and deformations. The method originates from solid mechanics but is now also used in fluid mechanics for free surface flows and similar problems. Especially for large deformations, where non-linear phenomena are complex, such as the interface between phases, MPM has been found to be a very promising method [@zhang_impm_2017].
+Alternative approaches to free surface flows recently are the material point methods (MPM). These methods combine a particle-based material description calculation with a background mesh for the calculations of forces and deformations. The method originates from solid mechanics but is now also used in fluid mechanics for free surface flows and similar problems. Especially for large deformations, where non-linear phenomena are complex, such as the interface between phases, MPM has been found to be a very promising method [@zhang_impm_2017].
 
 ## State of the Art {#sec-state-of-the-art}
 
 ### MPM {#sec-state-of-the-art-mpm}
 
-Several open-source implementations of MPM are available, including [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025], and Exagoop [@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials, and challenges of implementing a Material Point Method for free surface flows within the AMReX framework.
+Several open-source implementations of MPM are available, including [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025], and Exagoop [@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials, and challenges of implementing a material point method for free surface flows within the AMReX framework.
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods, which will be briefly discussed below.
 
@@ -22,13 +22,13 @@ The most commonly known Eulerian methods, which are also utilized for free surfa
 
 FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which can introduce numerical diffusion. MPM can reduce this numerical diffusion created by the advection term in a grid-based method [@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion [@chandra_stabilized_2024].
 
-Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and, therefore, the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
+Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and, therefore, the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as, the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
 
 Additionally, MPM allows contact and direct interactions between particles, which creates a lot of new possibilities, such as collision and contact between materials, or stress and force transmission between particles.
 
 #### MPM Advantages Compared to (Lagrangian) Particle-Based Methods {#sec-mpm-advantages-compared-lagrangian}
 
-One important Lagrangian approach that is also utilized for simulating free surface flows is the smoothed particle hydrodynamics method (SPH) [@monaghan_sphim3_1994].
+One important Lagrangian approach that is also utilized for simulating free surface flows is the Smoothed Particle Hydrodynamics method (SPH) [@monaghan_sphim3_1994].
 
 Both MPM and SPH require some form of nodal connectivity to approximate field variables and their spatial derivatives. In SPH, these approximations rely on a dynamically changing, local set of arbitrarily distributed particles, which requires a computationally expensive neighbor search at every time step. Although this search can be accelerated using a background grid, it remains a significant overhead. In contrast, MPM projects particle data onto a fixed computational grid, enabling straightforward and efficient calculation of derivatives and gradients directly on the grid nodes, completely eliminating the need for repeated neighbor searches [@ma_comparison_2009].
 
@@ -52,8 +52,8 @@ One major issue remained: the accurate representation and tracking of the free s
 
 Inspired by the PIC and the FLIP methods and based on a similar approach, MPM [@sulsky_mpm_1994] has been developed. The original development of MPM was to replace the rectangular grid shape functions of PIC and FLIP with overlapping tent functions in the interpolation step [@hammerquist_new_2017]. It was created to solve rigid body problems but was later extended to fluid simulations and free surface flows as well [@zhang_impm_2017; @li_wcmpm_2014].
 
-One implementation of MPM is the Weakly Compressible Material Point Method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
-One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible Material Point Method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flows than WCMPM and managed to reduce the errors WCMPM had faced [@zhang_impm_2017].
+One implementation of MPM is the weakly compressible material point method (WCMPM) [@li_wcmpm_2014]. WCMPM includes a weakly compressible equation of state to link the pressure and the density. This method showed very realistic behavior for the simulations of free surface flows and especially for liquid sloshing. But the method also had issues with non-physical compressibilities of the liquid and with pressure oscillations [@li_wcmpm_2014].\
+One of the newest methods, which is also in parts the basis and approach for this paper, is the implementation of the incompressible material point method (iMPM) [@zhang_impm_2017]. iMPM was created as an alternative to WCMPM and implements an exact enforcement of the incompressibility and avoids an equation of state. This approach combines the interpolations of PIC and FLIP linearly to achieve a more stable interpolation with a reduced information loss. For the tracking of the surface (liquid-gas interface), the aforementioned level set method was utilized. iMPM showed even better results for the simulation of free surface flows than WCMPM and managed to reduce the errors WCMPM had faced [@zhang_impm_2017].
 
 Our implementation is a scheme similar to iMPM with changes at certain steps to try to alter the method and combine it with ideas from other methods. Initially, our approach combined a pressure computation using an equation of state, originating from SPH methods, with a FLIP based interpolation from the grid to the particles, similar to the approach used in WCMPM [@li_wcmpm_2014]. While the FLIP interpolation was retained throughout, the equation of state was later replaced by a pressure calculation more in line with iMPM [@zhang_impm_2017], which solves a Poisson equation to calculate the current pressure and is based on a fractional step velocity update. Furthermore, the idea was pursued to include the pressure gradient from the old time step into the first fractional momentum step to make the first fractional step more accurate. This idea is typical for fractional step methods in finite differences [@goda_fd_1979] and finite elements [@ryzhakov_fem_2018].
 
@@ -124,7 +124,7 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 
 # Numerical Methods {#sec-numerical-methods}
 
-The aforementioned fundamental equations [@sec-simplified-navier-stokes] are now converted into numerical methods to simulate the free surface flow. The Material Point Method is chosen as the basis for our numerical simulation.
+The aforementioned fundamental equations [@sec-simplified-navier-stokes] are now converted into numerical methods to simulate the free surface flow. The material point method is chosen as the basis for our numerical simulation.
 
 ## General Steps in MPM {#sec-steps-in-mpm}
 
@@ -144,7 +144,7 @@ This method is generally split into the following Steps:
 
     The steps 2.-5. are further visualized in [@fig-general_mpm_steps], where the velocities of each particle are interpolated onto the grid and these interpolated velocities are then used to calculate the forces or acceleration on each grid point. This acceleration is, in turn, then multiplied by the time step $\Delta t$ to update the velocities on the grid. After interpolating the velocities from the grid onto the particle, the positions of the particles are updated using the new velocities.
 
-![The general steps of the Material Point Method are depicted in this figure. P2G denotes the interpolation from particle to grid, and G2P denotes the interpolation from grid to particle.](images/general_mpm_steps.png){#fig-general_mpm_steps}
+![The general steps of the material point method are depicted in this figure. P2G denotes the interpolation from particle to grid, and G2P denotes the interpolation from grid to particle.](images/general_mpm_steps.png){#fig-general_mpm_steps}
 
 ### General Idea of Time Stepping {#sec-timestepping}
 
@@ -296,7 +296,7 @@ $$
 
 In contrast to Eulerian methods, we do not need to include the advection term in the momentum equation. This is due to the advection already being included in the particles' positions and velocities.
 
-The incompressible Material Point Method implemented the fractional steps in the following way:
+The incompressible material point method implemented the fractional steps in the following way:
 
 1.  Initialize initial values $p^{0}$ for the pressure, and $\vec{u^{0}}$ for the 3D velocity vectors.
 
@@ -729,7 +729,7 @@ For the implementation, we use a staggered grid approach, so there must be two d
 
 [@fig-graph_frac_step_amrex] shows the data transfer of the MPM process, which is described in [@sec-numerical-methods].
 
-![@fig-graph_frac_step_amrex shows the structure of the Material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
+![@fig-graph_frac_step_amrex shows the structure of the material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
 
 The time loop could look like this:
 
@@ -1018,7 +1018,7 @@ Future work should focus on investigating methods for interpolating and advectin
 
 Furthermore, it must be ensured that the divergence-free condition of the velocity field is still sufficiently satisfied after pressure advection, in order to maintain mass conservation. If this condition is violated, correction techniques such as a few additional Poisson iterations or alternative pressure advection strategies may be necessary to restore consistency.
 
-This project work highlighted the possibilities of AMReX for the implementation of a Material Point Method that combines particle and grid calculations. And especially the possibilities of the mesh refinement, the parallelization, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
+This project work highlighted the possibilities of AMReX for the implementation of a material point method that combines particle and grid calculations. And especially the possibilities of the mesh refinement, the parallelization, the particle and grid frameworks, the ghost cells, the functionalities for the level set implementation, and the Poisson solver show the huge potential of this implementation in AMReX for large and high-performing free surface flow simulations.
 
 ------------------------------------------------------------------------
 
