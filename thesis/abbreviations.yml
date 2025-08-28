@@ -4,13 +4,13 @@ acronyms:
     - shortname: MPM
       longname: Material Point Method
     - shortname: FLIP
-      longname: Fluid Implicit Particle method
+      longname: Fluid-Implicit-Particle Method
     - shortname: PIC
-      longname: Particle In Cell
+      longname: Particle-In-Cell
     - shortname: WCMPM
       longname: Weakly Compressible Material Point Method 
     - shortname: iMPM
-      longname: incompressible Material Point Method
+      longname: Incompressible Material Point Method
     - shortname: SPH
       longname: Smoothed Particle Hydrodynamics 
     - shortname: FEM

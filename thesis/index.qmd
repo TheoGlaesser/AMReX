@@ -4,30 +4,35 @@
 # Abbreviations {.unnumbered}
 
 MPM: Material Point Method \
-FLIP: Fluid Implicit Particle method \
-PIC: Particle In Cell \
+FLIP: Fluid-Implicit-Particle Method \
+PIC: Particle-In-Cell \
 WCMPM: Weakly Compressible Material Point Method \
-iMPM: incompressible Material Point Method \
+iMPM: Incompressible Material Point Method \
 SPH: Smoothed Particle Hydrodynamics \
 FEM: Finite Element Method \
 FVM: Finite Volume Method \
 FPM: Finite Point Method \
-RK3-TVD: 3rd-order Runge-Kutta Total Variation Diminishing \
+CFL: Courant-Friedrichs-Lewy \
+AMReX: Block-Structured Adaptive Mesh Refinement Framework \
+RK3-TVD: 3rd-Order Runge-Kutta Total Variation Diminishing \
 P2G: Particle-to-Grid \
-G2P: Grid-to-particle \
+G2P: Grid-to-Particle \
 AoS: Array of Structs \
 SoA: Struct of Arrays \
-$\rho$: density in (m3/s)\
-$\rho_0$: Average density of an incompressible fluid in the relaxed state. \
+MPI: Message Passing Interface \
+GPU: Graphics Processing Unit \
+\
+$\rho$: Density in (m³/s)\
+$\rho_0$: Average density of an Incompressible Fluid in the Relaxed State. \
 $\vec{x}$: Position (m)\
 $\vec{u}$: Velocity (m/s)\
-$\vec{P}$: Impulse 
+$\vec{P}$: Impulse \
 $p$ Pressure (Pa)\
 $t$: Time (s)\
-${\tau}$: Viscous Stress Tensor (Pa) \
+$\overline{\overline{\tau}}$: Viscous Stress Tensor (Pa) \
 ${\mu}$: Dynamic Viscosity (N*s/m²) \
 $m$: Mass (kg) \
-$\Delta t$: Timestep size \
+$\Delta t$: Timestep Size \
 $\Delta x$: Grid Cell Size \
 $\gamma$: Adiabatic Index \
 $\vec{g}$: Gravitational Acceleration \
