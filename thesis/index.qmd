@@ -23,7 +23,7 @@ MPI: Message Passing Interface \
 GPU: Graphics Processing Unit \
 \
 $\rho$: Density in (m³/s)\
-$\rho_0$: Average density of an Incompressible Fluid in the Relaxed State. \
+$\rho_0$: Average density of an Incompressible Fluid in the Relaxed State \
 $\vec{x}$: Position (m)\
 $\vec{u}$: Velocity (m/s)\
 $\vec{P}$: Impulse \
