@@ -724,10 +724,9 @@ This change gets rid of the boundary artifacts and ensures clean boundaries betw
 ## Numerical Integration {#sec-num-int}
 
 For the implementation, we use a staggered grid approach, so there must be two different `MultiFabs`: One with cell-centered data (MF1), which holds the momentum update $\vec{H}$, velicities $u$ and one with node-centered data (MF2), which holds pressure $p$ and the pressure correction $p_{corr}$ [@de_vaucorbeil_chapter_2020].
-
 [@fig-graph_frac_step_amrex] shows the data transfer of the MPM process, which is described in [@sec-numerical-methods].
 
-![@fig-graph_frac_step_amrex shows the structure of the material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
+![ shows the structure of the material point method with fractional steps in AMReX. It is shown which data values are stored on the particles and which are stored on the grid (and on which MultiFabs).](images/graph_frac_step_amrex_new.png){#fig-graph_frac_step_amrex fig-pos="H" width="80%"}
 
 The time loop could look like this:
 
@@ -1023,6 +1022,8 @@ This project work highlighted the possibilities of AMReX for the implementation 
 TODO everything:
 
 Prio gerade:
+
+**-Text surface tension Bild anpassen nachdem Buld angepasst**
 
 (-Ingos aenderungen einbauen (und deutlich mehr sagen und schon rausschreiben/ üben als auf den Folien steht))
 
