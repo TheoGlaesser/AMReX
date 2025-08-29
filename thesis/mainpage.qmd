@@ -332,7 +332,6 @@ The incompressible material point method implemented the fractional steps in the
 
     Where $\vec{H}$ denotes the acceleration, $\vec{t}= \overline{\overline{\sigma}}\cdot \vec{n}$ denotes the traction, $\vec{n}$ denotes the unit normal of the surface, and $h$ denotes the artificial thickness of the Boundary layer. $h$ is used as the traction is multiplied by the surface, but our equations are in conservative density-dependent form (divided by volume), and therefore, the multiplication by the surface is represented by the division by $h$.
 
-    ```         
     For now, we assume $\vec{t}=0$, but it could be added for different boundary condition implementations like in iMPM [@zhang_impm_2017].
 
     Deviatoric stress tensor, which is the stress tensor without the pressure term:\
@@ -341,7 +340,6 @@ The incompressible material point method implemented the fractional steps in the
     $$ {#eq-stress-tensor}
 
     with $I_d$: Identity matrix.
-    ```
 
 6.  Apply boundary conditions to $\vec{u}^*$ (see [@sec-boundary-conditions]).
 
@@ -381,7 +379,7 @@ The incompressible material point method implemented the fractional steps in the
     \vec{u}^{n+1} = \vec{u}^{*} - \frac{\Delta t}{\rho} \nabla p^{n+1}
     $$ {#eq-update-u-with-corrected-pressure}
 
-10. On a staggered grid with finite differences to calculate the divergence of $u^*$, numerical instabilities occur. The authors in [@zhang_impm_2017] propose to use the so-called hourglass damping (an empirical formula) to obtain stable results.
+10. On a staggered grid with finite differences to calculate the divergence of $u^*$, numerical instabilities occur. The authors of iMPM [@zhang_impm_2017] propose to use the so-called hourglass damping (an empirical formula) to obtain stable results.
 
 11. Interpolate the velocities from the grid onto the particles using the combined PIC-FLIP interpolation
 
@@ -532,7 +530,7 @@ $$ {#eq-collocated-grid-alpha}
 
 The variables $\vec{u}_{i-1}$, $\vec{u}_{i+1}$, $p_{i-1}$, and $p_{i+1}$ denote the velocities and the pressure on the cells on the right and left-hand side of our current position. And $\Delta x$ denotes the grid or cell size, and $\epsilon$ is a small, arbitrary constant to avoid a division by zero.
 
-But this method is not always able to stabilize the fractional step methods. For example, for coarse grids, the interpolation can actually again cause a checkerboard pattern of the velocities instead (@harms_comparison_1997). And for small time steps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (shen_improved_2001).
+But this method is not always able to stabilize the fractional step methods. For example, for coarse grids, the interpolation can actually again cause a checkerboard pattern of the velocities instead (@harms_comparison_1997). And for small time steps in unsteady flow simulations, the pressure oscillations can appear despite the interpolation proposed by Rhie and Chow (@shen_improved_2001).
 
 For that reason, another approach was tested and utilized.
 
