@@ -14,7 +14,6 @@ FVM: Finite Volume Method \
 FPM: Finite Point Method \
 CFL: Courant-Friedrichs-Lewy \
 AMReX: Block-Structured Adaptive Mesh Refinement Framework \
-RK3-TVD: 3rd-Order Runge-Kutta Total Variation Diminishing \
 P2G: Particle-to-Grid \
 G2P: Grid-to-Particle \
 AoS: Array of Structs \
@@ -22,21 +21,26 @@ SoA: Struct of Arrays \
 MPI: Message Passing Interface \
 GPU: Graphics Processing Unit \
 \
+<<<<<<< HEAD
 $\rho$: Density in (m³/s)\
 $\rho_0$: Average density of an Incompressible Fluid in the Relaxed State \
+=======
+$\rho$: Density (m³/s)\
+$\rho_0$: Average density of an Incompressible Fluid in the Relaxed State (m³/s) \
+>>>>>>> 56310c4 (title page verbessert)
 $\vec{x}$: Position (m)\
 $\vec{u}$: Velocity (m/s)\
-$\vec{P}$: Impulse \
+$\vec{P}$: Impulse (kg*m/s) \
 $p$ Pressure (Pa)\
 $t$: Time (s)\
 $\overline{\overline{\tau}}$: Viscous Stress Tensor (Pa) \
 ${\mu}$: Dynamic Viscosity (N*s/m²) \
 $m$: Mass (kg) \
-$\Delta t$: Timestep Size \
-$\Delta x$: Grid Cell Size \
-$\gamma$: Adiabatic Index \
-$\vec{g}$: Gravitational Acceleration \
-$\vec{H}$: Momentum Update in the Navier Stokes Equations \
-$\kappa_i$: Mean Curvature \
-$\vec{n}$: Surface Normal \
+$\Delta t$: Timestep Size (s) \
+$\Delta x$: Grid Cell Size (m) \
+$\gamma$: Adiabatic Index (-) \
+$\vec{g}$: Gravitational Acceleration (m/s²) \
+$\vec{H}$: Momentum Update in the Navier Stokes Equations (m/s²) \
+$\kappa_i$: Mean Curvature (-) \
+$\vec{n}$: Surface Normal (m) \
 
