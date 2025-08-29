@@ -21,26 +21,27 @@ SoA: Struct of Arrays \
 MPI: Message Passing Interface \
 GPU: Graphics Processing Unit \
 \
-<<<<<<< HEAD
-$\rho$: Density in (m³/s)\
-$\rho_0$: Average density of an Incompressible Fluid in the Relaxed State \
-=======
 $\rho$: Density (m³/s)\
 $\rho_0$: Average density of an Incompressible Fluid in the Relaxed State (m³/s) \
->>>>>>> 56310c4 (title page verbessert)
 $\vec{x}$: Position (m)\
 $\vec{u}$: Velocity (m/s)\
+$u^n_p$: discrete velocity at timestep n and location p (m/s) \
 $\vec{P}$: Impulse (kg*m/s) \
-$p$ Pressure (Pa)\
+$p$: Pressure (Pa)\
 $t$: Time (s)\
 $\overline{\overline{\tau}}$: Viscous Stress Tensor (Pa) \
+$\overline{\overline{\sigma}}$: Stress Tensor (Pa) \
 ${\mu}$: Dynamic Viscosity (N*s/m²) \
 $m$: Mass (kg) \
 $\Delta t$: Timestep Size (s) \
 $\Delta x$: Grid Cell Size (m) \
+$c_p$: Specific Heat Capacity (Constant Pressure) (J/kg*K)
+$c_v$: Specific Heat Capacity (constant Volume) (J/kg*K)
 $\gamma$: Adiabatic Index (-) \
 $\vec{g}$: Gravitational Acceleration (m/s²) \
 $\vec{H}$: Momentum Update in the Navier Stokes Equations (m/s²) \
 $\kappa_i$: Mean Curvature (-) \
 $\vec{n}$: Surface Normal (m) \
+$W$: Weighting function
+
 
