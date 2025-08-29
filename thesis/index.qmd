@@ -21,6 +21,9 @@ SoA: Struct of Arrays \
 MPI: Message Passing Interface \
 GPU: Graphics Processing Unit \
 \
+
+\newpage 
+
 # Physical Quantities and Symbols {.unnumbered}
 $\rho$: Density (m³/s)\
 $\rho_0$: Average Density of an Incompressible Fluid in the Relaxed State (m³/s) \
