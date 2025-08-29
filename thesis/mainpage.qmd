@@ -12,7 +12,7 @@ Alternative approaches to free surface flows recently are the material point met
 
 ### MPM {#sec-state-of-the-art-mpm}
 
-Several open-source implementations of MPM are available, including [@bollar_hanbollarmpm-implementation_2024], [@sung_windqaqmpm_2025], and Exagoop [@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials, and challenges of implementing a material point method for free surface flows within the AMReX framework.
+Several open-source implementations of MPM are available, including Hanbollar/MPM-Implementation[@bollar_hanbollarmpm-implementation_2024], WindQAQ/MPM[@sung_windqaqmpm_2025], and Exagoop[@Exagoop_Code], which is based on the AMReX framework. This project work reviews the numerical background of MPM and examines various implementations. It highlights different approaches, potentials, and challenges of implementing a material point method for free surface flows within the AMReX framework.
 
 MPM was chosen as it combines the strengths of both particle and grid methods to avoid certain weaknesses of both methods, which will be briefly discussed below.
 
@@ -20,9 +20,9 @@ MPM was chosen as it combines the strengths of both particle and grid methods to
 
 The most commonly known Eulerian methods, which are also utilized for free surface flow simulations, are the finite element method (FEM) [@hervouet_hydrodynamics_2007; @cairncross_finite_2000; @maronnier_numerical_1999] and the finite volume method (FVM) [@hiro_finite-volume_1993].
 
-FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which can introduce numerical diffusion. MPM can reduce this numerical diffusion created by the advection term in a grid-based method [@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion [@chandra_stabilized_2024].
+FEM and other grid-based methods have the drawback that the advection term in the Navier-Stokes equation is discretized on the grid or mesh, which can introduce numerical diffusion. MPM can reduce this numerical diffusion created by the advection term in a grid-based method[@hiro_finite-volume_1993] as MPM advects particles instead, and only the interpolation functions create a numerical diffusion[@chandra_stabilized_2024].
 
-Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and, therefore, the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as, the numerical diffusion increases and it is harder to ensure mass conservation [@sunanhadikusuma_comparison_2023].
+Furthermore, MPM is better at handling large deformations as the grid is only used temporarily, and we can represent large deformations of our structure using the particles. This would be more difficult using a grid-based approach, as the original grid positions and, therefore, the material points may experience large deformations, whereas the grid stays at the same position. This can, in turn, lead to numerical issues as, the numerical diffusion increases and it is harder to ensure mass conservation[@sunanhadikusuma_comparison_2023].
 
 Additionally, MPM allows contact and direct interactions between particles, which creates a lot of new possibilities, such as collision and contact between materials, or stress and force transmission between particles.
 
@@ -124,7 +124,7 @@ $$ {#eq-simplified-incompressivle-navier-stokes}
 
 # Numerical Methods {#sec-numerical-methods}
 
-The aforementioned fundamental equations [@sec-simplified-navier-stokes] are now converted into numerical methods to simulate the free surface flow. The material point method is chosen as the basis for our numerical simulation.
+The aforementioned fundamental equations (see [@sec-simplified-navier-stokes]) are now converted into numerical methods to simulate the free surface flow. The material point method is chosen as the basis for our numerical simulation.
 
 ## General Steps in MPM {#sec-steps-in-mpm}
 
@@ -248,7 +248,7 @@ If a particle is mirrored, the mass of this particle is accumulated twice. Moreo
 
 ### Limitations of This Approach and Reasons for Choosing an Alternative Approach {#sec-sph-limitations}
 
-In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and, therefore, highly nonphysical behavior. In particular, implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge with this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in iMPM [@zhang_impm_2017] due to the aforementioned advantages of iMPM [@sec-eulerian-lagrange].
+In our simulation, the SPH approach using the equation of state to calculate the pressure led to significant numerical instabilities and, therefore, highly nonphysical behavior. In particular, implementing correct physical boundary conditions at the liquid-gas interface turned out to be a major challenge with this approach. Therefore, at the boundaries of the liquid-gas interfaces and in regions with varying density, highly nonphysical behavior was observed. This is why we wanted to try an alternate approach, which was a fractional step method similar to the implementation in iMPM [@zhang_impm_2017] due to the aforementioned advantages of iMPM (see [@sec-eulerian-lagrange]).
 
 A similar MPM implementation, which makes use of an equation of state, can be seen in WCMPM described in [@li_wcmpm_2014]. An implementation using the SPH method can be found in [@monaghan_sphim3_1994].
 
@@ -264,7 +264,7 @@ Due to the aforementioned limitations of the SPH-based pressure calculation, we 
 
 ## Fractional Step Method (for Calculating the Pressure) {#sec-fractional-step}
 
-Our approach assumes the incompressibility of the simulated fluid, which is the fundamental basis of iMPM [@zhang_impm_2017]. To numerically solve the incompressible Navier-Stokes equations governing the fluid flow, the fractional step method is commonly employed in fluid simulations [@chorin_numerical_nodate]. This method decomposes the update of the momentum equation into predictor and corrector steps [@sec-fractional-step-impm, @sec-our-fractional-step], which can be efficiently implemented using a combination of particles and grids [@zhang_impm_2017].
+Our approach assumes the incompressibility of the simulated fluid, which is the fundamental basis of iMPM [@zhang_impm_2017]. To numerically solve the incompressible Navier-Stokes equations governing the fluid flow, the fractional step method is commonly employed in fluid simulations [@chorin_numerical_nodate]. This method decomposes the update of the momentum equation into predictor and corrector steps (see [@sec-fractional-step-impm, @sec-our-fractional-step]), which can be efficiently implemented using a combination of particles and grids [@zhang_impm_2017].
 
 The pressure and the velocities are coupled in the Navier-Stokes equations. Consequently, a system of equations must be solved, or the equations must be modified to get explicit equations.
 
@@ -272,7 +272,7 @@ Our goal is to create another equation that includes the velocities and the pres
 
 The general idea of fractional step methods is that two separate steps are taken to calculate a first approximation of the velocity, denoted as $u^*$. With this velocity, we can then calculate a new pressure or a pressure update (depending on the implementation). This pressure is again used to correct the velocity and to ensure mass conservation.
 
-From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ [@eq-incompressible-continuity]. By exploiting this divergence constraint on the discretized version of the moment equations: [@eq-incompressible-navier-stokes], we create another equation:
+From the conservation of mass in incompressible fluids, we get that the velocities should be divergence-free: $\nabla \cdot u = 0$ (see [@eq-incompressible-continuity]). By exploiting this divergence constraint on the discretized version of the moment equations: [@eq-incompressible-navier-stokes], we create another equation:
 
 $$
 \nabla \cdot (\text{momentum equations}) =0 
@@ -429,7 +429,7 @@ This results in the following scheme:
     \vec{H}^{*} =  -\frac{1}{\rho}\nabla p^{n} + \displaystyle\frac{\mu}{\rho} \nabla^2 \vec{u}^{n} + \vec{g}
     $$ {#eq-own-code-H-star}
 
-4.  Apply boundary conditions onto $u^*$ (see elaboration on boundary conditions @sec-boundary-conditions).
+4.  Apply boundary conditions onto $u^*$ (see elaboration on boundary conditions in @sec-boundary-conditions).
 
 5.  Calculate the pressure correction term using the divergence of $u^{*}$ (pressure corrector step).
 
@@ -482,7 +482,7 @@ The pressure gradient that is used in @eq-own-code-H-star seems to be simple to 
 
 ![The isosurfaces depict the pressure distribution, which is identical before and after the particles' advection. As the pressure is induced by the particles' configurations, the pressure distribution and the particles' configurations do not match anymore after the advection.](images/wo_pressure_connection.png){#fig-pressure_convection width="70%"}
 
-The derivatives of these equations can either be calculated using finite difference stencils in 3D, which we used, or by using (linear or other) basis functions from finite elements. For the finite element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme [@sec-our-fractional-step] could be used.
+The derivatives of these equations can either be calculated using finite difference stencils in 3D, which we used, or by using (linear or other) basis functions from finite elements. For the finite element basis functions, the equations would simply have to be changed to integral form, but the same fractional step scheme (see [@sec-our-fractional-step]) could be used.
 
 The finite difference stencils use central differences for first and second derivatives.
 
@@ -576,7 +576,7 @@ This is achieved by using the following function, which approximates a signed di
 
 To determine the general function $\phi$ from these functions $\phi_p$, we take the minima overall (or the closest particles) for every grid point. This way we find the shortest distance to the isosurface $\phi= \min_{p}(\phi_{p,i})$.
 
-![Level set boundary: The left figure[@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles is combined into one signed distance function. Additionally, a smoothing of the surface is applied as described in [@zhang_impm_2017], to create the surface in the right figure [@fig-level-set-boundary]. In the right figure [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right figure [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left figure [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="70%"}
+![Level set boundary: The left [@fig-level-set-boundary] shows how the combination of many signed distance functions for several particles is combined into one signed distance function. Additionally, a smoothing of the surface is applied as described in “Incompressible Material Point Method for Free Surface Flow.”[@zhang_impm_2017], to create the surface in the right [@fig-level-set-boundary]. In the right [@fig-level-set-boundary], the region with positive values of\* $\phi$ is denoted as $\Omega^+$ and the region with negative values of $\phi$ is denoted as $\Omega^-$. The 0 value isocontour of the combined signed distance function can be seen as the black line in the right [@fig-level-set-boundary]. Analogously, the 0 value isocontours of the signed distance functions of the particles can be seen as the black line and the dotted black lines in the left [@fig-level-set-boundary].](images/level_set_boundary.png){#fig-level-set-boundary width="70%"}
 
 Now, to find the surface, the implicit function $\phi=0$ is solved.
 
@@ -614,7 +614,7 @@ where $\kappa_i = \nabla \cdot \vec{n}_i$, $\vec{n}_i= \frac{\nabla \phi_i}{\|\ 
 
 To accurately represent the second derivative of $\phi$, which is needed for $\sigma_i^{surface}$, $\phi$ is interpolated with 2nd order in all space dimensions.
 
-Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface ([@sec-pressure-boundary-condition]).
+Afterwards, the surface tension is added to the pressure as a boundary condition at the free surface (see [@sec-pressure-boundary-condition]).
 
 ![$\vec{n}_i$ is the force in the normal direction of the surface, and $\sigma_i^{surface}$ is the force in the tangential direction of the surface. The pressure boundary condition (and therefore also the surface tension) would act in the opposite direction of $\vec{n}_i$. We do not apply boundary conditions in the tangential direction as we assume the shear forces of the water and the effects of the surface tension in the tangential direction are negligible.](images/forces_surface.png){#fig-forces_surface width="70%"}
 
@@ -956,7 +956,7 @@ To confirm that MPI is working and the particles and the grid are parallelized o
 
 ![The different colors denote the different MPI ranks.](images/MPI_Selection.png){#fig-test-mpi width="60%" fig-pos="H"}
 
-Therefore, we can conclude that the parallelization of the calculations on the particles, the positional updates on the particles, and also the calculations on the grid are parallelized. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given the fact that the particles and grid cells in the same regions are distributed on the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of ghost cells [@sec-ghostcells] allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every time step with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every time step. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX, the solver is well optimized and adapted to the AMReX framework.
+Therefore, we can conclude that the parallelization of the calculations on the particles, the positional updates on the particles, and also the calculations on the grid are parallelized. The calculations and updates on the grid and the particles are especially highly parallel, as we have nearly no dependencies. Only for the calculations of the derivatives on the grid, we have local dependencies on the direct neighbors. Additionally, given the fact that the particles and grid cells in the same regions are distributed on the same MPI ranks (see @fig-test-mpi), the interpolation from particle to grid and from grid to particle is implemented highly parallel as well. This is because the particles and grid cells at similar positions store their data on the same MPI rank, and therefore, the calculations are independent of data transfer between different MPI ranks. Also, the interpolations are only dependent on local values from the grid or the particles. At the boundaries of the boxes, which are distributed onto different MPI ranks, the implementation of ghost cells (see [@sec-ghostcells]) allowed for accurate calculations over these values from different MPI ranks. Moreover, if a particle is advected into a different region with a different MPI rank, the particle is distributed onto the new corresponding MPI rank again at every time step with the redistribute() function in AMReX. This way, the structure of the storage of grid values and particle values onto the correct MPI ranks is guaranteed for every time step. The only non-local calculation is the solver of the Poisson equation. But as we use the GMRES solver from AMReX, the solver is well optimized and adapted to the AMReX framework.
 
 ### Diffusion and Fully Elastic Boundary Conditions {#sec-test-boundarycondition}
 
@@ -972,7 +972,7 @@ The colors represent the velocities of the particles in the y-direction. Where r
 
 ### Gravity and Partially Inelastic Boundary Conditions {#sec-Gravity-and-partially-inelastic-Boundary-Conditions}
 
-In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes @eq-navier-stokes, as well as the boundary conditions for the particles @sec-boundary-conditions. The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
+In another test case, we demonstrate the implementation of a gravitational force, as another component of the Navier-Stokes [@eq-navier-stokes], as well as the boundary conditions for the particles (see [@sec-boundary-conditions]). The particles start without an initial velocity, and the diffusion and the pressure are neglected. The boundary conditions work as a partially inelastic collision. The acceleration update has the following form:
 
 $$
 \vec{H}_i^{n+1} = \vec{g}
